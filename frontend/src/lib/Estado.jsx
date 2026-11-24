@@ -1,14 +1,14 @@
 import { CircleCheck, TriangleAlert, OctagonX } from "lucide-react";
 
-// Bloque de estado consistente: icono dibujado + contenido (nunca solo color).
-export default function Estado({ tipo = "ok", titulo, children, role }) {
+// Bloque de estado consistente: icono dibujado + título + contenido.
+export default function Estado({ tipo = "ok", titulo, children }) {
   const Icono = tipo === "ok" ? CircleCheck : tipo === "aviso" ? TriangleAlert : OctagonX;
-  const clase = tipo === "ok" ? "resultado-ok" : tipo === "aviso" ? "resultado-warn" : "error";
+  const rol = tipo === "fallo" ? "alert" : tipo === "ok" ? "status" : "note";
   return (
-    <div className={clase} role={role || (tipo === "error" ? "alert" : tipo === "ok" ? "status" : "note")}>
+    <div className={`estado ${tipo}`} role={rol}>
       <Icono aria-hidden="true" />
       <div>
-        {titulo && <h3 style={{ margin: "0 0 0.4rem" }}>{titulo}</h3>}
+        {titulo && <b>{titulo}</b>}
         {children}
       </div>
     </div>

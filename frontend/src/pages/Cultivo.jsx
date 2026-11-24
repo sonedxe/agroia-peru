@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Wheat } from "lucide-react";
+import { ArrowRight, ChartLine, Wheat, TriangleAlert } from "lucide-react";
 import { api } from "../lib/api";
 import { useFlujo } from "../flujo";
 import { VLink } from "../lib/Nav";
@@ -7,10 +7,13 @@ import Estado from "../lib/Estado";
 
 const DEF = { N: 80, P: 45, K: 45, temperature: 24, humidity: 75, ph: 6.5, rainfall: 180 };
 const AYUDA = {
-  N: "Nitrógeno disponible (0–200 kg/ha)", P: "Fósforo disponible (0–200 kg/ha)",
-  K: "Potasio disponible (0–250 kg/ha)", temperature: "Promedio anual en °C (0–45)",
-  humidity: "Humedad relativa % (0–100)", ph: "Acidez del suelo (3.0–10.0)",
-  rainfall: "Lluvia anual en mm (0–1000)",
+  N: "Nitrógeno del suelo (kg/ha / 200 máx.)",
+  P: "Fósforo del suelo (kg/ha / 200 máx.)",
+  K: "Potasio del suelo (kg/ha / 250 máx.)",
+  temperature: "Temperatura media anual (°C)",
+  humidity: "Humedad relativa promedio (%)",
+  ph: "Acidez del suelo (3 a 10)",
+  rainfall: "Lluvia al año (mm)",
 };
 const MIN = { N: 0, P: 0, K: 0, temperature: 0, humidity: 0, ph: 3, rainfall: 0 };
 const MAX = { N: 200, P: 200, K: 250, temperature: 45, humidity: 100, ph: 10, rainfall: 1000 };
@@ -24,6 +27,7 @@ export default function Cultivo() {
   const [cargando, setCargando] = useState(false);
   const { setCultivo } = useFlujo();
   const formRef = useRef(null);
+  const respRef = useRef(null);
 
   useEffect(() => { api.cultivoMetricas().then(setM).catch(() => {}); }, []);
 
@@ -33,14 +37,14 @@ export default function Cultivo() {
     e.preventDefault();
     setTocado(Object.fromEntries(Object.keys(DEF).map((k) => [k, true])));
     if (Object.keys(DEF).some((k) => v[k] === "" || isNaN(v[k]) || v[k] < MIN[k] || v[k] > MAX[k])) {
-      const primero = formRef.current.querySelector("input[aria-invalid='true']");
-      primero?.focus();
+      formRef.current.querySelector("input[aria-invalid='true']")?.focus();
       return;
     }
     setCargando(true); setErr("");
     try {
       const out = await api.cultivoPredecir(v);
       setR(out); setCultivo(out);
+      setTimeout(() => respRef.current?.focus(), 60);
     } catch (ex) { setErr(ex.message); } finally { setCargando(false); }
   };
 
@@ -58,47 +62,96 @@ export default function Cultivo() {
   );
 
   return (
-    <div>
-      <h2 className="seccion"><Wheat aria-hidden="true" />1. Recomendación de cultivo</h2>
-      <p className="lead">Random Forest (comparado con regresión logística) a partir de suelo y clima.</p>
-      <form ref={formRef} onSubmit={enviar} aria-labelledby="t-cultivo" noValidate={false}>
-        <h3 id="t-cultivo" className="mono" style={{ display: "none" }}>Formulario de terreno</h3>
+    <div className="pagina">
+      <header className="cabeza">
+        <h1>¿Qué me conviene sembrar?</h1>
+        <p className="proposito">
+          Ingresa lo que sepas de tu terreno. Si no tienes análisis de suelo, deja
+          los valores de ejemplo: igual te da una orientación.
+        </p>
+      </header>
+
+      <form ref={formRef} onSubmit={enviar} aria-label="Datos del terreno">
         <fieldset>
-          <legend>Suelo (análisis de laboratorio o valores de referencia)</legend>
-          <div className="grid3">
-            {campo("N", "Nitrógeno N")}{campo("P", "Fósforo P")}{campo("K", "Potasio K")}{campo("ph", "pH del suelo")}
+          <legend>Suelo</legend>
+          <div className="grid4">
+            {campo("N", "Nitrógeno (N)")}{campo("P", "Fósforo (P)")}{campo("K", "Potasio (K)")}{campo("ph", "pH")}
           </div>
         </fieldset>
         <fieldset>
           <legend>Clima de tu zona</legend>
           <div className="grid3">
-            {campo("temperature", "Temperatura °C")}{campo("humidity", "Humedad %")}{campo("rainfall", "Lluvia anual (mm)")}
+            {campo("temperature", "Temperatura (°C)")}{campo("humidity", "Humedad (%)")}{campo("rainfall", "Lluvia anual (mm)")}
           </div>
         </fieldset>
-        <button className="btn" type="submit" disabled={cargando}>{cargando ? "Recomendando…" : "Recomendar cultivo"}</button>
+        <button className="btn" type="submit" disabled={cargando}>
+          <Wheat aria-hidden="true" />{cargando ? "Calculando…" : "Ver mi recomendación"}
+        </button>
       </form>
-      {err && <Estado tipo="error" titulo="No se pudo recomendar">{err}</Estado>}
+
+      {err && <Estado tipo="fallo" titulo="No se pudo calcular">{err}</Estado>}
+      {cargando && <div className="skeleton alto" aria-label="Calculando recomendación" />}
+
       {r && (
-        <Estado tipo={r.advertencia ? "aviso" : "ok"} titulo={<span>Cultivo recomendado: {r.cultivo} <span className="badge">{Math.round(r.confianza * 100)}% confianza</span></span>}>
-          <div>Top-3: {r.top3.map((t) => `${t.cultivo} (${Math.round(t.prob * 100)}%)`).join(" · ")}</div>
-          {r.advertencia && <p>{r.advertencia}</p>}
-          {r.producto_serie
-            ? <div>Tiene serie de precios (<b>{r.producto_serie}</b>). Sigue en <VLink to="/precios">Precios</VLink> y <VLink to="/grupos">Grupos</VLink>.</div>
-            : <div>Nota: equivale a “{r.producto_equivalente}”, aún sin serie en la demo. Puedes explorar <VLink to="/precios">Precios</VLink> con los 5 productos disponibles.</div>}
-        </Estado>
-      )}
-      {m && (
-        <div className="card">
-          <h3>📊 Métricas del modelo (test 20%)</h3>
-          <div className="grid3">
-            <div className="kpi"><div className="n">{m.random_forest.accuracy}</div><div className="l">Accuracy RF</div></div>
-            <div className="kpi"><div className="n">{m.random_forest.f1_macro}</div><div className="l">F1 macro RF</div></div>
-            <div className="kpi"><div className="n">{m.logistic_regression.accuracy}</div><div className="l">Baseline LogReg</div></div>
+        <section className="respuesta" ref={respRef} tabIndex="-1" aria-live="polite">
+          <div className="rotulo">Recomendación</div>
+          <h2>Te conviene sembrar <span className="destacado">{r.cultivo}</span></h2>
+          <p>
+            {r.confianza >= 0.7
+              ? "El modelo tiene buena confianza en esta recomendación para las condiciones que ingresaste."
+              : "El modelo tiene confianza media: úsalo como orientación y confirma con tu técnico o con un análisis de suelo."}
+          </p>
+          <div className="cifras">
+            <div><span className="v">{Math.round(r.confianza * 100)}%</span><span className="k">Confianza del modelo</span></div>
+            <div><span className="v">{r.top3[1] ? Math.round(r.top3[1].prob * 100) + "%" : "—"}</span><span className="k">Segunda opción: {r.top3[1]?.cultivo || "—"}</span></div>
+            <div><span className="v">{r.top3[2] ? Math.round(r.top3[2].prob * 100) + "%" : "—"}</span><span className="k">Tercera opción: {r.top3[2]?.cultivo || "—"}</span></div>
           </div>
-          <p className="mono">Importancia: {Object.entries(m.importancia_variables).map(([k, x]) => `${k}=${x}`).join(" · ")}</p>
-          <p style={{ fontSize: "0.85rem", color: "#6c757d" }}>Train={m.n_train} · Test={m.n_test} · matriz de confusión en models/rf_cultivo.json</p>
-        </div>
+          {r.producto_serie ? (
+            <div className="acciones">
+              <VLink to="/precios">Ver a cuánto se vende <ArrowRight aria-hidden="true" /></VLink>
+              <VLink to="/grupos" className="sec">Ver si es riesgoso</VLink>
+            </div>
+          ) : (
+            <>
+              <p style={{ fontSize: "0.88rem", color: "#b9d6c5" }}>
+                No hay serie de precios de demostración para {r.producto_equivalente || r.cultivo};
+                puedes ver el módulo con papa, arroz, palta, cebolla o tomate.
+              </p>
+              <div className="acciones">
+                <VLink to="/precios">Ver precios de otro producto <ArrowRight aria-hidden="true" /></VLink>
+              </div>
+            </>
+          )}
+        </section>
       )}
+
+      {m && (
+        <details className="tecnico">
+          <summary>Para el informe: métricas del modelo</summary>
+          <div className="cuerpo">
+            <p style={{ color: "var(--tinta-2)" }}>
+              Random Forest comparado con regresión logística, sobre 22 cultivos y
+              7 variables. Prueba con 20% de los datos (440 casos).
+            </p>
+            <table className="datos">
+              <thead><tr><th style={{ textAlign: "left" }}>Modelo</th><th>Aciertos</th><th>F1 macro</th></tr></thead>
+              <tbody>
+                <tr><td style={{ textAlign: "left" }}>Random Forest (usado)</td><td>{m.random_forest.accuracy}</td><td>{m.random_forest.f1_macro}</td></tr>
+                <tr><td style={{ textAlign: "left" }}>Regresión logística (comparación)</td><td>{m.logistic_regression.accuracy}</td><td>{m.logistic_regression.f1_macro}</td></tr>
+              </tbody>
+            </table>
+            <p style={{ fontSize: "0.85rem", color: "var(--tinta-3)", marginBottom: 0 }}>
+              Variables que más pesan: {Object.entries(m.importancia_variables).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, x]) => `${k} ${x}`).join(", ")}.
+              Train {m.n_train} · Test {m.n_test} · matriz completa en <span className="mono">models/rf_cultivo.json</span>.
+            </p>
+          </div>
+        </details>
+      )}
+
+      <div className="siguiente">
+        <div className="txt"><b>Siguiente paso:</b> saber a qué precio se vende lo que te recomendaron.</div>
+        <VLink className="btn sec" to="/precios"><ChartLine aria-hidden="true" />Ir a Precios</VLink>
+      </div>
     </div>
   );
 }

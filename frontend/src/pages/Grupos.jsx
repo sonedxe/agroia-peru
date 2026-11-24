@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import { Layers } from "lucide-react";
-import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LabelList } from "recharts";
+import { ArrowRight, Leaf, Layers } from "lucide-react";
+import {
+  ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+} from "recharts";
 import { api } from "../lib/api";
 import { useFlujo } from "../flujo";
+import { VLink } from "../lib/Nav";
 import Estado from "../lib/Estado";
 
-const COLORES = ["#2d6a4f", "#8a5a33", "#5d6f65"];
+const COLORES = ["#2a5c46", "#8a5a33", "#8c9a4e"];
 
 export default function Grupos() {
   const [g, setG] = useState(null);
@@ -14,55 +17,158 @@ export default function Grupos() {
 
   useEffect(() => { api.grupos().then(setG).catch((e) => setErr(e.message)); }, []);
 
-  if (err) return <Estado tipo="error" titulo="No se pudieron cargar los grupos">{err}</Estado>;
-  if (!g) return <div><h2 className="seccion"><Layers aria-hidden="true" />3. Grupos por comportamiento de precio</h2><div className="skeleton alto" aria-label="Cargando grupos" /></div>;
+  if (err) {
+    return (
+      <div className="pagina">
+        <header className="cabeza"><h1>¿Qué tan riesgoso es mi producto?</h1></header>
+        <Estado tipo="fallo" titulo="No se pudieron cargar los grupos">{err}</Estado>
+      </div>
+    );
+  }
+  if (!g) {
+    return (
+      <div className="pagina">
+        <header className="cabeza"><h1>¿Qué tan riesgoso es mi producto?</h1></header>
+        <div className="skeleton alto" aria-label="Cargando grupos" />
+      </div>
+    );
+  }
+
+  const miProd = cultivo ? (cultivo.producto_serie || cultivo.producto_equivalente) : null;
+  const miGrupo = miProd
+    ? Object.entries(g.detalle).find(([, d]) => d.productos.includes(miProd))
+    : null;
 
   const puntos = Object.entries(g.pca).map(([producto, [x, y]]) => {
-    const grupo = Object.entries(g.grupos).find(([, ps]) => ps.includes(producto))?.[0];
-    return { producto, x, y, grupo };
+    const gid = Object.entries(g.grupos).find(([, ps]) => ps.includes(producto))?.[0];
+    const idx = g.orden.indexOf(gid);
+    return { producto, x, y, color: COLORES[idx % COLORES.length] };
   });
-  const miProd = cultivo ? (cultivo.producto_serie || cultivo.producto_equivalente) : null;
+
+  const Punto = ({ cx, cy, payload }) => (
+    <g>
+      <circle cx={cx} cy={cy} r={7} fill={payload.color} stroke="#fffdf8" strokeWidth={2} />
+      <text x={cx} y={cy - 12} textAnchor="middle" fontSize="12" fontWeight="600" fill="#17392b">
+        {payload.producto}
+      </text>
+    </g>
+  );
 
   return (
-    <div>
-      <h2 className="seccion"><Layers aria-hidden="true" />3. Grupos por comportamiento de precio</h2>
-      <p className="lead">Problema propio, distinto de pronosticar: agrupar productos por volatilidad, estacionalidad y tendencia para hablar de <b>riesgo</b>. K-Means con PCA.</p>
-      <div className="card">
-        <p style={{ margin: 0 }}>Silhouette <b>{g.silhouette}</b> con k={g.k} · Codo (inercia): {Object.entries(g.codo_inercia).map(([k, v]) => `${k}:${v}`).join(" → ")}</p>
-      </div>
-      {Object.entries(g.grupos).map(([gid, prods]) => (
-        <div className="grupo-fila" key={gid}>
-          <span className="punto" style={{ background: COLORES[+gid % COLORES.length] }} aria-hidden="true" />
-          <div>
-            <b>Grupo {gid}:</b> {prods.join(", ")}
-            {miProd && prods.includes(miProd) && <span> · aquí cae <b>{miProd}</b> <span className="badge">tu cultivo</span></span>}
+    <div className="pagina">
+      <header className="cabeza">
+        <h1>¿Qué tan riesgoso es mi producto?</h1>
+        <p className="proposito">
+          Los productos se agrupan por cómo se mueve su precio durante el año.
+          Saber en qué grupo cae el tuyo te dice si conviene vender ya o esperar.
+        </p>
+      </header>
+
+      {!miProd && (
+        <Estado tipo="aviso" titulo="Aún no has elegido un cultivo">
+          Ve a <VLink to="/cultivo">Cultivo</VLink> y obtén una recomendación; aquí
+          te diremos en qué grupo de riesgo cae.
+        </Estado>
+      )}
+
+      {miGrupo && (
+        <section className="respuesta" aria-live="polite">
+          <div className="rotulo">Tu cultivo</div>
+          <h2>{miProd}: <span className="destacado">{miGrupo[1].etiqueta.toLowerCase()}</span></h2>
+          <p>{miGrupo[1].explicacion}</p>
+          <div className="cifras">
+            <div><span className="v">{miGrupo[1].variacion_media_pct}%</span><span className="k">Variación típica del precio</span></div>
+            <div><span className="v">{miGrupo[1].estacionalidad_pct}%</span><span className="k">Peso de la temporada</span></div>
+            <div><span className="v">{miGrupo[1].productos.length}</span><span className="k">Productos en su grupo</span></div>
           </div>
+          <div className="acciones">
+            <VLink to="/hojas">Revisar una hoja <ArrowRight aria-hidden="true" /></VLink>
+          </div>
+        </section>
+      )}
+
+      <div className="tarjeta">
+        <h3>Los {g.orden.length} grupos de comportamiento</h3>
+        {g.orden.map((gid, i) => {
+          const d = g.detalle[gid];
+          const esMio = miGrupo && miGrupo[0] === gid;
+          return (
+            <div className="grupo" key={gid}>
+              <span className="marca-color" style={{ background: COLORES[i % COLORES.length] }} aria-hidden="true" />
+              <div>
+                <h4>
+                  {d.etiqueta}
+                  {esMio && <span className="badge" style={{ marginLeft: "0.5rem" }}>tu cultivo</span>}
+                </h4>
+                <p>{d.explicacion}</p>
+                <p className="miembros">
+                  {d.productos.join(" · ")}
+                  <span className="mi"> · variación {d.variacion_media_pct}% · temporada {d.estacionalidad_pct}%</span>
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="tarjeta">
+        <div className="fila-titulo">
+          <h3>Mapa de productos parecidos</h3>
+          <span className="nota">Cada punto es un producto</span>
         </div>
-      ))}
-      <div className="card">
-        <h3>Mapa de productos parecidos</h3>
-        <ResponsiveContainer width="100%" height={340}>
-          <ScatterChart>
-            <CartesianGrid stroke="#e2ddd0" />
-            <XAxis dataKey="x" name="PC1" tick={{ fontSize: 11 }} />
-            <YAxis dataKey="y" name="PC2" tick={{ fontSize: 11 }} />
-            <Tooltip content={({ active, payload }) => active && payload?.length ? (
-              <div className="tip"><div className="t-mes">{payload[0].payload.producto}</div><div>Grupo {payload[0].payload.grupo}</div></div>
-            ) : null} />
-            <Scatter data={puntos} fill="#2d6a4f">
-              <LabelList dataKey="producto" position="top" style={{ fontSize: 12, fontWeight: 700, fill: "#1b4332" }} />
-            </Scatter>
+        <ResponsiveContainer width="100%" height={300}>
+          <ScatterChart margin={{ top: 40, right: 40, left: 40, bottom: 28 }}>
+            <CartesianGrid stroke="#e6e0cf" strokeDasharray="2 4" />
+            <XAxis dataKey="x" type="number" hide />
+            <YAxis dataKey="y" type="number" hide />
+            <Tooltip
+              content={({ active, payload }) => active && payload?.length ? (
+                <div className="tip"><div className="t">{payload[0].payload.producto}</div></div>
+              ) : null}
+            />
+            <Scatter data={puntos} shape={<Punto />} isAnimationActive={false} />
           </ScatterChart>
         </ResponsiveContainer>
-        <p style={{ fontSize: "0.85rem", color: "var(--gris-verde)" }}>Los productos cercanos se comportan parecido ante el mercado.</p>
+        <div style={{ display: "flex", gap: "1.2rem", flexWrap: "wrap", marginTop: "0.4rem" }}>
+          {g.orden.map((gid, i) => (
+            <span key={gid} style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.82rem", color: "var(--tinta-2)" }}>
+              <span style={{ width: 11, height: 11, borderRadius: "50%", background: COLORES[i % COLORES.length], display: "inline-block" }} aria-hidden="true" />
+              {g.detalle[gid].etiqueta}
+            </span>
+          ))}
+        </div>
+        <p className="silencio" style={{ marginBottom: 0 }}>
+          Los productos que quedan cerca se comportan parecido. La posición es una
+          simplificación de seis medidas de precio, no una escala de calidad.
+        </p>
       </div>
-      <div className="card">
-        <h3>Cómo leer tu grupo</h3>
-        <ul>
-          <li><b>Estable</b> (volatilidad baja): menor riesgo comercial.</li>
-          <li><b>Estacional</b> (fuerza estacional alta): conviene vender fuera del pico de oferta.</li>
-          <li><b>Volátil o al alza</b>: más riesgo y más oportunidad; seguimiento mensual.</li>
-        </ul>
+
+      <details className="tecnico">
+        <summary>Para el informe: métricas del agrupamiento</summary>
+        <div className="cuerpo">
+          <p style={{ color: "var(--tinta-2)" }}>
+            K-Means sobre seis medidas por producto (media, dispersión, variación,
+            tendencia, fuerza de temporada y crecimiento anual), con reducción a dos
+            dimensiones para el mapa.
+          </p>
+          <table className="datos">
+            <thead><tr><th style={{ textAlign: "left" }}>Indicador</th><th>Valor</th></tr></thead>
+            <tbody>
+              <tr><td style={{ textAlign: "left" }}>Grupos (k)</td><td>{g.k}</td></tr>
+              <tr><td style={{ textAlign: "left" }}>Separación entre grupos (silhouette)</td><td>{g.silhouette}</td></tr>
+              <tr><td style={{ textAlign: "left" }}>Inercia por k</td><td>{Object.entries(g.codo_inercia).map(([k, v]) => `${k}: ${v}`).join(" · ")}</td></tr>
+            </tbody>
+          </table>
+          <p style={{ fontSize: "0.85rem", color: "var(--tinta-3)", marginBottom: 0 }}>
+            Con 5 productos la separación es moderada; al incorporar 15 a 20 productos
+            de MIDAGRI los grupos serán más estables (cronograma del informe).
+          </p>
+        </div>
+      </details>
+
+      <div className="siguiente">
+        <div className="txt"><b>Siguiente paso:</b> revisar si una hoja está sana o enferma.</div>
+        <VLink className="btn sec" to="/hojas"><Leaf aria-hidden="true" />Ir a Hojas</VLink>
       </div>
     </div>
   );

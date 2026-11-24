@@ -3,10 +3,12 @@ import { VLink } from "../lib/Nav";
 
 export default function NotFound() {
   return (
-    <div>
-      <h2 className="seccion"><Compass aria-hidden="true" />Página no encontrada</h2>
-      <p className="lead">Esa ruta no existe. El flujo es: Cultivo → Precios → Grupos → Hojas → Resumen.</p>
-      <VLink className="btn" to="/">Volver al inicio</VLink>
+    <div className="pagina">
+      <header className="cabeza">
+        <h1>Esa página no existe</h1>
+        <p className="proposito">El recorrido tiene cinco pasos: Cultivo, Precios, Grupos, Hojas y Resumen.</p>
+      </header>
+      <VLink className="btn" to="/"><Compass aria-hidden="true" />Volver al inicio</VLink>
     </div>
   );
 }

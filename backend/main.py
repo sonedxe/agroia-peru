@@ -159,9 +159,53 @@ def precios_todas():
 # ---------- F4 grupos ----------
 @app.get("/api/grupos")
 def grupos():
+    """Grupos de riesgo con etiqueta legible y explicación en lenguaje llano."""
+    import joblib
     if not GRUPOS_MODEL.exists():
         raise HTTPException(404, "Modelo de grupos no entrenado")
     m = _json("kmeans_grupos.json")
+    tabla = joblib.load(GRUPOS_MODEL)["tabla"]
+    detalle, stats = {}, {}
+    for gid, prods in m["grupos"].items():
+        sub = tabla.loc[[p for p in prods if p in tabla.index]]
+        stats[gid] = {
+            "volatilidad": float(sub["cv_volatilidad"].mean()),
+            "estacionalidad": float(sub["fuerza_estacional"].mean()),
+            "tendencia": float(sub["pendiente_norm"].mean()),
+            "n": len(sub),
+        }
+    orden = sorted(stats, key=lambda g: stats[g]["volatilidad"])
+    NIVELES = ["Riesgo bajo", "Riesgo medio", "Riesgo alto"]
+    for i, gid in enumerate(orden):
+        s = stats[gid]
+        if len(orden) == 1:
+            nivel = 0
+        else:
+            nivel = round(i * (len(NIVELES) - 1) / (len(orden) - 1))
+        var = round(s["volatilidad"] * 100, 1)
+        est = round(s["estacionalidad"] * 100, 1)
+        if nivel == 0:
+            explica = (f"Su precio cambia poco de un mes a otro: variación media de "
+                       f"{var}% y temporada de {est}%. Es el grupo más seguro para "
+                       f"planificar la venta.")
+        elif nivel == len(NIVELES) - 1:
+            explica = (f"Es el grupo que más se mueve: variación media de {var}% y "
+                       f"temporada de {est}%. Conviene vender por partes y revisar el "
+                       f"precio cada semana.")
+        else:
+            explica = (f"Se mueve bastante: variación media de {var}% y temporada de "
+                       f"{est}%. Buena parte del cambio se repite cada año, así que "
+                       f"conviene programar la venta fuera del pico de oferta.")
+        detalle[gid] = {
+            "etiqueta": NIVELES[nivel],
+            "explicacion": explica,
+            "variacion_media_pct": var,
+            "estacionalidad_pct": est,
+            "tendencia_anual_pct": round(s["tendencia"], 1),
+            "productos": m["grupos"][gid],
+        }
+    m["detalle"] = detalle
+    m["orden"] = orden
     m["interpretacion"] = M_grupos.INTERPRETACION
     return m
 
