@@ -1,0 +1,96 @@
+{
+  "backend": "http://localhost:8000",
+  "pruebas": [
+    {
+      "prueba": "salud",
+      "ok": true,
+      "detalle": {
+        "status": 200
+      }
+    },
+    {
+      "prueba": "cultivo.predecir",
+      "ok": true,
+      "detalle": {
+        "status": 200
+      }
+    },
+    {
+      "prueba": "cultivo.metricas",
+      "ok": true,
+      "detalle": {
+        "status": 200
+      }
+    },
+    {
+      "prueba": "precios.serie",
+      "ok": true,
+      "detalle": {
+        "status": 200
+      }
+    },
+    {
+      "prueba": "precios.pronosticar",
+      "ok": true,
+      "detalle": {
+        "status": 200
+      }
+    },
+    {
+      "prueba": "precios.metricas",
+      "ok": true,
+      "detalle": {
+        "status": 200
+      }
+    },
+    {
+      "prueba": "precios.todas",
+      "ok": true,
+      "detalle": {
+        "status": 200
+      }
+    },
+    {
+      "prueba": "grupos",
+      "ok": true,
+      "detalle": {
+        "status": 200
+      }
+    },
+    {
+      "prueba": "hojas.estado",
+      "ok": true,
+      "detalle": {
+        "status": 200
+      }
+    },
+    {
+      "prueba": "hojas.metricas",
+      "ok": true,
+      "detalle": {
+        "status": 200
+      }
+    },
+    {
+      "prueba": "resumen.texto",
+      "ok": true,
+      "detalle": {
+        "status": 200
+      }
+    },
+    {
+      "prueba": "resumen.ejemplo",
+      "ok": true,
+      "detalle": {
+        "status": 200
+      }
+    },
+    {
+      "prueba": "resumen.rouge",
+      "ok": true,
+      "detalle": {
+        "status": 200
+      }
+    }
+  ]
+}

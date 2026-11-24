@@ -1,0 +1,35 @@
+# Mapa rúbrica → evidencia — AgroIA Perú
+
+Cada viñeta del enunciado con su prueba verificable. La evidencia ejecutable se
+genera con `scripts/smoke.py` → `docs/evidencia_smoke.json` (13/13 en verde).
+
+## 3. Diseño de software (interfaz + 5 componentes)
+
+| Rúbrica | Evidencia | Dónde verificar |
+|---|---|---|
+| Interfaz gráfica | Frontend React (6 rutas) + API FastAPI con Swagger | http://localhost:5173 · http://localhost:8000/docs |
+| Predicción, problema real | RF 0.8705 / F1 0.8682 vs LogReg; `smoke: cultivo.predecir` | `src/cultivo.py`, `models/rf_cultivo.json` |
+| Series temporales, problema real | SARIMA vs baseline por producto + IC95%; `smoke: precios.*` | `src/precios.py`, `models/sarima_*.json` |
+| Clasificación de imágenes, problema real | RF 0.99 / F1 0.99 en 5 clases PlantVillage reales; `smoke: hojas.*`, `modo: sklearn_real` | `src/hojas.py`, `scripts/train_hojas.py`, `models/hojas_sklearn.json` |
+| Clustering, problema real | K-Means k=3, silhouette 0.28, codo; `smoke: grupos` | `src/grupos.py`, `models/kmeans_grupos.json` |
+| Resumen de texto | TextRank + ROUGE-1; `smoke: resumen.*` | `src/resumen.py` |
+
+## 4. Entregables
+
+| Rúbrica | Evidencia |
+|---|---|
+| Manual de instalación | `docs/manual-instalacion.md` (+ `start.sh`, `requirements.txt` fijado) |
+| Manual de usuario | `docs/manual-usuario.md` (recorrido en 5 pasos + limitaciones) |
+| Funcionalidades | Informe §2 + `docs/evidencia_smoke.json` |
+| Arquitectura y componentes | Informe §3 (§3.1–§3.5 por componente) + `PRODUCT.md` |
+| Población usuaria | Informe §5 |
+| Ventajas | Informe §6 |
+| Código fuente completo | `backend/`, `frontend/src/`, `src/`, `scripts/` (sin `app.py` legacy) |
+
+## Notas de honestidad para el evaluador
+
+- Datos tabulares y de precios: sintéticos con estructura real, declarados en UI
+  (`fuente_datos`) e informe §4. Imágenes: fotos reales (PlantVillage CC0).
+- SARIMA no supera a la baseline en arroz, cebolla y tomate: se muestra y declara.
+- Conexión Cultivo→Precios directa solo para cultivos con serie (arroz entre los
+  22); el resto recibe mensaje explícito. Plan S15 en informe §8.

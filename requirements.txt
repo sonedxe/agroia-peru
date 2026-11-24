@@ -1,0 +1,24 @@
+# Núcleo verificado (entorno: Python 3.14, macOS). Versiones fijadas tras smoke 13/13.
+pandas==3.1.1
+numpy==2.5.5
+scikit-learn==1.9.1
+matplotlib==3.11.2
+joblib==1.6.0
+statsmodels==0.15.0
+pypdf==7.1.1
+Pillow==13.0.0
+scipy==1.18.1
+
+# Backend API
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.34
+
+# Solo entrenamiento del módulo de imágenes (descarga subset PlantVillage + features)
+datasets==5.2.0
+scikit-image==0.26.0
+pyarrow==26.0.1
+
+# Solo para el modelo opcional MobileNetV2 (Google Colab con GPU).
+# No es necesario para ejecutar la plataforma.
+# tensorflow>=2.15

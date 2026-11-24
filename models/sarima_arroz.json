@@ -1,0 +1,16 @@
+{
+  "producto": "arroz",
+  "baseline": {
+    "mae": 0.215,
+    "rmse": 0.2362,
+    "mape": 7.08
+  },
+  "sarima": {
+    "mae": 0.4524,
+    "rmse": 0.4685,
+    "mape": 14.96
+  },
+  "n_obs": 72,
+  "train_fin": "2023-12-01",
+  "test_inicio": "2024-01-01"
+}

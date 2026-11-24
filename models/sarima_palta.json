@@ -1,0 +1,16 @@
+{
+  "producto": "palta",
+  "baseline": {
+    "mae": 1.3233,
+    "rmse": 1.5509,
+    "mape": 21.19
+  },
+  "sarima": {
+    "mae": 0.7593,
+    "rmse": 0.8337,
+    "mape": 12.97
+  },
+  "n_obs": 72,
+  "train_fin": "2023-12-01",
+  "test_inicio": "2024-01-01"
+}

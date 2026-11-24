@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+*.pyc
+models/*.h5
+data/plantvillage/
+.DS_Store
+.streamlit/secrets.toml

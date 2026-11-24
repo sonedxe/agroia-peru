@@ -1,0 +1,82 @@
+{
+  "papa": {
+    "producto": "papa",
+    "baseline": {
+      "mae": 0.3808,
+      "rmse": 0.4185,
+      "mape": 22.34
+    },
+    "sarima": {
+      "mae": 0.3124,
+      "rmse": 0.3435,
+      "mape": 18.3
+    },
+    "n_obs": 72,
+    "train_fin": "2023-12-01",
+    "test_inicio": "2024-01-01"
+  },
+  "arroz": {
+    "producto": "arroz",
+    "baseline": {
+      "mae": 0.215,
+      "rmse": 0.2362,
+      "mape": 7.08
+    },
+    "sarima": {
+      "mae": 0.4524,
+      "rmse": 0.4685,
+      "mape": 14.96
+    },
+    "n_obs": 72,
+    "train_fin": "2023-12-01",
+    "test_inicio": "2024-01-01"
+  },
+  "palta": {
+    "producto": "palta",
+    "baseline": {
+      "mae": 1.3233,
+      "rmse": 1.5509,
+      "mape": 21.19
+    },
+    "sarima": {
+      "mae": 0.7593,
+      "rmse": 0.8337,
+      "mape": 12.97
+    },
+    "n_obs": 72,
+    "train_fin": "2023-12-01",
+    "test_inicio": "2024-01-01"
+  },
+  "cebolla": {
+    "producto": "cebolla",
+    "baseline": {
+      "mae": 0.4567,
+      "rmse": 0.5725,
+      "mape": 22.13
+    },
+    "sarima": {
+      "mae": 0.6238,
+      "rmse": 0.6837,
+      "mape": 28.72
+    },
+    "n_obs": 72,
+    "train_fin": "2023-12-01",
+    "test_inicio": "2024-01-01"
+  },
+  "tomate": {
+    "producto": "tomate",
+    "baseline": {
+      "mae": 0.455,
+      "rmse": 0.6019,
+      "mape": 18.17
+    },
+    "sarima": {
+      "mae": 0.6525,
+      "rmse": 0.711,
+      "mape": 24.86
+    },
+    "n_obs": 72,
+    "train_fin": "2023-12-01",
+    "test_inicio": "2024-01-01"
+  }
+}

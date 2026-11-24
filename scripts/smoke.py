@@ -1,0 +1,76 @@
+"""Smoke test: verifica los 12 endpoints y genera docs/evidencia_smoke.json.
+
+Uso: ./.venv/bin/python scripts/smoke.py  (con el backend en :8000)
+La rúbrica (docs/rubrica.md) cita este archivo como evidencia reproducible.
+"""
+import json
+import sys
+import urllib.request
+from pathlib import Path
+
+BASE = "http://localhost:8000"
+OUT = Path(__file__).resolve().parent.parent / "docs" / "evidencia_smoke.json"
+resultados = []
+
+
+def check(nombre, metodo, ruta, cuerpo=None, archivo=None, espera=200):
+    import io
+    import mimetypes
+    url = BASE + ruta
+    data, headers = None, {}
+    if archivo:
+        limite = "----agroia" + "x" * 8
+        with open(archivo, "rb") as f:
+            contenido = f.read()
+        tipo = mimetypes.guess_type(archivo)[0] or "application/octet-stream"
+        data = (f"--{limite}\r\nContent-Disposition: form-data; name=\"archivo\"; "
+                f"filename=\"{Path(archivo).name}\"\r\nContent-Type: {tipo}\r\n\r\n"
+                ).encode() + contenido + f"\r\n--{limite}--\r\n".encode()
+        headers = {"Content-Type": f"multipart/form-data; boundary={limite}"}
+    elif cuerpo is not None:
+        data = json.dumps(cuerpo).encode()
+        headers = {"Content-Type": "application/json"}
+    req = urllib.request.Request(url, data=data, headers=headers, method=metodo)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            body = json.loads(r.read().decode())
+            ok = r.status == espera
+            extra = {"status": r.status}
+    except Exception as e:
+        ok, body, extra = False, {}, {"error": str(e)[:200]}
+    resultados.append({"prueba": nombre, "ok": ok, "detalle": extra})
+    print(("PASS " if ok else "FAIL ") + nombre)
+    return body if ok else {}
+
+
+if __name__ == "__main__":
+    s = check("salud", "GET", "/api/salud")
+    assert s.get("modelos", {}).get("cultivo"), "falta modelo cultivo"
+    c = check("cultivo.predecir", "POST", "/api/cultivo/predecir",
+              {"N": 90, "P": 45, "K": 45, "temperature": 24,
+               "humidity": 82, "ph": 6.5, "rainfall": 220})
+    assert c.get("cultivo") == "rice", c
+    check("cultivo.metricas", "GET", "/api/cultivo/metricas")
+    check("precios.serie", "GET", "/api/precios/serie?producto=papa&meses=12")
+    p = check("precios.pronosticar", "POST", "/api/precios/pronosticar",
+              {"producto": "papa", "pasos": 3})
+    assert len(p.get("pronostico", [])) == 3, p
+    check("precios.metricas", "GET", "/api/precios/metricas?producto=papa")
+    check("precios.todas", "GET", "/api/precios/todas-metricas")
+    g = check("grupos", "GET", "/api/grupos")
+    assert g.get("silhouette", 0) > 0, g
+    e = check("hojas.estado", "GET", "/api/hojas/estado")
+    assert e.get("modo") == "sklearn_real", e
+    check("hojas.metricas", "GET", "/api/hojas/metricas")
+    check("resumen.texto", "POST", "/api/resumen/texto",
+          {"texto": "La papa bajó por mayor oferta. El arroz siguió estable. "
+                    "La palta subió por estacionalidad.", "n_frases": 2})
+    check("resumen.ejemplo", "GET", "/api/resumen/ejemplo")
+    check("resumen.rouge", "POST", "/api/resumen/rouge",
+          {"referencia": "La papa bajó por mayor oferta.",
+           "candidato": "La papa bajó por mayor oferta de Huánuco."})
+    OUT.write_text(json.dumps({"backend": BASE, "pruebas": resultados},
+                              ensure_ascii=False, indent=2), encoding="utf-8")
+    fallos = [r for r in resultados if not r["ok"]]
+    print(f"{len(resultados) - len(fallos)}/{len(resultados)} en verde -> {OUT}")
+    sys.exit(1 if fallos else 0)
