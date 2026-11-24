@@ -1,30 +1,31 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
+import { Sprout, House, Wheat, ChartLine, Layers, Leaf, FileText } from "lucide-react";
 import { api } from "./lib/api";
 import { useFlujo } from "./flujo";
+import { VNavLink } from "./lib/Nav";
+import Estado from "./lib/Estado";
 
 const PASOS = [
-  ["/cultivo", "1 · Cultivo"],
-  ["/precios", "2 · Precios"],
-  ["/grupos", "3 · Grupos"],
-  ["/hojas", "4 · Hojas"],
-  ["/resumen", "5 · Resumen"],
+  ["/cultivo", "Cultivo", Wheat],
+  ["/precios", "Precios", ChartLine],
+  ["/grupos", "Grupos", Layers],
+  ["/hojas", "Hojas", Leaf],
+  ["/resumen", "Resumen", FileText],
 ];
 
-const NOMBRES = {
-  cultivo: "Cultivo", precios: "Precios", grupos: "Grupos",
-  hojas: "Hojas", resumen: "Resumen",
-};
-
 function Stepper({ actual }) {
+  const n = parseInt(actual.replace(/\D/g, "") || "0", 10);
   return (
     <nav aria-label="Progreso del flujo">
       <ol className="stepper">
-        {PASOS.map(([to, label]) => {
+        {PASOS.map(([to, label, Icono], i) => {
           const activo = actual === to;
           return (
             <li key={to} className={activo ? "paso-actual" : ""} {...(activo ? { "aria-current": "step" } : {})}>
-              <NavLink to={to}>{label}</NavLink>
+              <VNavLink to={to.slice(1)}>
+                <Icono aria-hidden="true" />{i + 1} · {label}
+              </VNavLink>
             </li>
           );
         })}
@@ -36,7 +37,7 @@ function Stepper({ actual }) {
 export default function App() {
   const { cultivo } = useFlujo();
   const loc = useLocation();
-  const [backend, setBackend] = useState("cargando"); // ok | caido | cargando
+  const [backend, setBackend] = useState("cargando");
   useEffect(() => {
     api.salud().then(() => setBackend("ok")).catch(() => setBackend("caido"));
   }, [loc.pathname]);
@@ -46,14 +47,19 @@ export default function App() {
   return (
     <div className="layout">
       <aside className="sidebar">
-        <h1>🌱 AgroIA Perú</h1>
+        <div className="marca">
+          <span className="logo"><Sprout aria-hidden="true" size={24} /></span>
+          <h1>AgroIA Perú</h1>
+        </div>
         <p className="sub">Decisiones agrícolas con IA</p>
         <nav className="nav" aria-label="Secciones">
-          <NavLink to="" end className={({ isActive }) => (isActive ? "active" : "")}>🏠 Inicio</NavLink>
-          {PASOS.map(([to]) => (
-            <NavLink key={to} to={to.slice(1)} className={({ isActive }) => (isActive ? "active" : "")}>
-              {{ cultivo: "🌾", precios: "📈", grupos: "🗂️", hojas: "🍃", resumen: "📝" }[to.slice(1)]} {NOMBRES[to.slice(1)]}
-            </NavLink>
+          <VNavLink to="/" className={({ isActive }) => (isActive ? "active" : "")}>
+            <House aria-hidden="true" />Inicio
+          </VNavLink>
+          {PASOS.map(([to, label, Icono]) => (
+            <VNavLink key={to} to={to.slice(1)} className={({ isActive }) => (isActive ? "active" : "")}>
+              <Icono aria-hidden="true" />{label}
+            </VNavLink>
           ))}
         </nav>
         {cultivo && (
@@ -70,10 +76,9 @@ export default function App() {
       </aside>
       <main>
         {backend === "caido" && (
-          <div className="error" role="alert">
-            <b>Sin conexión con el backend.</b> Ejecuta en la raíz del proyecto:{" "}
-            <span className="mono">uvicorn backend.main:app --port 8000</span>
-          </div>
+          <Estado tipo="error" titulo="Sin conexión con el backend">
+            Ejecuta en la raíz del proyecto: <span className="mono">uvicorn backend.main:app --port 8000</span>
+          </Estado>
         )}
         {enFlujo && <Stepper actual={loc.pathname} />}
         <Outlet />

@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { FileText, FlaskConical } from "lucide-react";
 import { api } from "../lib/api";
+import Estado from "../lib/Estado";
 
 export default function Resumen() {
   const [fuente, setFuente] = useState("texto");
@@ -35,46 +37,47 @@ export default function Resumen() {
 
   return (
     <div>
-      <h2 className="seccion">📝 5. Resumen de boletines técnicos</h2>
-      <p className="lead">TextRank extractivo (TF-IDF + PageRank). Soporta texto pegado y PDF.</p>
-      <div>
-        <button className="btn" style={{ marginRight: "0.5rem" }} onClick={() => setFuente("texto")}>Pegar texto</button>
-        <button className="btn" style={{ marginRight: "0.5rem" }} onClick={() => setFuente("pdf")}>Subir PDF</button>
-        <button className="btn" onClick={cargarEjemplo}>Ejemplo MIDAGRI</button>
+      <h2 className="seccion"><FileText aria-hidden="true" />5. Resumen de boletines técnicos</h2>
+      <p className="lead">TextRank extractivo (TF-IDF con PageRank). Soporta texto pegado y PDF.</p>
+      <div className="cta" style={{ marginTop: 0 }}>
+        <button type="button" className="btn fantasma" style={{ marginTop: 0 }} onClick={() => setFuente("texto")} aria-pressed={fuente === "texto"}>Pegar texto</button>
+        <button type="button" className="btn fantasma" style={{ marginTop: 0 }} onClick={() => setFuente("pdf")} aria-pressed={fuente === "pdf"}>Subir PDF</button>
+        <button type="button" className="btn fantasma" style={{ marginTop: 0 }} onClick={cargarEjemplo}>Ejemplo MIDAGRI</button>
       </div>
       {fuente === "texto" && (
         <>
-          <label className="campo">Informe técnico</label>
-          <textarea rows="10" value={texto} onChange={(e) => setTexto(e.target.value)}
+          <label className="campo" htmlFor="tx-informe">Informe técnico</label>
+          <textarea id="tx-informe" name="informe" rows="10" value={texto} onChange={(e) => setTexto(e.target.value)}
             placeholder="Pega aquí el boletín de MIDAGRI/INIA…" />
-          <label className="campo">N° de frases: {n}</label>
-          <input type="range" min="2" max="8" value={n} onChange={(e) => setN(+e.target.value)} />
+          <label className="campo" htmlFor="rg-frases">Frases del resumen: {n}</label>
+          <input type="range" id="rg-frases" name="frases" min="2" max="8" value={n} onChange={(e) => setN(+e.target.value)} />
           <br />
-          <button className="btn" onClick={resumir} disabled={cargando}>{cargando ? "Resumiendo…" : "Resumir"}</button>
+          <button type="button" className="btn" onClick={resumir} disabled={cargando}>{cargando ? "Resumiendo…" : "Resumir"}</button>
         </>
       )}
       {fuente === "pdf" && (
         <div className="card">
-          <input type="file" accept=".pdf" onChange={(e) => subirPdf(e.target.files[0])} />
+          <label className="campo" htmlFor="pdf-boletin">Boletín en PDF (máx. 15 MB)</label>
+          <input id="pdf-boletin" name="pdf" type="file" accept=".pdf" onChange={(e) => subirPdf(e.target.files[0])} />
         </div>
       )}
-      {err && <div className="error">{err}</div>}
+      {err && <Estado tipo="error" titulo="No se pudo resumir">{err}</Estado>}
+      {cargando && <div className="skeleton" aria-label="Resumiendo" />}
       {r && (
-        <div className="resultado-ok">
-          <h3 style={{ margin: "0 0 0.4rem" }}>Resumen <span className="badge">{r.n_origen} → {r.n_resumen} frases</span></h3>
+        <Estado tipo="ok" titulo={<span>Resumen <span className="badge">{r.n_origen} → {r.n_resumen} frases</span></span>}>
           {r.paginas && <div>Páginas del PDF: {r.paginas}</div>}
           <p>{r.resumen}</p>
           <ul className="frase">{r.frases.map((f, i) => <li key={i}>{f}</li>)}</ul>
-        </div>
+        </Estado>
       )}
       <div className="card">
-        <h3>📊 Evaluación ROUGE-1</h3>
-        <label className="campo">Resumen humano (referencia)</label>
-        <textarea rows="3" value={ref} onChange={(e) => setRef(e.target.value)} />
-        <label className="campo">Resumen del sistema</label>
-        <textarea rows="3" value={cand} onChange={(e) => setCand(e.target.value)} />
-        <button className="btn" onClick={async () => setRouge(await api.rouge(ref, cand))}>Calcular ROUGE-1</button>
-        {rouge && <p className="mono">F1={rouge.rouge1_f1} · P={rouge.precision} · R={rouge.recall}</p>}
+        <h3><FlaskConical aria-hidden="true" style={{ width: 20, verticalAlign: -4 }} /> Evaluación ROUGE-1</h3>
+        <label className="campo" htmlFor="tx-ref">Resumen humano (referencia)</label>
+        <textarea id="tx-ref" name="referencia" rows="3" value={ref} onChange={(e) => setRef(e.target.value)} />
+        <label className="campo" htmlFor="tx-cand">Resumen del sistema</label>
+        <textarea id="tx-cand" name="candidato" rows="3" value={cand} onChange={(e) => setCand(e.target.value)} />
+        <button type="button" className="btn" onClick={async () => { try { setRouge(await api.rouge(ref, cand)); } catch (e) { setErr(e.message); } }}>Calcular ROUGE-1</button>
+        {rouge && <p style={{ fontVariantNumeric: "tabular-nums" }}>F1={rouge.rouge1_f1} · P={rouge.precision} · R={rouge.recall}</p>}
       </div>
     </div>
   );

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { ChartLine } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { api } from "../lib/api";
 import { useFlujo } from "../flujo";
+import Estado from "../lib/Estado";
 
 const FALLBACK = ["papa", "arroz", "palta", "cebolla", "tomate"];
 
@@ -38,7 +40,7 @@ export default function Precios() {
 
   return (
     <div>
-      <h2 className="seccion">📈 2. Pronóstico de precio mayorista</h2>
+      <h2 className="seccion"><ChartLine aria-hidden="true" />2. Pronóstico de precio mayorista</h2>
       <p className="lead">Baseline estacional ingenua → SARIMA, con intervalo de confianza 95%. Estructura MIDAGRI (demo 2019–2024).</p>
       <div className="grid2">
         <div>
@@ -59,17 +61,21 @@ export default function Precios() {
           <input type="range" id="rg-pasos" name="pasos" min="3" max="12" value={pasos} onChange={(e) => setPasos(+e.target.value)} />
         </div>
       </div>
-      {err && <div className="error" role="alert">{err} <button className="btn" onClick={() => setPasos((p) => p)}>Reintentar</button></div>}
+      {err && <Estado tipo="error" titulo="No se pudo cargar el pronóstico">{err} <div><button className="btn" onClick={() => setPasos((p) => p)}>Reintentar</button></div></Estado>}
       {cargando && !err && <div className="skeleton alto" aria-label="Cargando pronóstico" />}
       {datos && (
         <div className="card">
           <h3>Precio mensual S/. por kg — {producto}</h3>
           <ResponsiveContainer width="100%" height={320}>
             <LineChart data={datos.puntos} role="img" aria-label={`Gráfico de historia y pronóstico de ${producto}. Los valores están en la tabla siguiente.`}>
-              <CartesianGrid strokeDasharray="3 3" />
+              <CartesianGrid stroke="#e2ddd0" strokeDasharray="3 3" />
               <XAxis dataKey="mes" tick={{ fontSize: 11 }} interval={2} />
               <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip />
+              <Tooltip content={({ active, payload, label }) => active && payload?.length ? (
+                <div className="tip"><div className="t-mes">{label}</div>
+                  {payload.map((p) => <div key={p.dataKey}>{p.name}: {p.value}</div>)}
+                </div>
+              ) : null} />
               <Legend />
               <Line type="monotone" dataKey="historia" stroke="#2d6a4f" strokeWidth={2} dot={false} name="historia (S/.)" />
               <Line type="monotone" dataKey="pronostico" stroke="#9c6644" strokeWidth={2} strokeDasharray="6 3" dot={false} name="pronóstico" />
@@ -94,7 +100,7 @@ export default function Precios() {
             <div><b>SARIMA: MAE={met.sarima.mae} · RMSE={met.sarima.rmse} · MAPE={met.sarima.mape}%</b></div>
           </div>
           <p style={{ fontSize: "0.85rem", color: "#6c757d" }}>
-            {met.sarima.mae < met.baseline.mae ? "✅ SARIMA supera a la baseline en este producto." : "⚠️ La baseline gana en este producto (serie estable o con shocks). Se declara en el informe."}
+            {met.sarima.mae < met.baseline.mae ? "SARIMA supera a la baseline en este producto." : "La baseline gana en este producto (serie estable o con shocks). Se declara en el informe."}
           </p>
         </div>
       )}

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Wheat } from "lucide-react";
 import { api } from "../lib/api";
 import { useFlujo } from "../flujo";
+import { VLink } from "../lib/Nav";
+import Estado from "../lib/Estado";
 
 const DEF = { N: 80, P: 45, K: 45, temperature: 24, humidity: 75, ph: 6.5, rainfall: 180 };
 const AYUDA = {
@@ -57,7 +59,7 @@ export default function Cultivo() {
 
   return (
     <div>
-      <h2 className="seccion">🌾 1. Recomendación de cultivo</h2>
+      <h2 className="seccion"><Wheat aria-hidden="true" />1. Recomendación de cultivo</h2>
       <p className="lead">Random Forest (comparado con regresión logística) a partir de suelo y clima.</p>
       <form ref={formRef} onSubmit={enviar} aria-labelledby="t-cultivo" noValidate={false}>
         <h3 id="t-cultivo" className="mono" style={{ display: "none" }}>Formulario de terreno</h3>
@@ -75,16 +77,15 @@ export default function Cultivo() {
         </fieldset>
         <button className="btn" type="submit" disabled={cargando}>{cargando ? "Recomendando…" : "Recomendar cultivo"}</button>
       </form>
-      {err && <div className="error" role="alert">{err}</div>}
+      {err && <Estado tipo="error" titulo="No se pudo recomendar">{err}</Estado>}
       {r && (
-        <div className="resultado-ok" role="status">
-          <h3 style={{ margin: "0 0 0.4rem" }}>Cultivo recomendado: {r.cultivo} <span className="badge">{Math.round(r.confianza * 100)}% confianza</span></h3>
+        <Estado tipo={r.advertencia ? "aviso" : "ok"} titulo={<span>Cultivo recomendado: {r.cultivo} <span className="badge">{Math.round(r.confianza * 100)}% confianza</span></span>}>
           <div>Top-3: {r.top3.map((t) => `${t.cultivo} (${Math.round(t.prob * 100)}%)`).join(" · ")}</div>
-          {r.advertencia && <div className="resultado-warn">{r.advertencia}</div>}
+          {r.advertencia && <p>{r.advertencia}</p>}
           {r.producto_serie
-            ? <div>👉 Tiene serie de precios (<b>{r.producto_serie}</b>). Sigue en <Link to="/precios">Precios</Link> y <Link to="/grupos">Grupos</Link>.</div>
-            : <div>ℹ️ Equivale a “{r.producto_equivalente}”, aún sin serie en la demo. Puedes explorar <Link to="/precios">Precios</Link> con los 5 productos disponibles.</div>}
-        </div>
+            ? <div>Tiene serie de precios (<b>{r.producto_serie}</b>). Sigue en <VLink to="/precios">Precios</VLink> y <VLink to="/grupos">Grupos</VLink>.</div>
+            : <div>Nota: equivale a “{r.producto_equivalente}”, aún sin serie en la demo. Puedes explorar <VLink to="/precios">Precios</VLink> con los 5 productos disponibles.</div>}
+        </Estado>
       )}
       {m && (
         <div className="card">
