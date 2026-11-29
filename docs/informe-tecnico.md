@@ -73,25 +73,58 @@ Importancia de variables: lluvia 0.192, N 0.166, K 0.158, P 0.146, temperatura
 indio, no peruano. La app advierte cuando la confianza cae bajo 0.50.
 
 ### 3.2 Series temporales (`src/precios.py`, `scripts/train_precios.py`)
-Baseline estacional ingenua (repite el mismo mes del año anterior) y
-SARIMA(1,1,1)x(1,1,1,12). Prueba con los últimos 12 meses. El pronóstico se sirve
-con intervalo de confianza al 95%. Serie mensual 2019–2024 (72 observaciones) con
-estructura de los reportes mayoristas MIDAGRI.
+**Datos reales:** precio promedio mensual mayorista (S/ por kg) de 22 productos,
+enero 2010 – diciembre 2025, descargados del SISAP de MIDAGRI con
+`scripts/descargar_precios.py` (GMML, Mercado de Productores de Santa Anita y
+Mercado Mayorista N°2 de Frutas). Cada producto usa una variedad representativa
+(p. ej. Papa Amarilla, Palta Fuerte); todas las variedades quedan en
+`data/precios_sisap_variedades.csv` y la fecha de descarga en
+`data/precios_midagri_fuente.json`. Tomate está disponible desde 2014-08.
 
-MAE en prueba (menor es mejor):
+**Modelos comparados por producto:**
+1. *Baseline* ingenua estacional (mismo mes del año anterior).
+2. *SARIMA* sobre log(precio); orden (p,1,q)(P,1,Q,12) elegido por AIC con datos
+   anteriores a la ventana de evaluación.
+3. *Holt-Winters* (ETS aditivo con tendencia amortiguada) sobre log(precio).
 
-| Producto | Baseline | SARIMA | Lectura |
-|---|---|---|---|
-| papa | 0.381 | **0.312** | SARIMA reduce el error 18% |
-| palta | 1.323 | **0.759** | SARIMA reduce el error 43% |
-| arroz | **0.215** | 0.452 | Serie estable: gana la baseline |
-| cebolla | **0.457** | 0.624 | Shocks de 2023: gana la baseline |
-| tomate | **0.455** | 0.653 | Alta volatilidad: gana la baseline |
+**Evaluación walk-forward:** 11 puntos de corte cada 3 meses entre 2023-01 y
+2025-07; desde cada uno se pronostican 6 meses sin ver el futuro. La app usa el
+modelo con menor MAE en cada producto (13 SARIMA, 8 Holt-Winters,
+1 baseline). Los intervalos al 95% se calculan en escala
+logarítmica, por lo que nunca dan precios negativos. La configuración se guarda
+en `models/precios_<producto>.json` (sin pickle).
 
-SARIMA aporta donde hay estacionalidad marcada. En series estables o con shocks
-externos, la ingenua es mejor. La interfaz muestra ambas métricas y lo declara.
-Mejora prevista: selección de orden por AIC y regresores externos. Límite: los
-precios responden a clima y paros; 72 observaciones restringen órdenes altos.
+MAE walk-forward (S/ por kg, menor es mejor):
+
+| Producto | Baseline | SARIMA | Holt-Winters | Usado | MAPE usado |
+|---|---|---|---|---|---|
+| papa | 0.910 | 0.973 | 0.932 | baseline | 37.54% |
+| cebolla | 1.060 | 0.933 | 0.935 | sarima | 62.5% |
+| tomate | 0.885 | 0.578 | 0.866 | sarima | 23.44% |
+| zanahoria | 0.354 | 0.244 | 0.315 | sarima | 27.65% |
+| ajo | 3.438 | 1.635 | 1.545 | holt_winters | 19.45% |
+| yuca | 0.893 | 0.383 | 0.356 | holt_winters | 23.7% |
+| camote | 0.732 | 0.450 | 0.501 | sarima | 46.94% |
+| limon | 1.370 | 1.070 | 1.220 | sarima | 49.56% |
+| arroz | 0.254 | 0.183 | 0.152 | holt_winters | 5.48% |
+| maiz | 0.158 | 0.166 | 0.152 | holt_winters | 9.51% |
+| frijol | 1.965 | 0.877 | 0.833 | holt_winters | 9.98% |
+| garbanzo | 0.340 | 0.298 | 0.298 | sarima | 4.32% |
+| lenteja | 1.186 | 0.537 | 0.398 | holt_winters | 5.34% |
+| palta | 1.476 | 0.472 | 0.548 | sarima | 9.76% |
+| mango | 2.025 | 0.727 | 0.994 | sarima | 19.35% |
+| manzana | 0.318 | 0.212 | 0.274 | sarima | 7.48% |
+| naranja | 0.236 | 0.134 | 0.178 | sarima | 12.01% |
+| papaya | 0.440 | 0.294 | 0.287 | holt_winters | 16.68% |
+| platano | 0.305 | 0.235 | 0.225 | holt_winters | 12.72% |
+| sandia | 0.282 | 0.126 | 0.158 | sarima | 11.27% |
+| melon | 0.452 | 0.285 | 0.329 | sarima | 20.71% |
+| uva | 0.712 | 0.471 | 0.740 | sarima | 15.29% |
+
+Lectura: la mediana del MAPE baja de 28% (baseline) a 16% con el modelo elegido.
+Sesgo a declarar: el modelo se elige con la misma ventana en la que se reporta
+el error, así que la cifra es levemente optimista. Límite: los precios responden
+a clima (El Niño), paros y plagas, que la historia sola no anticipa.
 
 ### 3.3 Imágenes (`src/hojas.py`, `scripts/train_hojas.py`)
 Clasificador sklearn sobre fotos reales: histograma HSV (512) y patrón binario
@@ -139,7 +172,7 @@ extractivo; PDFs escaneados requieren OCR.
 | Módulo | Fuente real | Acceso y formato | Licencia y uso | Estado |
 |---|---|---|---|---|
 | Predicción | Crop Recommendation Dataset (Kaggle) | CSV, 2200 filas | Uso académico; origen indio, se declara | Estructura replicada en demo |
-| Series y clustering | Precios mayoristas MIDAGRI (gob.pe) | Excel y PDF descargables | Datos públicos del Estado | Estructura 2019–2024 replicada |
+| Series y clustering | Precios mayoristas MIDAGRI, SISAP v2 | Consulta web (HTML), descarga con `scripts/descargar_precios.py` | Datos públicos del Estado | **Real**: 22 productos, 2010–2025 |
 | Imágenes | PlantVillage vía `DScomp380/plant_village` (Hugging Face) | Parquet con imágenes, 39 clases | CC0-1.0 | Subset real de 5 clases integrado |
 | Resumen | Boletines MIDAGRI e INIA (PDF) | PDF con texto | Documentos públicos | Ejemplo incluido |
 

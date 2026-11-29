@@ -91,14 +91,14 @@ def salud():
     return {
         "modelos": {
             "cultivo": CULTIVO_MODEL.exists(),
-            "precios": {p: (MODELS / f"sarima_{p}.pkl").exists()
+            "precios": {p: (MODELS / f"precios_{p}.json").exists()
                         for p in PRODUCTOS_CON_SERIE},
             "grupos": GRUPOS_MODEL.exists(),
             "hojas_real": M_hojas.hay_modelo_real(),
         },
         "productos_con_serie": PRODUCTOS_CON_SERIE,
-        "fuente_datos": "demo sintética con estructura de MIDAGRI/PlantVillage "
-                        "(ver informe §4)",
+        "fuente_datos": "precios: reales MIDAGRI SISAP 2010-2025; imágenes: "
+                        "PlantVillage; cultivo: demo sintética (ver informe §4)",
         "version": VERSION,
         "clases_hojas": M_hojas.CLASES,
         "grupos_tabla": grupos_tabla,
@@ -135,17 +135,24 @@ def precios_serie(producto: str, meses: int = Query(24, ge=1, le=72)):
             "precios": [round(float(v), 2) for v in s.values]}
 
 
+def _validar_producto(producto: str) -> None:
+    if producto not in PRODUCTOS_CON_SERIE:
+        raise HTTPException(404, f"Sin serie de precios para '{producto}'")
+
+
 @app.post("/api/precios/pronosticar")
 def precios_pronosticar(d: PronosticoIn):
-    mpkl = MODELS / f"sarima_{d.producto}.pkl"
-    if not mpkl.exists():
+    _validar_producto(d.producto)
+    cfg = MODELS / f"precios_{d.producto}.json"
+    if not cfg.exists():
         raise HTTPException(404, f"Sin modelo para {d.producto}")
-    return M_precios.pronosticar(mpkl, pasos=d.pasos)
+    return M_precios.pronosticar(cfg, BASE / "data" / "precios_midagri.csv", pasos=d.pasos)
 
 
 @app.get("/api/precios/metricas")
 def precios_metricas(producto: str):
-    return _json(f"sarima_{producto}.json")
+    _validar_producto(producto)
+    return _json(f"precios_{producto}.json")
 
 
 @app.get("/api/precios/todas-metricas")

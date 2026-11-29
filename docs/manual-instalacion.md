@@ -26,12 +26,14 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 # 3. Instalar dependencias (usa --no-cache-dir si tienes poco disco)
 pip install -r requirements.txt
 
-# 4. Generar datos demo (misma estructura que las fuentes reales)
+# 4. Datos: demo de cultivo + boletín. Los precios reales ya vienen en
+#    data/precios_midagri.csv; para actualizarlos desde MIDAGRI (SISAP, ~4 min):
+#    python scripts/descargar_precios.py
 python scripts/make_demo_data.py
 
 # 5. Entrenar módulos rápidos (sin GPU, ~1–2 minutos en total)
 python scripts/train_cultivo.py    # → models/rf_cultivo.pkl + .json
-python scripts/train_precios.py    # → models/sarima_<producto>.pkl + .json
+python scripts/train_precios.py    # → models/precios_<producto>.json (varios minutos)
 python scripts/train_grupos.py     # → models/kmeans_grupos.pkl + .json
 
 # 6. Ejecutar la aplicación
@@ -93,7 +95,7 @@ entrenar("data/plantvillage", "models/mobilenet_hojas.h5",
 ## 6. Estructura de artefactos generados
 
 ```
-data/    cultivo_recomendacion.csv (2200×8) · precios_midagri.csv (360 filas) · boletin_*.txt
+data/    cultivo_recomendacion.csv (2200×8) · precios_midagri.csv (real, 22 productos 2010–2025) · boletin_*.txt
 models/  rf_cultivo.pkl/.json · sarima_<prod>.pkl/.json · kmeans_grupos.pkl/.json
          mobilenet_hojas.h5 (pendiente, Colab)
 ```

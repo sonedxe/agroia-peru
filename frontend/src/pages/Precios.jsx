@@ -9,6 +9,11 @@ import { VLink } from "../lib/Nav";
 import Estado from "../lib/Estado";
 
 const FALLBACK = ["papa", "arroz", "palta", "cebolla", "tomate"];
+const NOMBRE_MODELO = {
+  baseline: "Regla simple (mismo mes del año pasado)",
+  sarima: "SARIMA",
+  holt_winters: "Holt-Winters",
+};
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic"];
 
 const corto = (ym) => {
@@ -56,7 +61,7 @@ export default function Precios() {
     return { primero, ultimo, mes: corto(primero.mes), mesFin: corto(ultimo.mes) };
   }, [datos]);
 
-  const ganaSarima = met ? met.sarima.mae < met.baseline.mae : null;
+  const usado = met?.modelo;
 
   return (
     <div className="pagina">
@@ -108,7 +113,7 @@ export default function Precios() {
               <div><span className="v">S/ {resumen.primero.pronostico.toFixed(2)}</span><span className="k">Precio más probable · {resumen.mes}</span></div>
               <div><span className="v">S/ {resumen.ultimo.pronostico.toFixed(2)}</span><span className="k">Proyectado a {resumen.mesFin}</span></div>
               <div>
-                <span className="v">{met ? `${met.sarima.mape}%` : "—"}</span>
+                <span className="v">{met ? `${met[usado].mape}%` : "—"}</span>
                 <span className="k">Error promedio del modelo en la prueba</span>
               </div>
             </div>
@@ -120,7 +125,7 @@ export default function Precios() {
           <div className="tarjeta">
             <div className="fila-titulo">
               <h3>Precio por kilo: historia y pronóstico</h3>
-              <span className="nota">Soles por kg · datos de demostración</span>
+              <span className="nota">Soles por kg · MIDAGRI (SISAP), mercados mayoristas de Lima</span>
             </div>
             <ResponsiveContainer width="100%" height={300}>
               <ComposedChart data={datos.puntos} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
@@ -167,17 +172,24 @@ export default function Precios() {
               {met && (
                 <>
                   <table className="datos" style={{ marginTop: "1rem" }}>
-                    <caption>Error en los últimos 12 meses (menor es mejor)</caption>
+                    <caption>
+                      Error al pronosticar {met.evaluacion.horizonte} meses, repetido desde {met.evaluacion.origenes} fechas
+                      entre {met.evaluacion.desde.slice(0, 7)} y {met.evaluacion.hasta.slice(0, 7)} (menor es mejor)
+                    </caption>
                     <thead><tr><th style={{ textAlign: "left" }}>Método</th><th>MAE</th><th>RMSE</th><th>MAPE</th></tr></thead>
                     <tbody>
-                      <tr><td style={{ textAlign: "left" }}>Regla simple (mismo mes del año pasado)</td><td>{met.baseline.mae}</td><td>{met.baseline.rmse}</td><td>{met.baseline.mape}%</td></tr>
-                      <tr><td style={{ textAlign: "left" }}>SARIMA (usado)</td><td>{met.sarima.mae}</td><td>{met.sarima.rmse}</td><td>{met.sarima.mape}%</td></tr>
+                      {Object.entries(NOMBRE_MODELO).map(([k, nombre]) => (
+                        <tr key={k} style={k === usado ? { fontWeight: 600 } : undefined}>
+                          <td style={{ textAlign: "left" }}>{nombre}{k === usado ? " (usado)" : ""}</td>
+                          <td>{met[k].mae}</td><td>{met[k].rmse}</td><td>{met[k].mape}%</td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                   <p style={{ fontSize: "0.85rem", color: "var(--tinta-3)", marginBottom: 0 }}>
-                    {ganaSarima
-                      ? "SARIMA supera a la regla simple en este producto."
-                      : "En este producto la regla simple gana: la serie es estable o tuvo eventos externos. Se reporta tal cual."}
+                    {usado === "baseline"
+                      ? "En este producto la regla simple gana: la serie es estable o tuvo eventos externos. Se reporta tal cual."
+                      : `${NOMBRE_MODELO[usado]} es el que menos se equivocó en este producto, por eso se usa.`}
                   </p>
                 </>
               )}

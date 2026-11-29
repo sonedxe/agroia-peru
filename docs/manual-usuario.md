@@ -28,8 +28,8 @@ y gráficos.
 2. Elige cuántos meses pronosticar (3–12).
 3. Interpreta el gráfico: línea de historia + línea de pronóstico y la tabla con
    el **intervalo de confianza 95%** (el precio real suele caer dentro de esa banda).
-4. En *Métricas* compara SARIMA vs. la línea base: si la baseline gana en ese
-   producto, el informe lo declara (la herramienta no oculta sus límites).
+4. En *Métricas* compara los tres métodos (regla simple, SARIMA y Holt-Winters):
+   la app usa el que menos se equivocó en ese producto y lo marca como "usado".
 
 ### Paso 3 — Grupos: ¿qué riesgo tiene mi producto? 🗂️
 1. Ve a **Grupos**: verás 3 grupos con su etiqueta de riesgo.

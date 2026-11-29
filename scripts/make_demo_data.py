@@ -3,9 +3,8 @@
 - data/cultivo_recomendacion.csv : N,P,K,temperature,humidity,ph,rainfall,label
   (22 cultivos, ~100 filas por cultivo; rangos inspirados en el Crop
   Recommendation Dataset de Kaggle — origen indio, va como limitación).
-- data/precios_midagri.csv : fecha,producto,precio,unidad,mercado
-  (mensual 2019-01..2024-12; 5 productos; soles/kg; patrones con tendencia +
-  estacionalidad + ruido para que SARIMA y K-Means tengan algo que aprender).
+Prices are NOT generated here: they are real data downloaded from MIDAGRI
+SISAP with scripts/descargar_precios.py (data/precios_midagri.csv).
 - data/boletin_midagri_ejemplo.txt : boletín técnico de ejemplo para el resumen.
 """
 from __future__ import annotations
@@ -48,32 +47,6 @@ def make_cultivo(n_por_clase: int = 100) -> pd.DataFrame:
     return df.sample(frac=1, random_state=42).reset_index(drop=True)
 
 
-PRODUCTOS = {
-    # base, tendencia anual, amplitud estacional, mes pico, ruido
-    "papa": (1.6, 0.02, 0.35, 6, 0.12),
-    "arroz": (2.8, 0.05, 0.12, 3, 0.08),
-    "palta": (5.5, 0.15, 1.10, 9, 0.35),
-    "cebolla": (2.2, 0.03, 0.55, 11, 0.25),
-    "tomate": (2.6, 0.04, 0.50, 1, 0.22),
-}
-
-
-def make_precios() -> pd.DataFrame:
-    fechas = pd.date_range("2019-01-01", "2024-12-01", freq="MS")
-    filas = []
-    for prod, (base, tend, amp, pico, ruido) in PRODUCTOS.items():
-        for i, f in enumerate(fechas):
-            t = i / 12
-            est = amp * np.cos(2 * np.pi * (f.month - pico) / 12)
-            # shock 2020-2021 (pandemia) y 2023 (eventos climáticos)
-            shock = 0.25 * (f.year == 2020) + 0.30 * ((f.year == 2023) & (f.month >= 3))
-            precio = base + tend * t + est + shock + RNG.normal(0, ruido)
-            filas.append({"fecha": f.date().isoformat(), "producto": prod,
-                          "precio": round(max(0.4, precio), 2),
-                          "unidad": "kg", "mercado": "GMML-Santa Anita"})
-    return pd.DataFrame(filas)
-
-
 BOLETIN = """BOLETÍN TÉCNICO MIDAGRI — COMPORTAMIENTO DE PRECIOS MAYORISTAS (EJEMPLO DEMO)
 
 El abastecimiento de papa al Gran Mercado Mayorista de Lima se incrementó en el último mes debido al ingreso de cosechas procedentes de Huánuco y Junín. El mayor volumen ofertado presionó los precios a la baja, con una caída promedio de 8% respecto al mes anterior. Los comerciantes mayoristas reportan una buena calidad del tubérculo y una rotación fluida en los puestos de venta.
@@ -92,11 +65,8 @@ def main():
     DATA.mkdir(parents=True, exist_ok=True)
     df_c = make_cultivo()
     df_c.to_csv(DATA / "cultivo_recomendacion.csv", index=False)
-    df_p = make_precios()
-    df_p.to_csv(DATA / "precios_midagri.csv", index=False)
     (DATA / "boletin_midagri_ejemplo.txt").write_text(BOLETIN, encoding="utf-8")
     print(f"cultivo_recomendacion.csv: {df_c.shape} | clases={df_c['label'].nunique()}")
-    print(f"precios_midagri.csv: {df_p.shape} | productos={sorted(df_p['producto'].unique())}")
     print("boletin_midagri_ejemplo.txt OK")
 
 

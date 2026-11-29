@@ -12,12 +12,13 @@ PRECIOS_RESUMEN = MODELS / "precios_metricas.json"
 GRUPOS_MODEL = MODELS / "kmeans_grupos.pkl"
 HOJAS_MODEL = MODELS / "mobilenet_hojas.h5"
 
-# Hilo conductor: cultivos del recomendador -> productos con serie de precios.
-# Solo 5 productos tienen serie; el resto muestra mensaje de "sin serie disponible".
+# Hilo conductor: cultivos del recomendador -> productos con serie de precios
+# reales (MIDAGRI SISAP, ver scripts/descargar_precios.py). Los cultivos sin
+# equivalente en el mercado mayorista de Lima muestran "sin serie disponible".
 MAPA_CULTIVO_PRODUCTO = {
     "rice": "arroz",
-    "maize": "maiz",          # sin serie demo -> la app lo indica y sugiere papa/arroz
-    "chickpea": "arveja",
+    "maize": "maiz",
+    "chickpea": "garbanzo",
     "kidneybeans": "frijol",
     "pigeonpeas": "frijol",
     "mothbeans": "frijol",
@@ -37,15 +38,14 @@ MAPA_CULTIVO_PRODUCTO = {
     "cotton": "algodon",
     "jute": "yute",
     "coffee": "cafe",
-    # aliases directos de la serie demo
-    "papa": "papa",
-    "arroz": "arroz",
-    "palta": "palta",
-    "cebolla": "cebolla",
-    "tomate": "tomate",
 }
 
-PRODUCTOS_CON_SERIE = ["papa", "arroz", "palta", "cebolla", "tomate"]
+PRODUCTOS_CON_SERIE = [
+    "papa", "cebolla", "tomate", "zanahoria", "ajo", "yuca", "camote", "limon",
+    "arroz", "maiz", "frijol", "garbanzo", "lenteja", "palta", "mango", "manzana",
+    "naranja", "papaya", "platano", "sandia", "melon", "uva",
+]
+MAPA_CULTIVO_PRODUCTO.update({p: p for p in PRODUCTOS_CON_SERIE})
 
 
 def cultivo_a_producto(cultivo: str) -> str | None:

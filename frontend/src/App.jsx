@@ -75,7 +75,7 @@ export default function App() {
         )}
         <Outlet />
         <footer className="pie">
-          AgroIA Perú · Software Inteligente, avance Semana 14 · Datos de demostración
+          AgroIA Perú · Software Inteligente, avance Semana 14 · Precios: MIDAGRI (SISAP)
           con estructura MIDAGRI/PlantVillage, declarados en el informe ·
           Los resultados orientan la decisión; no sustituyen a un técnico.
         </footer>

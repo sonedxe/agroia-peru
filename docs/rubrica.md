@@ -9,7 +9,7 @@ genera con `scripts/smoke.py` → `docs/evidencia_smoke.json` (13/13 en verde).
 |---|---|---|
 | Interfaz gráfica | Frontend React (6 rutas) + API FastAPI con Swagger | http://localhost:5173 · http://localhost:8000/docs |
 | Predicción, problema real | RF 0.8705 / F1 0.8682 vs LogReg; `smoke: cultivo.predecir` | `src/cultivo.py`, `models/rf_cultivo.json` |
-| Series temporales, problema real | SARIMA vs baseline por producto + IC95%; `smoke: precios.*` | `src/precios.py`, `models/sarima_*.json` |
+| Series temporales, problema real | Precios reales MIDAGRI; baseline vs SARIMA vs Holt-Winters (walk-forward) + IC95%; `smoke: precios.*` | `src/precios.py`, `models/precios_*.json` |
 | Clasificación de imágenes, problema real | RF 0.99 / F1 0.99 en 5 clases PlantVillage reales; `smoke: hojas.*`, `modo: sklearn_real` | `src/hojas.py`, `scripts/train_hojas.py`, `models/hojas_sklearn.json` |
 | Clustering, problema real | K-Means k=3, silhouette 0.28, codo; `smoke: grupos` | `src/grupos.py`, `models/kmeans_grupos.json` |
 | Resumen de texto | TextRank + ROUGE-1; `smoke: resumen.*` | `src/resumen.py` |
@@ -30,6 +30,6 @@ genera con `scripts/smoke.py` → `docs/evidencia_smoke.json` (13/13 en verde).
 
 - Datos tabulares y de precios: sintéticos con estructura real, declarados en UI
   (`fuente_datos`) e informe §4. Imágenes: fotos reales (PlantVillage CC0).
-- SARIMA no supera a la baseline en arroz, cebolla y tomate: se muestra y declara.
+- Precios: reales (MIDAGRI SISAP). El modelo se elige por producto con walk-forward; la UI muestra los tres errores.
 - Conexión Cultivo→Precios directa solo para cultivos con serie (arroz entre los
   22); el resto recibe mensaje explícito. Plan S15 en informe §8.

@@ -53,7 +53,8 @@ export default function Inicio() {
         <p style={{ margin: 0, color: "var(--tinta-2)" }}>
           No reemplaza a un técnico ni a un análisis de laboratorio. Las fotos de
           entrenamiento son de laboratorio y en campo el acierto baja. Los precios
-          vienen de datos de demostración con la estructura de MIDAGRI. Cuando el
+          son reales (MIDAGRI, mercados mayoristas de Lima), pero un pronóstico no
+          anticipa eventos externos como un fenómeno El Niño. Cuando el
           modelo no está seguro, te lo dice y te deriva.
         </p>
       </div>

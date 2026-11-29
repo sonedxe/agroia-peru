@@ -114,8 +114,8 @@ export default function Cultivo() {
           ) : (
             <>
               <p style={{ fontSize: "0.88rem", color: "#b9d6c5" }}>
-                No hay serie de precios de demostración para {r.producto_equivalente || r.cultivo};
-                puedes ver el módulo con papa, arroz, palta, cebolla o tomate.
+                No hay precios mayoristas en Lima para {r.producto_equivalente || r.cultivo};
+                puedes ver el módulo con otro producto.
               </p>
               <div className="acciones">
                 <VLink to="/precios">Ver precios de otro producto <ArrowRight aria-hidden="true" /></VLink>

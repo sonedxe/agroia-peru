@@ -1,7 +1,16 @@
 """Módulo 2 — Series temporales: pronóstico de precio mayorista.
 
-Estrategia: línea base estacional ingenua (último mismo mes) -> SARIMA.
-Interfaz: entrenar() / pronosticar() / evaluar().
+Datos reales: MIDAGRI SISAP (ver scripts/descargar_precios.py).
+
+Se comparan tres modelos por producto y se usa el mejor:
+  - baseline: ingenuo estacional (mismo mes del año anterior)
+  - sarima: SARIMA sobre log(precio), orden elegido por AIC
+  - holt_winters: ETS aditivo amortiguado sobre log(precio)
+La comparación es walk-forward: varios puntos de corte en los últimos 3 años,
+pronosticando `horizonte` meses desde cada uno (sin mirar el futuro).
+
+Interfaz: entrenar() / pronosticar() / evaluar(). La configuración elegida se
+guarda en JSON (sin pickle): pronosticar() reajusta con toda la historia.
 """
 from __future__ import annotations
 
@@ -9,11 +18,19 @@ import json
 import warnings
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
 
 warnings.filterwarnings("ignore")
+
+MODELOS = ("baseline", "sarima", "holt_winters")
+# (p,d,q)(P,D,Q,12): d=D=1 fijos; se busca p, q, P, Q por AIC.
+GRID = [((p, 1, q), (P, 1, Q, 12))
+        for p in (0, 1, 2) for q in (0, 1) for P in (0, 1) for Q in (0, 1)]
+HORIZONTE = 6
+VENTANA_MESES = 36
+PASO_ORIGEN = 3
+MIN_MESES = 48
 
 
 def cargar_serie(csv_path: str | Path, producto: str, freq: str = "MS") -> pd.Series:
@@ -37,74 +54,116 @@ def baseline_estacional(train: pd.Series, pasos: int, periodo: int = 12) -> np.n
     return np.array(out, dtype=float)
 
 
-def entrenar(csv_path: str | Path, producto: str, destino_dir: str | Path,
-             order=(1, 1, 1), seasonal_order=(1, 1, 1, 12),
-             test_meses: int = 12) -> dict:
-    """Entrena SARIMA, lo compara con la baseline y guarda modelo + métricas."""
+def _ajustar_sarima(y_log: pd.Series, order, seasonal_order):
     from statsmodels.tsa.statespace.sarimax import SARIMAX
-
-    serie = cargar_serie(csv_path, producto)
-    if len(serie) < 24:
-        raise ValueError("Se requieren al menos 24 meses de historia")
-    train, test = serie.iloc[:-test_meses], serie.iloc[-test_meses:]
-
-    base = baseline_estacional(train, len(test))
-    res = SARIMAX(train, order=order, seasonal_order=seasonal_order,
-                  enforce_stationarity=False, enforce_invertibility=False).fit(
-        disp=False)
-    fc = res.get_forecast(steps=len(test))
-    sarima = np.asarray(fc.predicted_mean)
-
-    def m(y, p):
-        y, p = np.asarray(y, float), np.asarray(p, float)
-        return {"mae": round(float(np.mean(np.abs(y - p))), 4),
-                "rmse": round(float(np.sqrt(np.mean((y - p) ** 2))), 4),
-                "mape": round(float(np.mean(np.abs((y - p) / np.maximum(y, 1e-9))) * 100), 2)}
-
-    metricas = {"producto": producto,
-                "baseline": m(test, base),
-                "sarima": m(test, sarima),
-                "n_obs": int(len(serie)),
-                "train_fin": str(train.index[-1].date()),
-                "test_inicio": str(test.index[0].date())}
-
-    destino_dir = Path(destino_dir)
-    destino_dir.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"producto": producto, "serie": serie,
-                 "order": order, "seasonal_order": seasonal_order},
-                destino_dir / f"sarima_{producto}.pkl")
-    with open(destino_dir / f"sarima_{producto}.json", "w", encoding="utf-8") as f:
-        json.dump(metricas, f, ensure_ascii=False, indent=2)
-    return metricas
+    return SARIMAX(y_log, order=order, seasonal_order=seasonal_order,
+                   enforce_stationarity=False, enforce_invertibility=False).fit(disp=False)
 
 
-def pronosticar(modelo_path: str | Path, pasos: int = 6) -> dict:
-    """Reajusta SARIMA con toda la historia y pronostica `pasos` meses con IC95%."""
-    from statsmodels.tsa.statespace.sarimax import SARIMAX
+def elegir_orden(y_log: pd.Series, grid=GRID) -> tuple[tuple, tuple]:
+    """Orden SARIMA con menor AIC dentro de `grid`."""
+    mejor = None
+    for order, sorder in grid:
+        try:
+            aic = _ajustar_sarima(y_log, order, sorder).aic
+        except Exception:  # noqa: BLE001 - some orders do not converge
+            continue
+        if np.isfinite(aic) and (mejor is None or aic < mejor[0]):
+            mejor = (aic, order, sorder)
+    if mejor is None:
+        raise RuntimeError("Ningún orden SARIMA convergió")
+    return tuple(mejor[1]), tuple(mejor[2])
 
-    bundle = joblib.load(modelo_path)
-    serie = bundle["serie"]
-    res = SARIMAX(serie, order=bundle["order"],
-                  seasonal_order=bundle["seasonal_order"],
-                  enforce_stationarity=False,
-                  enforce_invertibility=False).fit(disp=False)
-    fc = res.get_forecast(steps=pasos)
-    media = np.asarray(fc.predicted_mean)
-    ic = np.asarray(fc.conf_int(alpha=0.05))
-    ultima = serie.index[-1]
-    fechas = pd.date_range(ultima + pd.offsets.MonthBegin(1), periods=pasos, freq="MS")
-    return {
-        "producto": bundle["producto"],
-        "fechas": [d.strftime("%Y-%m") for d in fechas],
-        "pronostico": [round(float(v), 2) for v in media],
-        "ic_inf": [round(float(v), 2) for v in ic[:, 0]],
-        "ic_sup": [round(float(v), 2) for v in ic[:, 1]],
-        "historia_fechas": [d.strftime("%Y-%m") for d in serie.index[-24:]],
-        "historia": [round(float(v), 2) for v in serie.values[-24:]],
-    }
+
+def _predecir(modelo: str, train: pd.Series, pasos: int, config: dict,
+              alpha: float = 0.05) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Media e intervalo (inf, sup) en escala original de precio."""
+    if modelo == "baseline":
+        media = baseline_estacional(train, pasos)
+        # Intervalo empírico: ±1.96 * RMSE de la validación walk-forward.
+        margen = 1.96 * float(config.get("rmse_baseline", 0.0))
+        return media, np.maximum(media - margen, 0.01), media + margen
+    y_log = np.log(train)
+    if modelo == "sarima":
+        fc = _ajustar_sarima(y_log, tuple(config["order"]),
+                             tuple(config["seasonal_order"])).get_forecast(steps=pasos)
+        media, ic = np.asarray(fc.predicted_mean), np.asarray(fc.conf_int(alpha=alpha))
+        return np.exp(media), np.exp(ic[:, 0]), np.exp(ic[:, 1])
+    if modelo == "holt_winters":
+        from statsmodels.tsa.exponential_smoothing.ets import ETSModel
+        res = ETSModel(y_log, error="add", trend="add", damped_trend=True,
+                       seasonal="add", seasonal_periods=12).fit(disp=False)
+        sf = res.get_prediction(start=len(y_log), end=len(y_log) + pasos - 1).summary_frame(alpha=alpha)
+        return (np.exp(sf["mean"].to_numpy()), np.exp(sf["pi_lower"].to_numpy()),
+                np.exp(sf["pi_upper"].to_numpy()))
+    raise ValueError(f"Modelo desconocido: {modelo}")
 
 
 def evaluar(y_true, y_pred) -> dict:
     y_true, y_pred = np.asarray(y_true, float), np.asarray(y_pred, float)
     return {"mae": round(float(np.mean(np.abs(y_true - y_pred))), 4),
-            "rmse": round(float(np.sqrt(np.mean((y_true - y_pred) ** 2))), 4)}
+            "rmse": round(float(np.sqrt(np.mean((y_true - y_pred) ** 2))), 4),
+            "mape": round(float(np.mean(np.abs((y_true - y_pred) / np.maximum(y_true, 1e-9))) * 100), 2)}
+
+
+def walk_forward(serie: pd.Series, config: dict, ventana: int, horizonte: int = HORIZONTE,
+                 paso: int = PASO_ORIGEN) -> tuple[dict, list[int]]:
+    """Errores agregados por modelo sobre varios orígenes dentro de la ventana final."""
+    n = len(serie)
+    origenes = list(range(n - ventana, n - horizonte + 1, paso))
+    reales, preds = [], {m: [] for m in MODELOS}
+    for o in origenes:
+        train, test = serie.iloc[:o], serie.iloc[o:o + horizonte]
+        reales.extend(test.values)
+        for m in MODELOS:
+            preds[m].extend(_predecir(m, train, len(test), config)[0])
+    return {m: evaluar(reales, preds[m]) for m in MODELOS}, origenes
+
+
+def entrenar(csv_path: str | Path, producto: str, destino_dir: str | Path,
+             grid=GRID, horizonte: int = HORIZONTE) -> dict:
+    """Elige orden SARIMA, compara 3 modelos con walk-forward y guarda la configuración."""
+    serie = cargar_serie(csv_path, producto)
+    if len(serie) < MIN_MESES:
+        raise ValueError(f"Se requieren al menos {MIN_MESES} meses de historia")
+    ventana = min(VENTANA_MESES, len(serie) - 36)
+    # El orden se elige solo con datos anteriores a la ventana de evaluación.
+    order, sorder = elegir_orden(np.log(serie.iloc[:len(serie) - ventana]), grid)
+    config = {"order": list(order), "seasonal_order": list(sorder)}
+    metricas_modelos, origenes = walk_forward(serie, config, ventana, horizonte)
+    config["rmse_baseline"] = metricas_modelos["baseline"]["rmse"]
+    elegido = min(MODELOS, key=lambda m: metricas_modelos[m]["mae"])
+    inicio_eval = serie.index[origenes[0]]
+
+    metricas = {"producto": producto, "modelo": elegido, **metricas_modelos,
+                "evaluacion": {"tipo": "walk-forward", "origenes": len(origenes),
+                               "horizonte": horizonte, "desde": str(inicio_eval.date()),
+                               "hasta": str(serie.index[-1].date())},
+                "config": config,
+                "n_obs": int(len(serie)),
+                "serie_inicio": str(serie.index[0].date()),
+                "train_fin": str(serie.index[origenes[0] - 1].date()),
+                "test_inicio": str(inicio_eval.date())}
+    destino_dir = Path(destino_dir)
+    destino_dir.mkdir(parents=True, exist_ok=True)
+    with open(destino_dir / f"precios_{producto}.json", "w", encoding="utf-8") as f:
+        json.dump(metricas, f, ensure_ascii=False, indent=2)
+    return metricas
+
+
+def pronosticar(config_path: str | Path, csv_path: str | Path, pasos: int = 6) -> dict:
+    """Reajusta el modelo elegido con toda la historia y pronostica con IC95%."""
+    cfg = json.loads(Path(config_path).read_text(encoding="utf-8"))
+    serie = cargar_serie(csv_path, cfg["producto"])
+    media, inf, sup = _predecir(cfg["modelo"], serie, pasos, cfg["config"])
+    fechas = pd.date_range(serie.index[-1] + pd.offsets.MonthBegin(1), periods=pasos, freq="MS")
+    return {
+        "producto": cfg["producto"],
+        "modelo": cfg["modelo"],
+        "fechas": [d.strftime("%Y-%m") for d in fechas],
+        "pronostico": [round(float(v), 2) for v in media],
+        "ic_inf": [round(float(v), 2) for v in inf],
+        "ic_sup": [round(float(v), 2) for v in sup],
+        "historia_fechas": [d.strftime("%Y-%m") for d in serie.index[-24:]],
+        "historia": [round(float(v), 2) for v in serie.values[-24:]],
+    }

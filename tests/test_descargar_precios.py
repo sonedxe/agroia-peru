@@ -1,0 +1,49 @@
+"""Tests for the SISAP price downloader (parsing and variety selection only, no network)."""
+import sys
+import unittest
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from scripts.descargar_precios import elegir_variedad, parsear_tabla  # noqa: E402
+
+HTML = (
+    "<h1>Lima Metropolitana: Precio Promedio</h1><table>"
+    "<tr class=encabezado><td rowspan=2>Fecha</td><td colspan=1>Papa Amarilla</td>"
+    "<td colspan=1>Papa Blanca</td></tr>"
+    "<tr class=encabezado><td class=numero>Precio Promedio</td><td class=numero>Precio Promedio</td></tr>"
+    "<tr class=contenido><td>FEB-2023</td><td class=numero>2.52</td><td class=numero></td></tr>"
+    "<tr class=contenido><td>ENE-2023</td><td class=numero>3.59</td><td class=numero>2.08</td></tr>"
+    "<tr class=contenido><td>DIC-2022</td><td class=numero>1,234.50</td><td class=numero>-</td></tr>"
+    "</table>"
+)
+
+
+class ParsearTablaTest(unittest.TestCase):
+    def test_returns_one_column_per_variety_indexed_by_month(self):
+        df = parsear_tabla(HTML)
+        self.assertEqual(list(df.columns), ["Papa Amarilla", "Papa Blanca"])
+        self.assertEqual(list(df.index), list(pd.to_datetime(["2022-12-01", "2023-01-01", "2023-02-01"])))
+        self.assertAlmostEqual(df.loc["2023-01-01", "Papa Amarilla"], 3.59)
+        self.assertAlmostEqual(df.loc["2022-12-01", "Papa Amarilla"], 1234.5)
+
+    def test_empty_or_dash_cells_become_nan(self):
+        df = parsear_tabla(HTML)
+        self.assertTrue(pd.isna(df.loc["2023-02-01", "Papa Blanca"]))
+        self.assertTrue(pd.isna(df.loc["2022-12-01", "Papa Blanca"]))
+
+    def test_html_without_table_returns_empty_frame(self):
+        self.assertTrue(parsear_tabla("<p>No se encontraron datos</p>").empty)
+
+
+class ElegirVariedadTest(unittest.TestCase):
+    def test_picks_variety_with_most_months_reported(self):
+        self.assertEqual(elegir_variedad(parsear_tabla(HTML)), "Papa Amarilla")
+
+    def test_preferred_variety_wins_when_present(self):
+        self.assertEqual(elegir_variedad(parsear_tabla(HTML), preferida="Papa Blanca"), "Papa Blanca")
+
+
+if __name__ == "__main__":
+    unittest.main()

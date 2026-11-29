@@ -1,0 +1,89 @@
+"""Tests for the price forecasting module (model selection, walk-forward, forecast)."""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from scripts.descargar_precios import PRODUCTOS  # noqa: E402
+from src import precios  # noqa: E402
+from src.utils import MAPA_CULTIVO_PRODUCTO, PRODUCTOS_CON_SERIE  # noqa: E402
+
+GRID_PEQUENO = [((1, 1, 0), (0, 1, 1, 12)), ((0, 1, 1), (0, 1, 1, 12))]
+
+
+def _csv_estacional(tmp: Path, meses: int = 96) -> Path:
+    rng = np.random.default_rng(0)
+    fechas = pd.date_range("2015-01-01", periods=meses, freq="MS")
+    t = np.arange(meses)
+    precio = 2 + 0.01 * t + 0.6 * np.sin(2 * np.pi * t / 12) + rng.normal(0, 0.05, meses)
+    p = tmp / "precios.csv"
+    pd.DataFrame({"fecha": fechas, "producto": "papa", "precio": precio.round(3),
+                  "unidad": "kg", "mercado": "test"}).to_csv(p, index=False)
+    return p
+
+
+class EntrenarTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp())
+        cls.csv = _csv_estacional(cls.tmp)
+        cls.m = precios.entrenar(cls.csv, "papa", cls.tmp / "models", grid=GRID_PEQUENO)
+
+    def test_reports_three_candidate_models_with_error_metrics(self):
+        for modelo in ("baseline", "sarima", "holt_winters"):
+            self.assertEqual(set(self.m[modelo]), {"mae", "rmse", "mape"})
+
+    def test_chosen_model_is_the_one_with_lowest_walk_forward_mae(self):
+        mejor = min(("baseline", "sarima", "holt_winters"), key=lambda k: self.m[k]["mae"])
+        self.assertEqual(self.m["modelo"], mejor)
+
+    def test_evaluation_is_walk_forward_over_several_origins(self):
+        ev = self.m["evaluacion"]
+        self.assertEqual(ev["tipo"], "walk-forward")
+        self.assertGreater(ev["origenes"], 1)
+        self.assertEqual(ev["horizonte"], 6)
+
+    def test_writes_json_config_and_no_pickle(self):
+        destino = self.tmp / "models"
+        data = json.loads((destino / "precios_papa.json").read_text())
+        self.assertIn(tuple(data["config"]["order"]), {o for o, _ in GRID_PEQUENO})
+        self.assertEqual(list(destino.glob("*.pkl")), [])
+
+    def test_short_series_is_rejected(self):
+        corto = _csv_estacional(Path(tempfile.mkdtemp()), meses=30)
+        with self.assertRaises(ValueError):
+            precios.entrenar(corto, "papa", self.tmp / "x", grid=GRID_PEQUENO)
+
+
+class PronosticarTest(unittest.TestCase):
+    def test_forecast_has_requested_steps_and_positive_bounds_around_mean(self):
+        tmp = Path(tempfile.mkdtemp())
+        csv = _csv_estacional(tmp)
+        precios.entrenar(csv, "papa", tmp, grid=GRID_PEQUENO)
+        for modelo in ("baseline", "sarima", "holt_winters"):
+            cfg = json.loads((tmp / "precios_papa.json").read_text())
+            cfg["modelo"] = modelo
+            (tmp / "precios_papa.json").write_text(json.dumps(cfg))
+            r = precios.pronosticar(tmp / "precios_papa.json", csv, pasos=4)
+            self.assertEqual(len(r["fechas"]), 4, modelo)
+            self.assertEqual(r["modelo"], modelo)
+            for lo, mid, hi in zip(r["ic_inf"], r["pronostico"], r["ic_sup"]):
+                self.assertTrue(0 < lo <= mid <= hi, (modelo, lo, mid, hi))
+            self.assertEqual(len(r["historia"]), 24)
+
+
+class CatalogoTest(unittest.TestCase):
+    def test_products_with_series_match_downloaded_products(self):
+        self.assertEqual(sorted(PRODUCTOS_CON_SERIE), sorted(PRODUCTOS))
+
+    def test_chickpea_maps_to_garbanzo(self):
+        self.assertEqual(MAPA_CULTIVO_PRODUCTO["chickpea"], "garbanzo")
+
+
+if __name__ == "__main__":
+    unittest.main()

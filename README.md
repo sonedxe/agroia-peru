@@ -5,7 +5,7 @@
 ## Hilo conductor: el cultivo
 
 1. El usuario ingresa condiciones de su terreno → el sistema **recomienda un cultivo** (Random Forest).
-2. Ve el **pronóstico de precio** mayorista de ese cultivo (línea base estacional → SARIMA).
+2. Ve el **pronóstico de precio** mayorista de ese cultivo (baseline estacional vs SARIMA vs Holt-Winters, gana el de menor error).
 3. Consulta **a qué grupo pertenece** el producto según comportamiento de su precio — riesgo y estacionalidad (K-Means + PCA).
 4. Sube una **foto de una hoja** para detectar enfermedades (MobileNetV2, transferencia de aprendizaje).
 5. Pega un informe técnico / PDF de MIDAGRI y obtiene su **resumen** (TextRank extractivo).
@@ -20,13 +20,14 @@ agroia-peru/
 ├── requirements.txt            # backend + entrenamiento (versiones fijadas)
 ├── src/
 │   ├── cultivo.py          # Módulo 1: predicción (RF vs LogReg) — entrenar/predecir/evaluar
-│   ├── precios.py          # Módulo 2: series temporales (baseline + SARIMA)
+│   ├── precios.py          # Módulo 2: series temporales (baseline, SARIMA, Holt-Winters)
 │   ├── grupos.py           # Módulo 4: clustering (K-Means sobre features de series + PCA)
 │   ├── hojas.py            # Módulo 3: imágenes (sklearn real; h5 opcional; demo solo fallback)
 │   ├── resumen.py          # Módulo 5: resumen (TextRank extractivo + ROUGE-1)
 │   └── utils.py
 ├── scripts/
-│   ├── make_demo_data.py   # Genera CSVs demo (cultivo + precios MIDAGRI-like + boletín)
+│   ├── make_demo_data.py   # Genera CSV demo de cultivo + boletín de ejemplo
+│   ├── descargar_precios.py # Descarga precios reales de MIDAGRI (SISAP)
 │   ├── train_cultivo.py
 │   ├── train_precios.py
 │   ├── train_grupos.py
@@ -49,7 +50,9 @@ cd agroia-peru
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Generar datos demo (sintéticos, con la misma estructura que las fuentes reales)
+# 1. Datos: demo de cultivo + boletín (sintéticos). Los precios son reales y ya
+#    vienen en data/precios_midagri.csv; para actualizarlos desde MIDAGRI:
+#    python scripts/descargar_precios.py
 python scripts/make_demo_data.py
 
 # 2. Entrenar módulos tabulares + series + clustering (rápido, sin GPU)
@@ -76,7 +79,7 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 | Módulo | Fuente | Estado |
 |---|---|---|
 | Predicción | Crop Recommendation Dataset (Kaggle, origen indio — va como limitación) | Estructura replicada en `data/cultivo_recomendacion.csv` (demo sintético) |
-| Series + Clustering | Precios mayoristas MIDAGRI (gob.pe) | Estructura replicada en `data/precios_midagri.csv` (demo 2019–2024, 5 productos) |
+| Series + Clustering | Precios mayoristas MIDAGRI (SISAP) | **Real**: `data/precios_midagri.csv`, 22 productos, 2010–2025 |
 | Imágenes | PlantVillage (GitHub/Kaggle, fotos de laboratorio — limitación declarada) | Pendiente de descarga; subset 3–5 cultivos |
 | Resumen | Boletines MIDAGRI / INIA en PDF | Ejemplo en `data/boletin_midagri_ejemplo.txt` |
 
@@ -85,7 +88,7 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 | Módulo | Técnica | Evaluación |
 |---|---|---|
 | Predicción | Random Forest vs Regresión Logística | Accuracy, F1 macro, matriz de confusión, importancia de variables |
-| Series | Baseline estacional ingenua → SARIMA | MAE, RMSE, MAPE en tramo de prueba + intervalo de confianza |
+| Series | Baseline vs SARIMA (orden por AIC) vs Holt-Winters | MAE, RMSE, MAPE walk-forward + intervalo de confianza |
 | Imágenes | MobileNetV2 (transfer learning) | Accuracy, matriz de confusión, umbral de confianza 0.70 |
 | Clustering | K-Means sobre features de series + PCA | Silhouette, método del codo, interpretación de grupos |
 | Resumen | TextRank extractivo (+ mT5 opcional) | ROUGE-1 en 3–5 documentos + revisión manual |
