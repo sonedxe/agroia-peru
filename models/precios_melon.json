@@ -1,0 +1,44 @@
+{
+  "producto": "melon",
+  "modelo": "sarima",
+  "baseline": {
+    "mae": 0.4523,
+    "rmse": 0.5694,
+    "mape": 34.66
+  },
+  "sarima": {
+    "mae": 0.2848,
+    "rmse": 0.3742,
+    "mape": 20.71
+  },
+  "holt_winters": {
+    "mae": 0.3285,
+    "rmse": 0.4393,
+    "mape": 24.52
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "origenes": 11,
+    "horizonte": 6,
+    "desde": "2023-01-01",
+    "hasta": "2025-12-01"
+  },
+  "config": {
+    "order": [
+      1,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_baseline": 0.5694
+  },
+  "n_obs": 192,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-12-01",
+  "test_inicio": "2023-01-01"
+}

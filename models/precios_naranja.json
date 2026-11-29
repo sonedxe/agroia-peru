@@ -1,0 +1,44 @@
+{
+  "producto": "naranja",
+  "modelo": "sarima",
+  "baseline": {
+    "mae": 0.2364,
+    "rmse": 0.357,
+    "mape": 22.98
+  },
+  "sarima": {
+    "mae": 0.1336,
+    "rmse": 0.2152,
+    "mape": 12.01
+  },
+  "holt_winters": {
+    "mae": 0.1781,
+    "rmse": 0.256,
+    "mape": 17.29
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "origenes": 11,
+    "horizonte": 6,
+    "desde": "2023-01-01",
+    "hasta": "2025-12-01"
+  },
+  "config": {
+    "order": [
+      1,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_baseline": 0.357
+  },
+  "n_obs": 192,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-12-01",
+  "test_inicio": "2023-01-01"
+}

@@ -1,0 +1,44 @@
+{
+  "producto": "uva",
+  "modelo": "sarima",
+  "baseline": {
+    "mae": 0.7121,
+    "rmse": 0.8949,
+    "mape": 22.76
+  },
+  "sarima": {
+    "mae": 0.471,
+    "rmse": 0.6185,
+    "mape": 15.29
+  },
+  "holt_winters": {
+    "mae": 0.7399,
+    "rmse": 0.9345,
+    "mape": 22.84
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "origenes": 11,
+    "horizonte": 6,
+    "desde": "2023-01-01",
+    "hasta": "2025-12-01"
+  },
+  "config": {
+    "order": [
+      2,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      1,
+      1,
+      1,
+      12
+    ],
+    "rmse_baseline": 0.8949
+  },
+  "n_obs": 192,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-12-01",
+  "test_inicio": "2023-01-01"
+}

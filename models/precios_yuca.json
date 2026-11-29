@@ -1,0 +1,44 @@
+{
+  "producto": "yuca",
+  "modelo": "holt_winters",
+  "baseline": {
+    "mae": 0.8935,
+    "rmse": 1.0789,
+    "mape": 64.18
+  },
+  "sarima": {
+    "mae": 0.3825,
+    "rmse": 0.4774,
+    "mape": 25.29
+  },
+  "holt_winters": {
+    "mae": 0.3556,
+    "rmse": 0.452,
+    "mape": 23.7
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "origenes": 11,
+    "horizonte": 6,
+    "desde": "2023-01-01",
+    "hasta": "2025-12-01"
+  },
+  "config": {
+    "order": [
+      1,
+      1,
+      0
+    ],
+    "seasonal_order": [
+      1,
+      1,
+      1,
+      12
+    ],
+    "rmse_baseline": 1.0789
+  },
+  "n_obs": 192,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-12-01",
+  "test_inicio": "2023-01-01"
+}

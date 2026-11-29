@@ -1,0 +1,44 @@
+{
+  "producto": "ajo",
+  "modelo": "holt_winters",
+  "baseline": {
+    "mae": 3.4376,
+    "rmse": 5.1722,
+    "mape": 44.63
+  },
+  "sarima": {
+    "mae": 1.6351,
+    "rmse": 2.784,
+    "mape": 21.01
+  },
+  "holt_winters": {
+    "mae": 1.5454,
+    "rmse": 2.7558,
+    "mape": 19.45
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "origenes": 11,
+    "horizonte": 6,
+    "desde": "2023-01-01",
+    "hasta": "2025-12-01"
+  },
+  "config": {
+    "order": [
+      1,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_baseline": 5.1722
+  },
+  "n_obs": 192,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-12-01",
+  "test_inicio": "2023-01-01"
+}

@@ -1,0 +1,44 @@
+{
+  "producto": "cebolla",
+  "modelo": "sarima",
+  "baseline": {
+    "mae": 1.06,
+    "rmse": 1.5621,
+    "mape": 56.55
+  },
+  "sarima": {
+    "mae": 0.9332,
+    "rmse": 1.2119,
+    "mape": 62.5
+  },
+  "holt_winters": {
+    "mae": 0.9347,
+    "rmse": 1.2131,
+    "mape": 61.12
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "origenes": 11,
+    "horizonte": 6,
+    "desde": "2023-01-01",
+    "hasta": "2025-12-01"
+  },
+  "config": {
+    "order": [
+      1,
+      1,
+      0
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_baseline": 1.5621
+  },
+  "n_obs": 192,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-12-01",
+  "test_inicio": "2023-01-01"
+}

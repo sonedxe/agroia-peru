@@ -1,0 +1,44 @@
+{
+  "producto": "garbanzo",
+  "modelo": "sarima",
+  "baseline": {
+    "mae": 0.3395,
+    "rmse": 0.3984,
+    "mape": 4.97
+  },
+  "sarima": {
+    "mae": 0.2976,
+    "rmse": 0.3606,
+    "mape": 4.32
+  },
+  "holt_winters": {
+    "mae": 0.2985,
+    "rmse": 0.3586,
+    "mape": 4.31
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "origenes": 11,
+    "horizonte": 6,
+    "desde": "2023-01-01",
+    "hasta": "2025-12-01"
+  },
+  "config": {
+    "order": [
+      1,
+      1,
+      0
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_baseline": 0.3984
+  },
+  "n_obs": 192,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-12-01",
+  "test_inicio": "2023-01-01"
+}
