@@ -6,6 +6,10 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import tempfile  # noqa: E402
+from unittest import mock  # noqa: E402
+
+from scripts import descargar_precios  # noqa: E402
 from scripts.descargar_precios import elegir_variedad, parsear_tabla  # noqa: E402
 
 HTML = (
@@ -43,6 +47,29 @@ class ElegirVariedadTest(unittest.TestCase):
 
     def test_preferred_variety_wins_when_present(self):
         self.assertEqual(elegir_variedad(parsear_tabla(HTML), preferida="Papa Blanca"), "Papa Blanca")
+
+
+class DescargaParcialTest(unittest.TestCase):
+    def _main_con(self, respuesta_por_codigo):
+        tmp = Path(tempfile.mkdtemp())
+        productos = {"papa": (("1", "M"), "A", None), "cebolla": (("1", "M"), "B", None)}
+        with mock.patch.object(descargar_precios, "DATA", tmp), \
+                mock.patch.object(descargar_precios, "PRODUCTOS", productos), \
+                mock.patch.object(descargar_precios, "consultar",
+                                  side_effect=lambda m, c, d, h: respuesta_por_codigo[c]), \
+                mock.patch.object(descargar_precios.time, "sleep"):
+            codigo = descargar_precios.main(["--desde", "2023", "--hasta", "2023"])
+        return codigo, tmp
+
+    def test_missing_product_fails_and_keeps_existing_csv(self):
+        codigo, tmp = self._main_con({"A": HTML, "B": "<p>sin datos</p>"})
+        self.assertNotEqual(codigo, 0)
+        self.assertFalse((tmp / "precios_midagri.csv").exists())
+
+    def test_complete_download_writes_csv(self):
+        codigo, tmp = self._main_con({"A": HTML, "B": HTML})
+        self.assertEqual(codigo, 0)
+        self.assertEqual(set(pd.read_csv(tmp / "precios_midagri.csv")["producto"]), {"papa", "cebolla"})
 
 
 if __name__ == "__main__":

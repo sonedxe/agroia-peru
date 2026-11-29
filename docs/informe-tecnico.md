@@ -124,7 +124,9 @@ MAE walk-forward (S/ por kg, menor es mejor):
 Lectura: la mediana del MAPE baja de 28% (baseline) a 16% con el modelo elegido.
 Sesgo a declarar: el modelo se elige con la misma ventana en la que se reporta
 el error, así que la cifra es levemente optimista. Límite: los precios responden
-a clima (El Niño), paros y plagas, que la historia sola no anticipa.
+a clima (El Niño), paros y plagas, que la historia sola no anticipa. El portal
+SISAP solo responde por HTTP (sin cifrado); por eso el CSV descargado se versiona
+en el repositorio y la app no lo vuelve a descargar al arrancar.
 
 ### 3.3 Imágenes (`src/hojas.py`, `scripts/train_hojas.py`)
 Clasificador sklearn sobre fotos reales: histograma HSV (512) y patrón binario

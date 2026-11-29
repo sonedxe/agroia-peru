@@ -3,6 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 import numpy as np
@@ -58,6 +59,38 @@ class EntrenarTest(unittest.TestCase):
         corto = _csv_estacional(Path(tempfile.mkdtemp()), meses=30)
         with self.assertRaises(ValueError):
             precios.entrenar(corto, "papa", self.tmp / "x", grid=GRID_PEQUENO)
+
+
+class FalloDeAjusteTest(unittest.TestCase):
+    def test_model_that_fails_is_excluded_instead_of_aborting(self):
+        tmp = Path(tempfile.mkdtemp())
+        csv = _csv_estacional(tmp)
+        original = precios._predecir
+
+        def falla_hw(modelo, *a, **k):
+            if modelo == "holt_winters":
+                raise ValueError("no converge")
+            return original(modelo, *a, **k)
+
+        with unittest.mock.patch.object(precios, "_predecir", side_effect=falla_hw):
+            m = precios.entrenar(csv, "papa", tmp, grid=GRID_PEQUENO)
+        self.assertIsNone(m["holt_winters"])
+        self.assertIn(m["modelo"], {"baseline", "sarima"})
+
+
+class EndpointsTest(unittest.TestCase):
+    def test_unknown_product_is_404_and_known_product_forecasts(self):
+        from fastapi import HTTPException
+
+        from backend import main
+        with self.assertRaises(HTTPException) as ctx:
+            main.precios_metricas("../cultivo")
+        self.assertEqual(ctx.exception.status_code, 404)
+        with self.assertRaises(HTTPException):
+            main.precios_pronosticar(main.PronosticoIn(producto="../x", pasos=3))
+        r = main.precios_pronosticar(main.PronosticoIn(producto="papa", pasos=3))
+        self.assertEqual(len(r["pronostico"]), 3)
+        self.assertEqual(main.precios_metricas("papa")["producto"], "papa")
 
 
 class PronosticarTest(unittest.TestCase):

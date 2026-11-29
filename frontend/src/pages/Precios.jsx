@@ -181,7 +181,9 @@ export default function Precios() {
                       {Object.entries(NOMBRE_MODELO).map(([k, nombre]) => (
                         <tr key={k} style={k === usado ? { fontWeight: 600 } : undefined}>
                           <td style={{ textAlign: "left" }}>{nombre}{k === usado ? " (usado)" : ""}</td>
-                          <td>{met[k].mae}</td><td>{met[k].rmse}</td><td>{met[k].mape}%</td>
+                          {met[k]
+                            ? <><td>{met[k].mae}</td><td>{met[k].rmse}</td><td>{met[k].mape}%</td></>
+                            : <td colSpan={3}>no se pudo ajustar</td>}
                         </tr>
                       ))}
                     </tbody>

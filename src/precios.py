@@ -108,16 +108,26 @@ def evaluar(y_true, y_pred) -> dict:
 
 def walk_forward(serie: pd.Series, config: dict, ventana: int, horizonte: int = HORIZONTE,
                  paso: int = PASO_ORIGEN) -> tuple[dict, list[int]]:
-    """Errores agregados por modelo sobre varios orígenes dentro de la ventana final."""
+    """Errores agregados por modelo sobre varios orígenes dentro de la ventana final.
+
+    Un modelo que falla en algún origen queda descartado (métricas None) en vez de
+    abortar el entrenamiento del producto.
+    """
     n = len(serie)
     origenes = list(range(n - ventana, n - horizonte + 1, paso))
     reales, preds = [], {m: [] for m in MODELOS}
+    fallidos: set[str] = set()
     for o in origenes:
         train, test = serie.iloc[:o], serie.iloc[o:o + horizonte]
         reales.extend(test.values)
         for m in MODELOS:
-            preds[m].extend(_predecir(m, train, len(test), config)[0])
-    return {m: evaluar(reales, preds[m]) for m in MODELOS}, origenes
+            if m in fallidos:
+                continue
+            try:
+                preds[m].extend(_predecir(m, train, len(test), config)[0])
+            except Exception:  # noqa: BLE001 - statsmodels raises varied errors
+                fallidos.add(m)
+    return {m: None if m in fallidos else evaluar(reales, preds[m]) for m in MODELOS}, origenes
 
 
 def entrenar(csv_path: str | Path, producto: str, destino_dir: str | Path,
@@ -132,7 +142,8 @@ def entrenar(csv_path: str | Path, producto: str, destino_dir: str | Path,
     config = {"order": list(order), "seasonal_order": list(sorder)}
     metricas_modelos, origenes = walk_forward(serie, config, ventana, horizonte)
     config["rmse_baseline"] = metricas_modelos["baseline"]["rmse"]
-    elegido = min(MODELOS, key=lambda m: metricas_modelos[m]["mae"])
+    elegido = min((m for m in MODELOS if metricas_modelos[m] is not None),
+                  key=lambda m: metricas_modelos[m]["mae"])
     inicio_eval = serie.index[origenes[0]]
 
     metricas = {"producto": producto, "modelo": elegido, **metricas_modelos,

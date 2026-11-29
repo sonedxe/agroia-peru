@@ -10,12 +10,20 @@ from src.utils import PRODUCTOS_CON_SERIE  # noqa: E402
 BASE = Path(__file__).resolve().parent.parent
 
 if __name__ == "__main__":
-    todo = {}
+    todo, fallidos = {}, []
     for prod in PRODUCTOS_CON_SERIE:
-        m = entrenar(BASE / "data" / "precios_midagri.csv", prod, BASE / "models")
+        try:
+            m = entrenar(BASE / "data" / "precios_midagri.csv", prod, BASE / "models")
+        except Exception as e:  # noqa: BLE001 - one product must not stop the rest
+            fallidos.append(prod)
+            print(f"{prod:10s} ERROR: {e}", file=sys.stderr, flush=True)
+            continue
         todo[prod] = m
-        print(f"{prod:10s} usa {m['modelo']:12s} | MAE baseline={m['baseline']['mae']:.3f} "
-              f"sarima={m['sarima']['mae']:.3f} holt_winters={m['holt_winters']['mae']:.3f}",
-              flush=True)
+        maes = " ".join(f"{k}={m[k]['mae']:.3f}" if m[k] else f"{k}=falló"
+                        for k in ("baseline", "sarima", "holt_winters"))
+        print(f"{prod:10s} usa {m['modelo']:12s} | MAE {maes}", flush=True)
     with open(BASE / "models" / "precios_metricas.json", "w", encoding="utf-8") as f:
         json.dump(todo, f, ensure_ascii=False, indent=2)
+    if fallidos:
+        print(f"Productos sin modelo: {fallidos}", file=sys.stderr)
+        sys.exit(1)

@@ -185,7 +185,9 @@ def descargar(desde: int, hasta: int, pausa: float = 1.0) -> tuple[pd.DataFrame,
             "url": URL, "descargado": date.today().isoformat(),
             "periodo": f"{desde}-01 a {hasta}-12", "unidad": "S/ por kg",
             "productos": elecciones}
-    return pd.concat(elegidos), pd.concat(crudos), meta
+    vacio = pd.DataFrame()
+    return (pd.concat(elegidos) if elegidos else vacio,
+            pd.concat(crudos) if crudos else vacio, meta)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -194,6 +196,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--hasta", type=int, default=2025)
     a = ap.parse_args(argv)
     elegidos, crudos, meta = descargar(a.desde, a.hasta)
+    faltan = sorted(set(PRODUCTOS) - set(meta["productos"]))
+    if faltan:
+        print(f"ERROR: faltan productos {faltan}; no se sobrescribe data/precios_midagri.csv",
+              file=sys.stderr)
+        return 1
     elegidos.to_csv(DATA / "precios_midagri.csv", index=False, date_format="%Y-%m-%d")
     crudos[["fecha", "producto", "variedad", "precio", "mercado"]].to_csv(
         DATA / "precios_sisap_variedades.csv", index=False, date_format="%Y-%m-%d")
