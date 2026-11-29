@@ -2,26 +2,26 @@
   "producto": "platano",
   "modelo": "holt_winters",
   "baseline": {
-    "mae": 0.305,
-    "rmse": 0.3618,
-    "mape": 16.93
+    "mae": 0.2774,
+    "rmse": 0.3249,
+    "mape": 15.32
   },
   "sarima": {
-    "mae": 0.2351,
-    "rmse": 0.2927,
-    "mape": 13.35
+    "mae": 0.2501,
+    "rmse": 0.3076,
+    "mape": 13.75
   },
   "holt_winters": {
-    "mae": 0.2252,
-    "rmse": 0.2862,
-    "mape": 12.72
+    "mae": 0.2403,
+    "rmse": 0.2969,
+    "mape": 13.15
   },
   "evaluacion": {
     "tipo": "walk-forward",
     "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-01-01",
-    "hasta": "2025-12-01"
+    "desde": "2023-11-01",
+    "hasta": "2026-10-01"
   },
   "config": {
     "order": [
@@ -35,10 +35,10 @@
       1,
       12
     ],
-    "rmse_baseline": 0.3618
+    "rmse_log_baseline": 0.184946
   },
-  "n_obs": 192,
+  "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2022-12-01",
-  "test_inicio": "2023-01-01"
+  "train_fin": "2023-10-01",
+  "test_inicio": "2023-11-01"
 }

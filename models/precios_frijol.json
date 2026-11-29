@@ -1,27 +1,27 @@
 {
   "producto": "frijol",
-  "modelo": "holt_winters",
+  "modelo": "sarima",
   "baseline": {
-    "mae": 1.9648,
-    "rmse": 2.1976,
-    "mape": 23.86
+    "mae": 1.7056,
+    "rmse": 1.9762,
+    "mape": 22.26
   },
   "sarima": {
-    "mae": 0.8774,
-    "rmse": 1.1156,
-    "mape": 10.57
+    "mae": 0.7325,
+    "rmse": 0.9428,
+    "mape": 9.59
   },
   "holt_winters": {
-    "mae": 0.8325,
-    "rmse": 1.0468,
-    "mape": 9.98
+    "mae": 0.7448,
+    "rmse": 0.9358,
+    "mape": 9.67
   },
   "evaluacion": {
     "tipo": "walk-forward",
     "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-01-01",
-    "hasta": "2025-12-01"
+    "desde": "2023-11-01",
+    "hasta": "2026-10-01"
   },
   "config": {
     "order": [
@@ -35,10 +35,10 @@
       1,
       12
     ],
-    "rmse_baseline": 2.1976
+    "rmse_log_baseline": 0.235407
   },
-  "n_obs": 192,
+  "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2022-12-01",
-  "test_inicio": "2023-01-01"
+  "train_fin": "2023-10-01",
+  "test_inicio": "2023-11-01"
 }

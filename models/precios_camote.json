@@ -2,26 +2,26 @@
   "producto": "camote",
   "modelo": "sarima",
   "baseline": {
-    "mae": 0.732,
-    "rmse": 0.9224,
-    "mape": 74.8
+    "mae": 0.7826,
+    "rmse": 0.9479,
+    "mape": 65.01
   },
   "sarima": {
-    "mae": 0.4496,
-    "rmse": 0.6125,
-    "mape": 46.94
+    "mae": 0.606,
+    "rmse": 0.7732,
+    "mape": 50.19
   },
   "holt_winters": {
-    "mae": 0.5012,
-    "rmse": 0.7132,
-    "mape": 53.77
+    "mae": 0.7041,
+    "rmse": 0.9053,
+    "mape": 60.68
   },
   "evaluacion": {
     "tipo": "walk-forward",
     "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-01-01",
-    "hasta": "2025-12-01"
+    "desde": "2023-11-01",
+    "hasta": "2026-10-01"
   },
   "config": {
     "order": [
@@ -35,10 +35,10 @@
       1,
       12
     ],
-    "rmse_baseline": 0.9224
+    "rmse_log_baseline": 0.754995
   },
-  "n_obs": 192,
+  "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2022-12-01",
-  "test_inicio": "2023-01-01"
+  "train_fin": "2023-10-01",
+  "test_inicio": "2023-11-01"
 }

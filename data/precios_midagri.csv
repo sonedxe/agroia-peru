@@ -191,6 +191,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,papa,2.22,kg,GMML (Lima),Papa Amarilla
 2025-11-01,papa,1.92,kg,GMML (Lima),Papa Amarilla
 2025-12-01,papa,2.66,kg,GMML (Lima),Papa Amarilla
+2026-01-01,papa,3.03,kg,GMML (Lima),Papa Amarilla
+2026-02-01,papa,2.87,kg,GMML (Lima),Papa Amarilla
+2026-03-01,papa,3.21,kg,GMML (Lima),Papa Amarilla
+2026-04-01,papa,2.75,kg,GMML (Lima),Papa Amarilla
+2026-05-01,papa,2.27,kg,GMML (Lima),Papa Amarilla
+2026-06-01,papa,2.03,kg,GMML (Lima),Papa Amarilla
+2026-07-01,papa,1.92,kg,GMML (Lima),Papa Amarilla
+2026-08-01,papa,2.32,kg,GMML (Lima),Papa Amarilla
+2026-09-01,papa,2.99,kg,GMML (Lima),Papa Amarilla
+2026-10-01,papa,3.75,kg,GMML (Lima),Papa Amarilla
 2010-01-01,cebolla,0.56,kg,GMML (Lima),Cebolla Cabeza Roja
 2010-02-01,cebolla,0.57,kg,GMML (Lima),Cebolla Cabeza Roja
 2010-03-01,cebolla,0.68,kg,GMML (Lima),Cebolla Cabeza Roja
@@ -383,6 +393,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,cebolla,1.6,kg,GMML (Lima),Cebolla Cabeza Roja
 2025-11-01,cebolla,1.2,kg,GMML (Lima),Cebolla Cabeza Roja
 2025-12-01,cebolla,1.3,kg,GMML (Lima),Cebolla Cabeza Roja
+2026-01-01,cebolla,1.28,kg,GMML (Lima),Cebolla Cabeza Roja
+2026-02-01,cebolla,1.42,kg,GMML (Lima),Cebolla Cabeza Roja
+2026-03-01,cebolla,1.74,kg,GMML (Lima),Cebolla Cabeza Roja
+2026-04-01,cebolla,2.34,kg,GMML (Lima),Cebolla Cabeza Roja
+2026-05-01,cebolla,2.39,kg,GMML (Lima),Cebolla Cabeza Roja
+2026-06-01,cebolla,1.94,kg,GMML (Lima),Cebolla Cabeza Roja
+2026-07-01,cebolla,1.8,kg,GMML (Lima),Cebolla Cabeza Roja
+2026-08-01,cebolla,1.7,kg,GMML (Lima),Cebolla Cabeza Roja
+2026-09-01,cebolla,1.46,kg,GMML (Lima),Cebolla Cabeza Roja
+2026-10-01,cebolla,2.26,kg,GMML (Lima),Cebolla Cabeza Roja
 2014-08-01,tomate,1.44,kg,GMML (Lima),Tomate
 2014-09-01,tomate,1.12,kg,GMML (Lima),Tomate
 2014-10-01,tomate,1.14,kg,GMML (Lima),Tomate
@@ -520,6 +540,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,tomate,3.42,kg,GMML (Lima),Tomate
 2025-11-01,tomate,2.6,kg,GMML (Lima),Tomate
 2025-12-01,tomate,1.99,kg,GMML (Lima),Tomate
+2026-01-01,tomate,2.8,kg,GMML (Lima),Tomate
+2026-02-01,tomate,2.3,kg,GMML (Lima),Tomate
+2026-03-01,tomate,2.94,kg,GMML (Lima),Tomate
+2026-04-01,tomate,2.33,kg,GMML (Lima),Tomate
+2026-05-01,tomate,2.26,kg,GMML (Lima),Tomate
+2026-06-01,tomate,2.38,kg,GMML (Lima),Tomate
+2026-07-01,tomate,2.76,kg,GMML (Lima),Tomate
+2026-08-01,tomate,3.16,kg,GMML (Lima),Tomate
+2026-09-01,tomate,4.29,kg,GMML (Lima),Tomate
+2026-10-01,tomate,3.4,kg,GMML (Lima),Tomate
 2010-01-01,zanahoria,0.57,kg,GMML (Lima),Zanahoria
 2010-02-01,zanahoria,0.61,kg,GMML (Lima),Zanahoria
 2010-03-01,zanahoria,0.73,kg,GMML (Lima),Zanahoria
@@ -712,6 +742,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,zanahoria,1.1,kg,GMML (Lima),Zanahoria
 2025-11-01,zanahoria,1.42,kg,GMML (Lima),Zanahoria
 2025-12-01,zanahoria,1.19,kg,GMML (Lima),Zanahoria
+2026-01-01,zanahoria,1.02,kg,GMML (Lima),Zanahoria
+2026-02-01,zanahoria,0.78,kg,GMML (Lima),Zanahoria
+2026-03-01,zanahoria,0.76,kg,GMML (Lima),Zanahoria
+2026-04-01,zanahoria,0.94,kg,GMML (Lima),Zanahoria
+2026-05-01,zanahoria,0.8,kg,GMML (Lima),Zanahoria
+2026-06-01,zanahoria,0.75,kg,GMML (Lima),Zanahoria
+2026-07-01,zanahoria,0.75,kg,GMML (Lima),Zanahoria
+2026-08-01,zanahoria,0.86,kg,GMML (Lima),Zanahoria
+2026-09-01,zanahoria,1.32,kg,GMML (Lima),Zanahoria
+2026-10-01,zanahoria,1.79,kg,GMML (Lima),Zanahoria
 2010-01-01,ajo,5.55,kg,GMML (Lima),Ajo Criollo O Napuri
 2010-02-01,ajo,8.13,kg,GMML (Lima),Ajo Criollo O Napuri
 2010-03-01,ajo,7.44,kg,GMML (Lima),Ajo Criollo O Napuri
@@ -904,6 +944,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,ajo,6.25,kg,GMML (Lima),Ajo Criollo O Napuri
 2025-11-01,ajo,5.99,kg,GMML (Lima),Ajo Criollo O Napuri
 2025-12-01,ajo,4.88,kg,GMML (Lima),Ajo Criollo O Napuri
+2026-01-01,ajo,3.67,kg,GMML (Lima),Ajo Criollo O Napuri
+2026-02-01,ajo,2.91,kg,GMML (Lima),Ajo Criollo O Napuri
+2026-03-01,ajo,4.02,kg,GMML (Lima),Ajo Criollo O Napuri
+2026-04-01,ajo,4.67,kg,GMML (Lima),Ajo Criollo O Napuri
+2026-05-01,ajo,5.52,kg,GMML (Lima),Ajo Criollo O Napuri
+2026-06-01,ajo,5.6,kg,GMML (Lima),Ajo Criollo O Napuri
+2026-07-01,ajo,4.7,kg,GMML (Lima),Ajo Criollo O Napuri
+2026-08-01,ajo,5.86,kg,GMML (Lima),Ajo Criollo O Napuri
+2026-09-01,ajo,4.76,kg,GMML (Lima),Ajo Criollo O Napuri
+2026-10-01,ajo,3.61,kg,GMML (Lima),Ajo Criollo O Napuri
 2010-01-01,yuca,0.91,kg,GMML (Lima),Yuca Amarilla
 2010-02-01,yuca,0.92,kg,GMML (Lima),Yuca Amarilla
 2010-03-01,yuca,1.01,kg,GMML (Lima),Yuca Amarilla
@@ -1096,6 +1146,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,yuca,2.04,kg,GMML (Lima),Yuca Amarilla
 2025-11-01,yuca,2.55,kg,GMML (Lima),Yuca Amarilla
 2025-12-01,yuca,2.66,kg,GMML (Lima),Yuca Amarilla
+2026-01-01,yuca,2.98,kg,GMML (Lima),Yuca Amarilla
+2026-02-01,yuca,3.08,kg,GMML (Lima),Yuca Amarilla
+2026-03-01,yuca,2.96,kg,GMML (Lima),Yuca Amarilla
+2026-04-01,yuca,2.98,kg,GMML (Lima),Yuca Amarilla
+2026-05-01,yuca,2.57,kg,GMML (Lima),Yuca Amarilla
+2026-06-01,yuca,2.42,kg,GMML (Lima),Yuca Amarilla
+2026-07-01,yuca,2.07,kg,GMML (Lima),Yuca Amarilla
+2026-08-01,yuca,1.82,kg,GMML (Lima),Yuca Amarilla
+2026-09-01,yuca,1.8,kg,GMML (Lima),Yuca Amarilla
+2026-10-01,yuca,1.89,kg,GMML (Lima),Yuca Amarilla
 2010-01-01,camote,0.73,kg,GMML (Lima),Camote Amarillo
 2010-02-01,camote,0.69,kg,GMML (Lima),Camote Amarillo
 2010-03-01,camote,0.78,kg,GMML (Lima),Camote Amarillo
@@ -1288,6 +1348,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,camote,1.1,kg,GMML (Lima),Camote Amarillo
 2025-11-01,camote,0.97,kg,GMML (Lima),Camote Amarillo
 2025-12-01,camote,1.03,kg,GMML (Lima),Camote Amarillo
+2026-01-01,camote,1.52,kg,GMML (Lima),Camote Amarillo
+2026-02-01,camote,2.12,kg,GMML (Lima),Camote Amarillo
+2026-03-01,camote,2.14,kg,GMML (Lima),Camote Amarillo
+2026-04-01,camote,2.16,kg,GMML (Lima),Camote Amarillo
+2026-05-01,camote,1.79,kg,GMML (Lima),Camote Amarillo
+2026-06-01,camote,1.53,kg,GMML (Lima),Camote Amarillo
+2026-07-01,camote,1.41,kg,GMML (Lima),Camote Amarillo
+2026-08-01,camote,1.19,kg,GMML (Lima),Camote Amarillo
+2026-09-01,camote,1.13,kg,GMML (Lima),Camote Amarillo
+2026-10-01,camote,1.03,kg,GMML (Lima),Camote Amarillo
 2010-01-01,limon,0.66,kg,GMML (Lima),Limon Sutil Bolsa
 2010-02-01,limon,0.61,kg,GMML (Lima),Limon Sutil Bolsa
 2010-03-01,limon,0.71,kg,GMML (Lima),Limon Sutil Bolsa
@@ -1480,6 +1550,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,limon,2.51,kg,GMML (Lima),Limon Sutil Bolsa
 2025-11-01,limon,2.0,kg,GMML (Lima),Limon Sutil Bolsa
 2025-12-01,limon,1.35,kg,GMML (Lima),Limon Sutil Bolsa
+2026-01-01,limon,1.11,kg,GMML (Lima),Limon Sutil Bolsa
+2026-02-01,limon,1.14,kg,GMML (Lima),Limon Sutil Bolsa
+2026-03-01,limon,1.14,kg,GMML (Lima),Limon Sutil Bolsa
+2026-04-01,limon,2.0,kg,GMML (Lima),Limon Sutil Bolsa
+2026-05-01,limon,1.77,kg,GMML (Lima),Limon Sutil Bolsa
+2026-06-01,limon,1.44,kg,GMML (Lima),Limon Sutil Bolsa
+2026-07-01,limon,1.78,kg,GMML (Lima),Limon Sutil Bolsa
+2026-08-01,limon,1.57,kg,GMML (Lima),Limon Sutil Bolsa
+2026-09-01,limon,1.57,kg,GMML (Lima),Limon Sutil Bolsa
+2026-10-01,limon,1.34,kg,GMML (Lima),Limon Sutil Bolsa
 2010-01-01,arroz,1.64,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
 2010-02-01,arroz,1.61,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
 2010-03-01,arroz,1.55,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
@@ -1672,6 +1752,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,arroz,2.47,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
 2025-11-01,arroz,2.42,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
 2025-12-01,arroz,2.34,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
+2026-01-01,arroz,2.19,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
+2026-02-01,arroz,2.12,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
+2026-03-01,arroz,2.04,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
+2026-04-01,arroz,2.03,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
+2026-05-01,arroz,2.0,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
+2026-06-01,arroz,2.0,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
+2026-07-01,arroz,2.07,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
+2026-08-01,arroz,2.12,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
+2026-09-01,arroz,2.22,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
+2026-10-01,arroz,2.33,kg,Mercado de Productores Santa Anita (Lima),Arroz Superior
 2010-01-01,maiz,0.92,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
 2010-02-01,maiz,0.91,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
 2010-03-01,maiz,0.92,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
@@ -1864,6 +1954,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,maiz,1.57,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
 2025-11-01,maiz,1.53,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
 2025-12-01,maiz,1.49,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
+2026-01-01,maiz,1.46,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
+2026-02-01,maiz,1.43,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
+2026-03-01,maiz,1.48,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
+2026-04-01,maiz,1.55,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
+2026-05-01,maiz,1.55,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
+2026-06-01,maiz,1.67,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
+2026-07-01,maiz,1.63,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
+2026-08-01,maiz,1.57,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
+2026-09-01,maiz,1.66,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
+2026-10-01,maiz,1.73,kg,Mercado de Productores Santa Anita (Lima),Maiz Amarillo Duro
 2010-01-01,frijol,4.7,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
 2010-02-01,frijol,5.39,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
 2010-03-01,frijol,5.4,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
@@ -2056,6 +2156,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,frijol,6.03,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
 2025-11-01,frijol,5.86,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
 2025-12-01,frijol,6.03,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
+2026-01-01,frijol,6.07,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
+2026-02-01,frijol,5.86,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
+2026-03-01,frijol,6.49,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
+2026-04-01,frijol,7.58,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
+2026-05-01,frijol,7.4,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
+2026-06-01,frijol,7.79,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
+2026-07-01,frijol,7.77,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
+2026-08-01,frijol,6.99,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
+2026-09-01,frijol,6.59,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
+2026-10-01,frijol,7.56,kg,Mercado de Productores Santa Anita (Lima),Frijol Canario
 2010-01-01,garbanzo,3.59,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
 2010-02-01,garbanzo,3.6,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
 2010-03-01,garbanzo,3.6,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
@@ -2248,6 +2358,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,garbanzo,6.18,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
 2025-11-01,garbanzo,6.07,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
 2025-12-01,garbanzo,6.13,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
+2026-01-01,garbanzo,6.02,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
+2026-02-01,garbanzo,6.03,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
+2026-03-01,garbanzo,6.05,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
+2026-04-01,garbanzo,6.01,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
+2026-05-01,garbanzo,6.05,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
+2026-06-01,garbanzo,6.17,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
+2026-07-01,garbanzo,6.07,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
+2026-08-01,garbanzo,5.98,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
+2026-09-01,garbanzo,5.85,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
+2026-10-01,garbanzo,5.89,kg,Mercado de Productores Santa Anita (Lima),Garbanzo
 2010-01-01,lenteja,3.58,kg,Mercado de Productores Santa Anita (Lima),Lenteja
 2010-02-01,lenteja,3.62,kg,Mercado de Productores Santa Anita (Lima),Lenteja
 2010-03-01,lenteja,3.58,kg,Mercado de Productores Santa Anita (Lima),Lenteja
@@ -2440,6 +2560,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,lenteja,6.09,kg,Mercado de Productores Santa Anita (Lima),Lenteja
 2025-11-01,lenteja,5.96,kg,Mercado de Productores Santa Anita (Lima),Lenteja
 2025-12-01,lenteja,6.05,kg,Mercado de Productores Santa Anita (Lima),Lenteja
+2026-01-01,lenteja,5.97,kg,Mercado de Productores Santa Anita (Lima),Lenteja
+2026-02-01,lenteja,5.6,kg,Mercado de Productores Santa Anita (Lima),Lenteja
+2026-03-01,lenteja,6.09,kg,Mercado de Productores Santa Anita (Lima),Lenteja
+2026-04-01,lenteja,6.07,kg,Mercado de Productores Santa Anita (Lima),Lenteja
+2026-05-01,lenteja,5.92,kg,Mercado de Productores Santa Anita (Lima),Lenteja
+2026-06-01,lenteja,6.34,kg,Mercado de Productores Santa Anita (Lima),Lenteja
+2026-07-01,lenteja,6.29,kg,Mercado de Productores Santa Anita (Lima),Lenteja
+2026-08-01,lenteja,6.05,kg,Mercado de Productores Santa Anita (Lima),Lenteja
+2026-09-01,lenteja,5.95,kg,Mercado de Productores Santa Anita (Lima),Lenteja
+2026-10-01,lenteja,5.87,kg,Mercado de Productores Santa Anita (Lima),Lenteja
 2010-01-01,palta,2.32,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
 2010-02-01,palta,2.14,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
 2010-03-01,palta,2.39,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
@@ -2632,6 +2762,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,palta,7.34,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
 2025-11-01,palta,7.41,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
 2025-12-01,palta,5.95,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
+2026-01-01,palta,4.85,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
+2026-02-01,palta,4.07,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
+2026-03-01,palta,3.94,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
+2026-04-01,palta,3.79,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
+2026-05-01,palta,3.44,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
+2026-06-01,palta,3.35,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
+2026-07-01,palta,3.75,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
+2026-08-01,palta,5.75,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
+2026-09-01,palta,6.28,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
+2026-10-01,palta,7.46,kg,Mercado Mayorista N°2 de Frutas (Lima),Palta Fuerte
 2010-01-01,mango,0.69,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
 2010-02-01,mango,0.76,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
 2010-03-01,mango,1.27,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
@@ -2804,6 +2944,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,mango,3.49,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
 2025-11-01,mango,2.26,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
 2025-12-01,mango,1.77,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
+2026-01-01,mango,2.44,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
+2026-02-01,mango,2.15,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
+2026-03-01,mango,2.38,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
+2026-04-01,mango,3.6,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
+2026-05-01,mango,4.89,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
+2026-06-01,mango,6.15,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
+2026-07-01,mango,5.56,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
+2026-08-01,mango,5.17,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
+2026-09-01,mango,4.08,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
+2026-10-01,mango,3.61,kg,Mercado Mayorista N°2 de Frutas (Lima),Mango Haden / Hayde
 2010-01-01,manzana,1.5,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
 2010-02-01,manzana,1.54,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
 2010-03-01,manzana,1.53,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
@@ -2996,6 +3146,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,manzana,3.05,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
 2025-11-01,manzana,2.76,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
 2025-12-01,manzana,2.69,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
+2026-01-01,manzana,2.6,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
+2026-02-01,manzana,2.43,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
+2026-03-01,manzana,2.31,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
+2026-04-01,manzana,2.84,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
+2026-05-01,manzana,3.11,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
+2026-06-01,manzana,3.22,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
+2026-07-01,manzana,3.4,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
+2026-08-01,manzana,3.12,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
+2026-09-01,manzana,3.07,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
+2026-10-01,manzana,2.8,kg,Mercado Mayorista N°2 de Frutas (Lima),Manzana Delicia
 2010-01-01,naranja,0.56,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
 2010-02-01,naranja,0.67,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
 2010-03-01,naranja,0.83,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
@@ -3188,6 +3348,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,naranja,0.84,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
 2025-11-01,naranja,0.9,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
 2025-12-01,naranja,0.93,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
+2026-01-01,naranja,1.4,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
+2026-02-01,naranja,1.54,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
+2026-03-01,naranja,1.79,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
+2026-04-01,naranja,1.44,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
+2026-05-01,naranja,1.09,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
+2026-06-01,naranja,0.96,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
+2026-07-01,naranja,0.86,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
+2026-08-01,naranja,0.94,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
+2026-09-01,naranja,0.92,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
+2026-10-01,naranja,0.93,kg,Mercado Mayorista N°2 de Frutas (Lima),Naranja Valencia
 2010-01-01,papaya,1.32,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
 2010-02-01,papaya,1.3,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
 2010-03-01,papaya,1.22,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
@@ -3380,6 +3550,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,papaya,2.24,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
 2025-11-01,papaya,1.99,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
 2025-12-01,papaya,2.08,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
+2026-01-01,papaya,2.28,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
+2026-02-01,papaya,2.02,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
+2026-03-01,papaya,1.96,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
+2026-04-01,papaya,2.18,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
+2026-05-01,papaya,2.61,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
+2026-06-01,papaya,3.0,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
+2026-07-01,papaya,2.11,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
+2026-08-01,papaya,1.93,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
+2026-09-01,papaya,1.79,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
+2026-10-01,papaya,1.54,kg,Mercado Mayorista N°2 de Frutas (Lima),Papaya
 2010-01-01,platano,0.78,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
 2010-02-01,platano,0.73,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
 2010-03-01,platano,0.72,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
@@ -3572,6 +3752,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,platano,2.14,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
 2025-11-01,platano,2.1,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
 2025-12-01,platano,2.06,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
+2026-01-01,platano,2.01,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
+2026-02-01,platano,1.9,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
+2026-03-01,platano,1.79,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
+2026-04-01,platano,1.95,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
+2026-05-01,platano,1.86,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
+2026-06-01,platano,2.03,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
+2026-07-01,platano,2.08,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
+2026-08-01,platano,2.06,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
+2026-09-01,platano,1.94,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
+2026-10-01,platano,2.01,kg,Mercado Mayorista N°2 de Frutas (Lima),Platano Seda ( Selva)
 2010-01-01,sandia,0.75,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
 2010-02-01,sandia,0.74,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
 2010-03-01,sandia,0.75,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
@@ -3764,6 +3954,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,sandia,0.97,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
 2025-11-01,sandia,0.81,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
 2025-12-01,sandia,0.79,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
+2026-01-01,sandia,0.79,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
+2026-02-01,sandia,0.85,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
+2026-03-01,sandia,0.84,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
+2026-04-01,sandia,0.83,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
+2026-05-01,sandia,0.77,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
+2026-06-01,sandia,0.94,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
+2026-07-01,sandia,1.16,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
+2026-08-01,sandia,1.16,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
+2026-09-01,sandia,1.17,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
+2026-10-01,sandia,1.01,kg,Mercado Mayorista N°2 de Frutas (Lima),Sandia
 2010-01-01,melon,0.59,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
 2010-02-01,melon,0.6,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
 2010-03-01,melon,0.59,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
@@ -3956,6 +4156,16 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,melon,2.08,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
 2025-11-01,melon,1.31,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
 2025-12-01,melon,1.26,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
+2026-01-01,melon,1.03,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
+2026-02-01,melon,1.13,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
+2026-03-01,melon,1.16,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
+2026-04-01,melon,1.2,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
+2026-05-01,melon,1.04,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
+2026-06-01,melon,1.43,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
+2026-07-01,melon,1.85,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
+2026-08-01,melon,1.8,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
+2026-09-01,melon,1.92,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
+2026-10-01,melon,1.6,kg,Mercado Mayorista N°2 de Frutas (Lima),Melon Coquito
 2010-01-01,uva,1.61,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
 2010-02-01,uva,1.3,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
 2010-03-01,uva,1.38,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
@@ -4148,3 +4358,13 @@ fecha,producto,precio,unidad,mercado,variedad
 2025-10-01,uva,3.53,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
 2025-11-01,uva,3.19,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
 2025-12-01,uva,2.61,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
+2026-01-01,uva,2.79,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
+2026-02-01,uva,2.28,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
+2026-03-01,uva,2.34,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
+2026-04-01,uva,2.87,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
+2026-05-01,uva,3.5,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
+2026-06-01,uva,4.59,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
+2026-07-01,uva,4.61,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
+2026-08-01,uva,4.72,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
+2026-09-01,uva,4.62,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia
+2026-10-01,uva,3.84,kg,Mercado Mayorista N°2 de Frutas (Lima),Uva Italia

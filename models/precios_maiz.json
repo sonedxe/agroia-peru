@@ -2,26 +2,26 @@
   "producto": "maiz",
   "modelo": "holt_winters",
   "baseline": {
-    "mae": 0.1583,
-    "rmse": 0.1891,
-    "mape": 9.88
+    "mae": 0.1342,
+    "rmse": 0.1573,
+    "mape": 8.37
   },
   "sarima": {
-    "mae": 0.1659,
-    "rmse": 0.2028,
-    "mape": 10.41
+    "mae": 0.1054,
+    "rmse": 0.1301,
+    "mape": 6.52
   },
   "holt_winters": {
-    "mae": 0.1523,
-    "rmse": 0.1837,
-    "mape": 9.51
+    "mae": 0.102,
+    "rmse": 0.1254,
+    "mape": 6.26
   },
   "evaluacion": {
     "tipo": "walk-forward",
     "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-01-01",
-    "hasta": "2025-12-01"
+    "desde": "2023-11-01",
+    "hasta": "2026-10-01"
   },
   "config": {
     "order": [
@@ -35,10 +35,10 @@
       1,
       12
     ],
-    "rmse_baseline": 0.1891
+    "rmse_log_baseline": 0.096361
   },
-  "n_obs": 192,
+  "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2022-12-01",
-  "test_inicio": "2023-01-01"
+  "train_fin": "2023-10-01",
+  "test_inicio": "2023-11-01"
 }

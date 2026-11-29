@@ -2,26 +2,26 @@
   "producto": "limon",
   "modelo": "sarima",
   "baseline": {
-    "mae": 1.3698,
-    "rmse": 2.4295,
-    "mape": 67.74
+    "mae": 1.0264,
+    "rmse": 1.927,
+    "mape": 64.67
   },
   "sarima": {
-    "mae": 1.0697,
-    "rmse": 1.7952,
-    "mape": 49.56
+    "mae": 0.5506,
+    "rmse": 0.7557,
+    "mape": 35.66
   },
   "holt_winters": {
-    "mae": 1.2198,
-    "rmse": 2.1148,
-    "mape": 63.64
+    "mae": 0.5549,
+    "rmse": 0.8434,
+    "mape": 36.36
   },
   "evaluacion": {
     "tipo": "walk-forward",
     "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-01-01",
-    "hasta": "2025-12-01"
+    "desde": "2023-11-01",
+    "hasta": "2026-10-01"
   },
   "config": {
     "order": [
@@ -35,10 +35,10 @@
       1,
       12
     ],
-    "rmse_baseline": 2.4295
+    "rmse_log_baseline": 0.59809
   },
-  "n_obs": 192,
+  "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2022-12-01",
-  "test_inicio": "2023-01-01"
+  "train_fin": "2023-10-01",
+  "test_inicio": "2023-11-01"
 }

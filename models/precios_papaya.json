@@ -2,26 +2,26 @@
   "producto": "papaya",
   "modelo": "holt_winters",
   "baseline": {
-    "mae": 0.44,
-    "rmse": 0.5324,
-    "mape": 26.45
+    "mae": 0.4709,
+    "rmse": 0.5543,
+    "mape": 26.87
   },
   "sarima": {
-    "mae": 0.2945,
-    "rmse": 0.3686,
-    "mape": 17.33
+    "mae": 0.3124,
+    "rmse": 0.3957,
+    "mape": 16.65
   },
   "holt_winters": {
-    "mae": 0.2875,
-    "rmse": 0.3591,
-    "mape": 16.68
+    "mae": 0.3082,
+    "rmse": 0.3932,
+    "mape": 16.37
   },
   "evaluacion": {
     "tipo": "walk-forward",
     "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-01-01",
-    "hasta": "2025-12-01"
+    "desde": "2023-11-01",
+    "hasta": "2026-10-01"
   },
   "config": {
     "order": [
@@ -35,10 +35,10 @@
       1,
       12
     ],
-    "rmse_baseline": 0.5324
+    "rmse_log_baseline": 0.323988
   },
-  "n_obs": 192,
+  "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2022-12-01",
-  "test_inicio": "2023-01-01"
+  "train_fin": "2023-10-01",
+  "test_inicio": "2023-11-01"
 }

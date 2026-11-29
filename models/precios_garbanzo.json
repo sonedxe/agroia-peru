@@ -1,27 +1,27 @@
 {
   "producto": "garbanzo",
-  "modelo": "sarima",
+  "modelo": "holt_winters",
   "baseline": {
-    "mae": 0.3395,
-    "rmse": 0.3984,
-    "mape": 4.97
+    "mae": 0.3844,
+    "rmse": 0.4532,
+    "mape": 5.97
   },
   "sarima": {
-    "mae": 0.2976,
-    "rmse": 0.3606,
-    "mape": 4.32
+    "mae": 0.1873,
+    "rmse": 0.2444,
+    "mape": 2.83
   },
   "holt_winters": {
-    "mae": 0.2985,
-    "rmse": 0.3586,
-    "mape": 4.31
+    "mae": 0.1513,
+    "rmse": 0.2069,
+    "mape": 2.3
   },
   "evaluacion": {
     "tipo": "walk-forward",
     "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-01-01",
-    "hasta": "2025-12-01"
+    "desde": "2023-11-01",
+    "hasta": "2026-10-01"
   },
   "config": {
     "order": [
@@ -35,10 +35,10 @@
       1,
       12
     ],
-    "rmse_baseline": 0.3984
+    "rmse_log_baseline": 0.068184
   },
-  "n_obs": 192,
+  "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2022-12-01",
-  "test_inicio": "2023-01-01"
+  "train_fin": "2023-10-01",
+  "test_inicio": "2023-11-01"
 }

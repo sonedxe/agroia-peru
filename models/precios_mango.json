@@ -2,26 +2,26 @@
   "producto": "mango",
   "modelo": "sarima",
   "baseline": {
-    "mae": 2.0252,
-    "rmse": 2.4738,
-    "mape": 65.24
+    "mae": 1.8723,
+    "rmse": 2.3139,
+    "mape": 63.54
   },
   "sarima": {
-    "mae": 0.7274,
-    "rmse": 0.9759,
-    "mape": 19.35
+    "mae": 0.6592,
+    "rmse": 0.8614,
+    "mape": 19.55
   },
   "holt_winters": {
-    "mae": 0.9936,
-    "rmse": 1.3502,
-    "mape": 28.23
+    "mae": 0.8559,
+    "rmse": 1.2014,
+    "mape": 25.3
   },
   "evaluacion": {
     "tipo": "walk-forward",
     "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-01-01",
-    "hasta": "2025-12-01"
+    "desde": "2023-11-01",
+    "hasta": "2026-10-01"
   },
   "config": {
     "order": [
@@ -35,10 +35,10 @@
       1,
       12
     ],
-    "rmse_baseline": 2.4738
+    "rmse_log_baseline": 0.671436
   },
-  "n_obs": 192,
+  "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2022-12-01",
-  "test_inicio": "2023-01-01"
+  "train_fin": "2023-10-01",
+  "test_inicio": "2023-11-01"
 }

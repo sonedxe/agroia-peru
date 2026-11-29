@@ -2,26 +2,26 @@
   "producto": "manzana",
   "modelo": "sarima",
   "baseline": {
-    "mae": 0.318,
-    "rmse": 0.3846,
-    "mape": 11.04
+    "mae": 0.3191,
+    "rmse": 0.3835,
+    "mape": 11.09
   },
   "sarima": {
-    "mae": 0.2122,
-    "rmse": 0.2736,
-    "mape": 7.48
+    "mae": 0.2329,
+    "rmse": 0.305,
+    "mape": 8.2
   },
   "holt_winters": {
-    "mae": 0.2744,
-    "rmse": 0.3246,
-    "mape": 9.67
+    "mae": 0.2902,
+    "rmse": 0.3519,
+    "mape": 9.98
   },
   "evaluacion": {
     "tipo": "walk-forward",
     "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-01-01",
-    "hasta": "2025-12-01"
+    "desde": "2023-11-01",
+    "hasta": "2026-10-01"
   },
   "config": {
     "order": [
@@ -35,10 +35,10 @@
       1,
       12
     ],
-    "rmse_baseline": 0.3846
+    "rmse_log_baseline": 0.13587
   },
-  "n_obs": 192,
+  "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2022-12-01",
-  "test_inicio": "2023-01-01"
+  "train_fin": "2023-10-01",
+  "test_inicio": "2023-11-01"
 }

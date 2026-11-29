@@ -2,26 +2,26 @@
   "producto": "tomate",
   "modelo": "sarima",
   "baseline": {
-    "mae": 0.8847,
-    "rmse": 1.1296,
-    "mape": 38.31
+    "mae": 0.6636,
+    "rmse": 0.8179,
+    "mape": 30.37
   },
   "sarima": {
-    "mae": 0.5777,
-    "rmse": 0.7502,
-    "mape": 23.44
+    "mae": 0.4883,
+    "rmse": 0.6118,
+    "mape": 20.84
   },
   "holt_winters": {
-    "mae": 0.8659,
-    "rmse": 1.0273,
-    "mape": 36.71
+    "mae": 0.7815,
+    "rmse": 0.9315,
+    "mape": 33.89
   },
   "evaluacion": {
     "tipo": "walk-forward",
     "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-01-01",
-    "hasta": "2025-12-01"
+    "desde": "2023-11-01",
+    "hasta": "2026-10-01"
   },
   "config": {
     "order": [
@@ -35,10 +35,10 @@
       1,
       12
     ],
-    "rmse_baseline": 1.1296
+    "rmse_log_baseline": 0.341653
   },
-  "n_obs": 137,
+  "n_obs": 147,
   "serie_inicio": "2014-08-01",
-  "train_fin": "2022-12-01",
-  "test_inicio": "2023-01-01"
+  "train_fin": "2023-10-01",
+  "test_inicio": "2023-11-01"
 }

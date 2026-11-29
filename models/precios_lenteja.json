@@ -2,26 +2,26 @@
   "producto": "lenteja",
   "modelo": "holt_winters",
   "baseline": {
-    "mae": 1.1862,
-    "rmse": 1.4331,
-    "mape": 15.82
+    "mae": 0.8009,
+    "rmse": 1.0927,
+    "mape": 11.92
   },
   "sarima": {
-    "mae": 0.5374,
-    "rmse": 0.8486,
-    "mape": 7.35
+    "mae": 0.3904,
+    "rmse": 0.5222,
+    "mape": 5.97
   },
   "holt_winters": {
-    "mae": 0.3981,
-    "rmse": 0.7368,
-    "mape": 5.34
+    "mae": 0.2964,
+    "rmse": 0.3794,
+    "mape": 4.6
   },
   "evaluacion": {
     "tipo": "walk-forward",
     "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-01-01",
-    "hasta": "2025-12-01"
+    "desde": "2023-11-01",
+    "hasta": "2026-10-01"
   },
   "config": {
     "order": [
@@ -35,10 +35,10 @@
       1,
       12
     ],
-    "rmse_baseline": 1.4331
+    "rmse_log_baseline": 0.138878
   },
-  "n_obs": 192,
+  "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2022-12-01",
-  "test_inicio": "2023-01-01"
+  "train_fin": "2023-10-01",
+  "test_inicio": "2023-11-01"
 }

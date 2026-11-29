@@ -2,30 +2,30 @@
   "producto": "yuca",
   "modelo": "holt_winters",
   "baseline": {
-    "mae": 0.8935,
-    "rmse": 1.0789,
-    "mape": 64.18
+    "mae": 0.8026,
+    "rmse": 0.9799,
+    "mape": 47.81
   },
   "sarima": {
-    "mae": 0.3825,
-    "rmse": 0.4774,
-    "mape": 25.29
+    "mae": 0.3691,
+    "rmse": 0.4473,
+    "mape": 19.26
   },
   "holt_winters": {
-    "mae": 0.3556,
-    "rmse": 0.452,
-    "mape": 23.7
+    "mae": 0.3628,
+    "rmse": 0.4492,
+    "mape": 19.54
   },
   "evaluacion": {
     "tipo": "walk-forward",
     "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-01-01",
-    "hasta": "2025-12-01"
+    "desde": "2023-11-01",
+    "hasta": "2026-10-01"
   },
   "config": {
     "order": [
-      1,
+      2,
       1,
       0
     ],
@@ -35,10 +35,10 @@
       1,
       12
     ],
-    "rmse_baseline": 1.0789
+    "rmse_log_baseline": 0.599027
   },
-  "n_obs": 192,
+  "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2022-12-01",
-  "test_inicio": "2023-01-01"
+  "train_fin": "2023-10-01",
+  "test_inicio": "2023-11-01"
 }
