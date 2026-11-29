@@ -95,7 +95,7 @@ entrenar("data/plantvillage", "models/mobilenet_hojas.h5",
 ## 6. Estructura de artefactos generados
 
 ```
-data/    cultivo_recomendacion.csv (2200×8) · precios_midagri.csv (real, 22 productos 2010–2025) · boletin_*.txt
+data/    cultivo_recomendacion.csv (2200×8) · precios_midagri.csv (real, 22 productos 2010–2026 (hasta octubre)) · boletin_*.txt
 models/  rf_cultivo.pkl/.json · sarima_<prod>.pkl/.json · kmeans_grupos.pkl/.json
          mobilenet_hojas.h5 (pendiente, Colab)
 ```

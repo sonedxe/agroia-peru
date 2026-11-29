@@ -80,9 +80,10 @@ def _predecir(modelo: str, train: pd.Series, pasos: int, config: dict,
     """Media e intervalo (inf, sup) en escala original de precio."""
     if modelo == "baseline":
         media = baseline_estacional(train, pasos)
-        # Intervalo empírico: ±1.96 * RMSE de la validación walk-forward.
-        margen = 1.96 * float(config.get("rmse_baseline", 0.0))
-        return media, np.maximum(media - margen, 0.01), media + margen
+        # Intervalo empírico multiplicativo: el error walk-forward en escala log
+        # da una banda proporcional al precio (nunca negativa ni recortada en 0).
+        factor = np.exp(1.96 * float(config.get("rmse_log_baseline", 0.0)))
+        return media, media / factor, media * factor
     y_log = np.log(train)
     if modelo == "sarima":
         fc = _ajustar_sarima(y_log, tuple(config["order"]),
@@ -107,7 +108,7 @@ def evaluar(y_true, y_pred) -> dict:
 
 
 def walk_forward(serie: pd.Series, config: dict, ventana: int, horizonte: int = HORIZONTE,
-                 paso: int = PASO_ORIGEN) -> tuple[dict, list[int]]:
+                 paso: int = PASO_ORIGEN) -> tuple[dict, list[int], float]:
     """Errores agregados por modelo sobre varios orígenes dentro de la ventana final.
 
     Un modelo que falla en algún origen queda descartado (métricas None) en vez de
@@ -127,7 +128,9 @@ def walk_forward(serie: pd.Series, config: dict, ventana: int, horizonte: int = 
                 preds[m].extend(_predecir(m, train, len(test), config)[0])
             except Exception:  # noqa: BLE001 - statsmodels raises varied errors
                 fallidos.add(m)
-    return {m: None if m in fallidos else evaluar(reales, preds[m]) for m in MODELOS}, origenes
+    metricas = {m: None if m in fallidos else evaluar(reales, preds[m]) for m in MODELOS}
+    log_err = np.log(np.asarray(reales, float)) - np.log(np.asarray(preds["baseline"], float))
+    return metricas, origenes, float(np.sqrt(np.mean(log_err ** 2)))
 
 
 def entrenar(csv_path: str | Path, producto: str, destino_dir: str | Path,
@@ -140,8 +143,8 @@ def entrenar(csv_path: str | Path, producto: str, destino_dir: str | Path,
     # El orden se elige solo con datos anteriores a la ventana de evaluación.
     order, sorder = elegir_orden(np.log(serie.iloc[:len(serie) - ventana]), grid)
     config = {"order": list(order), "seasonal_order": list(sorder)}
-    metricas_modelos, origenes = walk_forward(serie, config, ventana, horizonte)
-    config["rmse_baseline"] = metricas_modelos["baseline"]["rmse"]
+    metricas_modelos, origenes, rmse_log_baseline = walk_forward(serie, config, ventana, horizonte)
+    config["rmse_log_baseline"] = round(rmse_log_baseline, 6)
     elegido = min((m for m in MODELOS if metricas_modelos[m] is not None),
                   key=lambda m: metricas_modelos[m]["mae"])
     inicio_eval = serie.index[origenes[0]]

@@ -97,7 +97,7 @@ def salud():
             "hojas_real": M_hojas.hay_modelo_real(),
         },
         "productos_con_serie": PRODUCTOS_CON_SERIE,
-        "fuente_datos": "precios: reales MIDAGRI SISAP 2010-2025; imágenes: "
+        "fuente_datos": "precios: reales MIDAGRI SISAP 2010-01..2026-10; imágenes: "
                         "PlantVillage; cultivo: demo sintética (ver informe §4)",
         "version": VERSION,
         "clases_hojas": M_hojas.CLASES,

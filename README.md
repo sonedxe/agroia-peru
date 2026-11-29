@@ -79,7 +79,7 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 | Módulo | Fuente | Estado |
 |---|---|---|
 | Predicción | Crop Recommendation Dataset (Kaggle, origen indio — va como limitación) | Estructura replicada en `data/cultivo_recomendacion.csv` (demo sintético) |
-| Series + Clustering | Precios mayoristas MIDAGRI (SISAP) | **Real**: `data/precios_midagri.csv`, 22 productos, 2010–2025 |
+| Series + Clustering | Precios mayoristas MIDAGRI (SISAP) | **Real**: `data/precios_midagri.csv`, 22 productos, 2010–2026 (hasta octubre) |
 | Imágenes | PlantVillage (GitHub/Kaggle, fotos de laboratorio — limitación declarada) | Pendiente de descarga; subset 3–5 cultivos |
 | Resumen | Boletines MIDAGRI / INIA en PDF | Ejemplo en `data/boletin_midagri_ejemplo.txt` |
 

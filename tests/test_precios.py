@@ -110,6 +110,19 @@ class PronosticarTest(unittest.TestCase):
             self.assertEqual(len(r["historia"]), 24)
 
 
+class IntervaloBaselineTest(unittest.TestCase):
+    def test_baseline_band_is_proportional_to_price_not_a_fixed_margin(self):
+        tmp = Path(tempfile.mkdtemp())
+        csv = _csv_estacional(tmp)
+        precios.entrenar(csv, "papa", tmp, grid=GRID_PEQUENO)
+        cfg = json.loads((tmp / "precios_papa.json").read_text())
+        cfg["modelo"] = "baseline"
+        (tmp / "precios_papa.json").write_text(json.dumps(cfg))
+        r = precios.pronosticar(tmp / "precios_papa.json", csv, pasos=6)
+        for lo, mid, hi in zip(r["ic_inf"], r["pronostico"], r["ic_sup"]):
+            self.assertAlmostEqual(hi / mid, mid / lo, delta=0.05)
+
+
 class CatalogoTest(unittest.TestCase):
     def test_products_with_series_match_downloaded_products(self):
         self.assertEqual(sorted(PRODUCTOS_CON_SERIE), sorted(PRODUCTOS))

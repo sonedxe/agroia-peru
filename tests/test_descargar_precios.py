@@ -10,7 +10,7 @@ import tempfile  # noqa: E402
 from unittest import mock  # noqa: E402
 
 from scripts import descargar_precios  # noqa: E402
-from scripts.descargar_precios import elegir_variedad, parsear_tabla  # noqa: E402
+from scripts.descargar_precios import elegir_variedad, parsear_tabla, quitar_mes_en_curso  # noqa: E402
 
 HTML = (
     "<h1>Lima Metropolitana: Precio Promedio</h1><table>"
@@ -47,6 +47,13 @@ class ElegirVariedadTest(unittest.TestCase):
 
     def test_preferred_variety_wins_when_present(self):
         self.assertEqual(elegir_variedad(parsear_tabla(HTML), preferida="Papa Blanca"), "Papa Blanca")
+
+
+class MesEnCursoTest(unittest.TestCase):
+    def test_current_incomplete_month_and_later_are_dropped(self):
+        df = parsear_tabla(HTML)  # 2022-12, 2023-01, 2023-02
+        recortado = quitar_mes_en_curso(df, hoy=pd.Timestamp("2023-02-15"))
+        self.assertEqual(list(recortado.index), list(pd.to_datetime(["2022-12-01", "2023-01-01"])))
 
 
 class DescargaParcialTest(unittest.TestCase):

@@ -22,7 +22,7 @@ resumen de texto en un flujo único centrado en el cultivo.
 
 **Objetivos específicos.**
 1. Recomendar cultivos a partir de variables de suelo y clima, con baseline declarado.
-2. Pronosticar precios mayoristas con baseline y SARIMA, con intervalo de confianza.
+2. Pronosticar precios mayoristas comparando baseline, SARIMA y Holt-Winters, con intervalo de confianza.
 3. Clasificar enfermedades foliares en fotos reales, con umbral de confianza explícito.
 4. Agrupar productos por comportamiento de precios como medida de riesgo.
 5. Resumir boletines MIDAGRI e INIA con TextRank extractivo y evaluación ROUGE-1.
@@ -74,7 +74,7 @@ indio, no peruano. La app advierte cuando la confianza cae bajo 0.50.
 
 ### 3.2 Series temporales (`src/precios.py`, `scripts/train_precios.py`)
 **Datos reales:** precio promedio mensual mayorista (S/ por kg) de 22 productos,
-enero 2010 – diciembre 2025, descargados del SISAP de MIDAGRI con
+enero 2010 – octubre 2026 (se descarta el mes en curso por estar incompleto), descargados del SISAP de MIDAGRI con
 `scripts/descargar_precios.py` (GMML, Mercado de Productores de Santa Anita y
 Mercado Mayorista N°2 de Frutas). Cada producto usa una variedad representativa
 (p. ej. Papa Amarilla, Palta Fuerte); todas las variedades quedan en
@@ -87,41 +87,42 @@ Mercado Mayorista N°2 de Frutas). Cada producto usa una variedad representativa
    anteriores a la ventana de evaluación.
 3. *Holt-Winters* (ETS aditivo con tendencia amortiguada) sobre log(precio).
 
-**Evaluación walk-forward:** 11 puntos de corte cada 3 meses entre 2023-01 y
-2025-07; desde cada uno se pronostican 6 meses sin ver el futuro. La app usa el
-modelo con menor MAE en cada producto (13 SARIMA, 8 Holt-Winters,
+**Evaluación walk-forward:** 11 puntos de corte cada 3 meses entre 2023-11 y
+2026-05; desde cada uno se pronostican 6 meses sin ver el futuro. La app usa el
+modelo con menor MAE en cada producto (12 SARIMA, 9 Holt-Winters,
 1 baseline). Los intervalos al 95% se calculan en escala
-logarítmica, por lo que nunca dan precios negativos. La configuración se guarda
+logarítmica (también el de la baseline, a partir de su error walk-forward en log),
+por lo que son proporcionales al precio y nunca dan valores negativos. La configuración se guarda
 en `models/precios_<producto>.json` (sin pickle).
 
 MAE walk-forward (S/ por kg, menor es mejor):
 
 | Producto | Baseline | SARIMA | Holt-Winters | Usado | MAPE usado |
 |---|---|---|---|---|---|
-| papa | 0.910 | 0.973 | 0.932 | baseline | 37.54% |
-| cebolla | 1.060 | 0.933 | 0.935 | sarima | 62.5% |
-| tomate | 0.885 | 0.578 | 0.866 | sarima | 23.44% |
-| zanahoria | 0.354 | 0.244 | 0.315 | sarima | 27.65% |
-| ajo | 3.438 | 1.635 | 1.545 | holt_winters | 19.45% |
-| yuca | 0.893 | 0.383 | 0.356 | holt_winters | 23.7% |
-| camote | 0.732 | 0.450 | 0.501 | sarima | 46.94% |
-| limon | 1.370 | 1.070 | 1.220 | sarima | 49.56% |
-| arroz | 0.254 | 0.183 | 0.152 | holt_winters | 5.48% |
-| maiz | 0.158 | 0.166 | 0.152 | holt_winters | 9.51% |
-| frijol | 1.965 | 0.877 | 0.833 | holt_winters | 9.98% |
-| garbanzo | 0.340 | 0.298 | 0.298 | sarima | 4.32% |
-| lenteja | 1.186 | 0.537 | 0.398 | holt_winters | 5.34% |
-| palta | 1.476 | 0.472 | 0.548 | sarima | 9.76% |
-| mango | 2.025 | 0.727 | 0.994 | sarima | 19.35% |
-| manzana | 0.318 | 0.212 | 0.274 | sarima | 7.48% |
-| naranja | 0.236 | 0.134 | 0.178 | sarima | 12.01% |
-| papaya | 0.440 | 0.294 | 0.287 | holt_winters | 16.68% |
-| platano | 0.305 | 0.235 | 0.225 | holt_winters | 12.72% |
-| sandia | 0.282 | 0.126 | 0.158 | sarima | 11.27% |
-| melon | 0.452 | 0.285 | 0.329 | sarima | 20.71% |
-| uva | 0.712 | 0.471 | 0.740 | sarima | 15.29% |
+| papa | 0.524 | 0.540 | 0.739 | baseline | 21.01% |
+| cebolla | 0.695 | 0.535 | 0.519 | holt_winters | 37.43% |
+| tomate | 0.664 | 0.488 | 0.781 | sarima | 20.84% |
+| zanahoria | 0.410 | 0.237 | 0.322 | sarima | 27.16% |
+| ajo | 3.734 | 1.769 | 1.730 | holt_winters | 23.89% |
+| yuca | 0.803 | 0.369 | 0.363 | holt_winters | 19.54% |
+| camote | 0.783 | 0.606 | 0.704 | sarima | 50.19% |
+| limon | 1.026 | 0.551 | 0.555 | sarima | 35.66% |
+| arroz | 0.347 | 0.189 | 0.156 | holt_winters | 6.17% |
+| maiz | 0.134 | 0.105 | 0.102 | holt_winters | 6.26% |
+| frijol | 1.706 | 0.733 | 0.745 | sarima | 9.59% |
+| garbanzo | 0.384 | 0.187 | 0.151 | holt_winters | 2.3% |
+| lenteja | 0.801 | 0.390 | 0.296 | holt_winters | 4.6% |
+| palta | 1.448 | 0.451 | 0.550 | sarima | 9.72% |
+| mango | 1.872 | 0.659 | 0.856 | sarima | 19.55% |
+| manzana | 0.319 | 0.233 | 0.290 | sarima | 8.2% |
+| naranja | 0.301 | 0.126 | 0.156 | sarima | 9.84% |
+| papaya | 0.471 | 0.312 | 0.308 | holt_winters | 16.37% |
+| platano | 0.277 | 0.250 | 0.240 | holt_winters | 13.15% |
+| sandia | 0.242 | 0.069 | 0.085 | sarima | 7.03% |
+| melon | 0.426 | 0.190 | 0.247 | sarima | 14.76% |
+| uva | 0.820 | 0.432 | 0.614 | sarima | 13.23% |
 
-Lectura: la mediana del MAPE baja de 28% (baseline) a 16% con el modelo elegido.
+Lectura: la mediana del MAPE baja de 27% (baseline) a 14% con el modelo elegido.
 Sesgo a declarar: el modelo se elige con la misma ventana en la que se reporta
 el error, así que la cifra es levemente optimista. Límite: los precios responden
 a clima (El Niño), paros y plagas, que la historia sola no anticipa. El portal
@@ -174,7 +175,7 @@ extractivo; PDFs escaneados requieren OCR.
 | Módulo | Fuente real | Acceso y formato | Licencia y uso | Estado |
 |---|---|---|---|---|
 | Predicción | Crop Recommendation Dataset (Kaggle) | CSV, 2200 filas | Uso académico; origen indio, se declara | Estructura replicada en demo |
-| Series y clustering | Precios mayoristas MIDAGRI, SISAP v2 | Consulta web (HTML), descarga con `scripts/descargar_precios.py` | Datos públicos del Estado | **Real**: 22 productos, 2010–2025 |
+| Series y clustering | Precios mayoristas MIDAGRI, SISAP v2 | Consulta web (HTML), descarga con `scripts/descargar_precios.py` | Datos públicos del Estado | **Real**: 22 productos, 2010–2026 (hasta octubre) |
 | Imágenes | PlantVillage vía `DScomp380/plant_village` (Hugging Face) | Parquet con imágenes, 39 clases | CC0-1.0 | Subset real de 5 clases integrado |
 | Resumen | Boletines MIDAGRI e INIA (PDF) | PDF con texto | Documentos públicos | Ejemplo incluido |
 

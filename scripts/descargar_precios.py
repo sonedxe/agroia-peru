@@ -14,7 +14,9 @@ Outputs:
   data/precios_sisap_variedades.csv   fecha,producto,variedad,precio,mercado
   data/precios_midagri_fuente.json    download metadata (date, source, choices)
 
-Usage: python scripts/descargar_precios.py [--desde 2010] [--hasta 2025]
+The current month is dropped because its average is still incomplete.
+
+Usage: python scripts/descargar_precios.py [--desde 2010] [--hasta <current year>]
 """
 from __future__ import annotations
 
@@ -139,6 +141,14 @@ def elegir_variedad(df: pd.DataFrame, preferida: str | None = None) -> str:
     return str(df.notna().sum().idxmax())
 
 
+def quitar_mes_en_curso(df: pd.DataFrame, hoy: pd.Timestamp | None = None) -> pd.DataFrame:
+    """Drop the current month (partial average) and anything after it."""
+    if df.empty:
+        return df
+    hoy = pd.Timestamp(date.today()) if hoy is None else hoy
+    return df[df.index < pd.Timestamp(year=hoy.year, month=hoy.month, day=1)]
+
+
 def consultar(mercado: str, codigo: str, desde: int, hasta: int, timeout: int = 120) -> str:
     campos = [("mercado", mercado), ("variables[]", "precio_prom"), ("periodicidad", "mensual"),
               ("productos[]", codigo), ("productosHidden", codigo),
@@ -156,7 +166,7 @@ def descargar(desde: int, hasta: int, pausa: float = 1.0) -> tuple[pd.DataFrame,
     for producto, ((mercado, nombre_mercado), codigo, preferida) in PRODUCTOS.items():
         for intento in range(3):
             try:
-                tabla = parsear_tabla(consultar(mercado, codigo, desde, hasta))
+                tabla = quitar_mes_en_curso(parsear_tabla(consultar(mercado, codigo, desde, hasta)))
                 break
             except OSError as e:
                 print(f"  {producto}: intento {intento + 1} falló ({e})", file=sys.stderr)
@@ -170,6 +180,7 @@ def descargar(desde: int, hasta: int, pausa: float = 1.0) -> tuple[pd.DataFrame,
         variedad = elegir_variedad(tabla, preferida)
         cobertura = int(tabla[variedad].notna().sum())
         elecciones[producto] = {"variedad": variedad, "meses_con_dato": cobertura,
+                                "hasta": tabla.index.max().strftime("%Y-%m"),
                                 "meses_total": len(tabla), "mercado": nombre_mercado,
                                 "codigo_sisap": codigo}
         print(f"{producto:10s} -> {variedad} ({cobertura}/{len(tabla)} meses)")
@@ -183,7 +194,8 @@ def descargar(desde: int, hasta: int, pausa: float = 1.0) -> tuple[pd.DataFrame,
         time.sleep(pausa)
     meta = {"fuente": "MIDAGRI - SISAP v2 (precios mayoristas, promedio mensual)",
             "url": URL, "descargado": date.today().isoformat(),
-            "periodo": f"{desde}-01 a {hasta}-12", "unidad": "S/ por kg",
+            "periodo": f"{desde}-01 a {max(e['hasta'] for e in elecciones.values()) if elecciones else '-'}",
+            "unidad": "S/ por kg",
             "productos": elecciones}
     vacio = pd.DataFrame()
     return (pd.concat(elegidos) if elegidos else vacio,
@@ -193,7 +205,7 @@ def descargar(desde: int, hasta: int, pausa: float = 1.0) -> tuple[pd.DataFrame,
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--desde", type=int, default=2010)
-    ap.add_argument("--hasta", type=int, default=2025)
+    ap.add_argument("--hasta", type=int, default=date.today().year)
     a = ap.parse_args(argv)
     elegidos, crudos, meta = descargar(a.desde, a.hasta)
     faltan = sorted(set(PRODUCTOS) - set(meta["productos"]))
