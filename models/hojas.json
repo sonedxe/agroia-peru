@@ -1,0 +1,265 @@
+{
+  "clases": [
+    "Maíz mancha gris",
+    "Maíz roya común",
+    "Maíz sana",
+    "Maíz tizón foliar",
+    "Papa sana",
+    "Papa tizón tardío (rancha)",
+    "Papa tizón temprano",
+    "Tomate sano",
+    "Tomate septoriosis",
+    "Tomate tizón tardío",
+    "Tomate tizón temprano"
+  ],
+  "modelo": "logreg_mobilenet",
+  "features": "emb",
+  "accuracy": 0.935,
+  "f1_macro": 0.9345,
+  "cobertura_umbral_070": 0.9327,
+  "n_train": 1721,
+  "n_test": 431,
+  "n_campo": 1011,
+  "validacion_cruzada": {
+    "rf_color_textura": {
+      "f1_media": 0.9194,
+      "f1_std": 0.0195,
+      "desplegable": false,
+      "features": "hand"
+    },
+    "logreg_color_textura": {
+      "f1_media": 0.8881,
+      "f1_std": 0.02,
+      "desplegable": true,
+      "features": "hand"
+    },
+    "logreg_mobilenet": {
+      "f1_media": 0.9338,
+      "f1_std": 0.0147,
+      "desplegable": true,
+      "features": "emb"
+    }
+  },
+  "prueba_laboratorio": {
+    "rf_color_textura": {
+      "accuracy": 0.9258,
+      "f1_macro": 0.9265
+    },
+    "logreg_color_textura": {
+      "accuracy": 0.9142,
+      "f1_macro": 0.9155
+    },
+    "logreg_mobilenet": {
+      "accuracy": 0.935,
+      "f1_macro": 0.9345
+    }
+  },
+  "campo": {
+    "rf_color_textura": {
+      "n": 1011,
+      "accuracy": 0.1227,
+      "f1_macro": 0.1087,
+      "cobertura_umbral": 0.0495,
+      "accuracy_confiables": 0.0
+    },
+    "logreg_color_textura": {
+      "n": 1011,
+      "accuracy": 0.1187,
+      "f1_macro": 0.1012,
+      "cobertura_umbral": 0.9021,
+      "accuracy_confiables": 0.1217
+    },
+    "logreg_mobilenet": {
+      "n": 1011,
+      "accuracy": 0.3106,
+      "f1_macro": 0.2752,
+      "cobertura_umbral": 0.7814,
+      "accuracy_confiables": 0.319
+    }
+  },
+  "campo_clases_cubiertas": [
+    "Maíz mancha gris",
+    "Maíz roya común",
+    "Maíz tizón foliar",
+    "Papa tizón tardío (rancha)",
+    "Papa tizón temprano",
+    "Tomate sano",
+    "Tomate septoriosis",
+    "Tomate tizón tardío",
+    "Tomate tizón temprano"
+  ],
+  "umbral_distancia_p95": 47.459,
+  "laboratorio_regla_final": {
+    "atipicas": 0.0394,
+    "confiables": 0.8979,
+    "accuracy_confiables": 0.9561
+  },
+  "campo_regla_final": {
+    "atipicas": 0.7735,
+    "confiables": 0.1662,
+    "accuracy_confiables": 0.3631
+  },
+  "n_por_clase": {
+    "Maíz mancha gris": 200,
+    "Maíz roya común": 200,
+    "Maíz sana": 200,
+    "Maíz tizón foliar": 200,
+    "Papa sana": 152,
+    "Papa tizón tardío (rancha)": 200,
+    "Papa tizón temprano": 200,
+    "Tomate sano": 200,
+    "Tomate septoriosis": 200,
+    "Tomate tizón tardío": 200,
+    "Tomate tizón temprano": 200
+  },
+  "matriz_confusion": [
+    [
+      38,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      40,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      40,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      5,
+      0,
+      0,
+      35,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      29,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2,
+      36,
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      39,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      40,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      36,
+      1,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      38,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      1,
+      3,
+      1,
+      32
+    ]
+  ],
+  "fuentes": {
+    "entrenamiento": "PlantVillage (Hugging Face DScomp380/plant_village, CC0)",
+    "campo": "PlantDoc (github.com/pratikkayal/PlantDoc-Dataset, CC BY 4.0)",
+    "extractor": "MobileNetV2 timm/ImageNet, ONNX (Apache-2.0)"
+  }
+}
