@@ -45,9 +45,19 @@ def evaluar(docs: list[dict]) -> dict:
     return out
 
 
+EMPATE = 0.005  # tie-break rule fixed before re-evaluating (DT-29)
+
+
 def elegir(seleccion: dict) -> str:
-    """Highest mean of ROUGE-1, ROUGE-2 and ROUGE-L F1 on the selection half."""
-    return max(seleccion, key=lambda m: np.mean([seleccion[m][k] for k in METRICAS_KEYS]))
+    """Highest mean of ROUGE-1, ROUGE-2 and ROUGE-L F1 on the selection half.
+
+    Near tie (difference < EMPATE): prefer textrank_mmr, which avoids repeated sentences.
+    """
+    prom = {m: float(np.mean([seleccion[m][k] for k in METRICAS_KEYS])) for m in seleccion}
+    mejor = max(prom, key=prom.get)
+    if "textrank_mmr" in prom and prom[mejor] - prom["textrank_mmr"] < EMPATE:
+        return "textrank_mmr"
+    return mejor
 
 
 def main() -> int:

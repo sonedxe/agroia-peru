@@ -57,6 +57,13 @@ class ParticionTest(unittest.TestCase):
         largo = " ".join(f"Esta es la frase número {i} del resumen." for i in range(12))
         self.assertEqual(ev.n_frases_objetivo(largo), 8)
 
+    def test_near_tie_prefers_mmr_by_a_rule_fixed_before_evaluating(self):
+        sel = {"textrank": {"rouge1_f1": 0.3770, "rouge2_f1": 0.1590, "rougeL_f1": 0.2350},
+               "textrank_mmr": {"rouge1_f1": 0.3769, "rouge2_f1": 0.1564, "rougeL_f1": 0.2304}}
+        self.assertEqual(ev.elegir(sel), "textrank_mmr")  # mean difference 0.0024 < 0.005
+        sel["textrank"] = {"rouge1_f1": 0.40, "rouge2_f1": 0.18, "rougeL_f1": 0.26}
+        self.assertEqual(ev.elegir(sel), "textrank")
+
     def test_method_is_chosen_on_selection_half(self):
         sel = {"primeras": {"rouge1_f1": 0.30, "rouge2_f1": 0.10, "rougeL_f1": 0.25},
                "textrank": {"rouge1_f1": 0.35, "rouge2_f1": 0.12, "rougeL_f1": 0.28}}
