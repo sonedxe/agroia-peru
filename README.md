@@ -83,7 +83,7 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 | Predicción | INEI Encuesta Nacional Agropecuaria 2019, 2022 y 2024 + WorldClim 2.1 + ubigeo | **Real (Perú)**: `data/cultivo_peru_distritos.csv`, 1679 distritos |
 | Series + Clustering | Precios mayoristas MIDAGRI (SISAP) | **Real**: `data/precios_midagri.csv`, 22 productos, 2010–2026 (hasta octubre) |
 | Imágenes | PlantVillage (laboratorio, CC0) + PlantDoc (campo, CC BY 4.0) | **Real**: 11 clases de papa, tomate y maíz; prueba de campo |
-| Resumen | Scientia Agropecuaria (SciELO Perú, CC BY-NC) | **Real**: `data/resumen_corpus.jsonl`, 40 artículos con resumen de autores |
+| Resumen | 3 revistas de SciELO Perú (CC BY-NC y CC BY 4.0) | **Real**: `data/resumen_corpus.jsonl`, 90 artículos 2024–2026 con resumen de autores |
 
 ## Métricas (resumen)
 

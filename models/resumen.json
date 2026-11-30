@@ -1,42 +1,42 @@
 {
-  "metodo": "textrank",
+  "metodo": "textrank_mmr",
   "seleccion": {
     "primeras": {
-      "rouge1_f1": 0.1532,
-      "rouge2_f1": 0.0393,
-      "rougeL_f1": 0.0906
+      "rouge1_f1": 0.1582,
+      "rouge2_f1": 0.0428,
+      "rougeL_f1": 0.0919
     },
     "textrank": {
-      "rouge1_f1": 0.3764,
-      "rouge2_f1": 0.1591,
-      "rougeL_f1": 0.2349
+      "rouge1_f1": 0.304,
+      "rouge2_f1": 0.1268,
+      "rougeL_f1": 0.191
     },
     "textrank_mmr": {
-      "rouge1_f1": 0.3769,
-      "rouge2_f1": 0.1564,
-      "rougeL_f1": 0.2304
+      "rouge1_f1": 0.3202,
+      "rouge2_f1": 0.1323,
+      "rougeL_f1": 0.189
     }
   },
   "reporte": {
     "primeras": {
-      "rouge1_f1": 0.151,
-      "rouge2_f1": 0.0493,
-      "rougeL_f1": 0.0939
+      "rouge1_f1": 0.1767,
+      "rouge2_f1": 0.0554,
+      "rougeL_f1": 0.1045
     },
     "textrank": {
-      "rouge1_f1": 0.3351,
-      "rouge2_f1": 0.1416,
-      "rougeL_f1": 0.211
+      "rouge1_f1": 0.3142,
+      "rouge2_f1": 0.1292,
+      "rougeL_f1": 0.19
     },
     "textrank_mmr": {
-      "rouge1_f1": 0.3643,
-      "rouge2_f1": 0.163,
-      "rougeL_f1": 0.2339
+      "rouge1_f1": 0.3294,
+      "rouge2_f1": 0.1363,
+      "rougeL_f1": 0.1936
     }
   },
-  "n_documentos": 40,
-  "n_seleccion": 17,
-  "n_reporte": 23,
+  "n_documentos": 90,
+  "n_seleccion": 49,
+  "n_reporte": 41,
   "longitud": "tantas frases como el resumen de los autores (3 a 8)",
-  "fuente": "Scientia Agropecuaria (SciELO Perú, CC BY-NC); referencia = resumen de los autores"
+  "fuente": "3 revistas de SciELO Perú (Scientia Agropecuaria, Ecología Aplicada, Rev. Investigaciones Altoandinas; CC BY y CC BY-NC); referencia = resumen de los autores"
 }

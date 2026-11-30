@@ -1,14 +1,16 @@
 """Build the evaluation corpus for the summary module from real Peruvian articles.
 
-Source: Scientia Agropecuaria (Universidad Nacional de Trujillo, ISSN 2077-9917) on
-SciELO Perú, license CC BY-NC (academic, non-commercial use with attribution).
-For each article with Spanish abstract and Spanish HTML full text:
+Sources (SciELO Perú, open licenses verified on each journal's article pages):
+  - Scientia Agropecuaria (Universidad Nacional de Trujillo), CC BY-NC;
+  - Ecología Aplicada (Universidad Nacional Agraria La Molina), CC BY-NC 4.0;
+  - Revista de Investigaciones Altoandinas (Universidad Nacional del Altiplano), CC BY 4.0.
+Newest articles first. For each article with Spanish abstract and Spanish HTML full text:
   - reference summary = the abstract written by the authors;
   - text to summarise = the article body, from the Introduction up to the
     References/Acknowledgements (the abstract itself is excluded).
 
 Output (versioned): data/resumen_corpus.jsonl (one article per line, with citation)
-Usage: python scripts/descargar_resumenes.py [--max 40]
+Usage: python scripts/descargar_resumenes.py [--por-revista 30]
 """
 from __future__ import annotations
 
@@ -24,9 +26,12 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent.parent
 DATA = BASE / "data"
 API = "http://articlemeta.scielo.org/api/v1"
-ISSN = "2077-9917"
-REVISTA = "Scientia Agropecuaria (Universidad Nacional de Trujillo)"
-LICENCIA = "CC BY-NC (SciELO Perú)"
+REVISTAS = (  # (ISSN, journal, license)
+    ("2077-9917", "Scientia Agropecuaria (Universidad Nacional de Trujillo)", "CC BY-NC (SciELO Perú)"),
+    ("1726-2216", "Ecología Aplicada (Universidad Nacional Agraria La Molina)", "CC BY-NC 4.0 (SciELO Perú)"),
+    ("2313-2957", "Revista de Investigaciones Altoandinas (Universidad Nacional del Altiplano)",
+     "CC BY 4.0 (SciELO Perú)"),
+)
 UA = {"User-Agent": "agroia-peru-academic/1.0"}
 
 _INICIO = re.compile(r"^\s*(\d+\.\s*)?introducci[oó]n\s*$", re.I)
@@ -79,10 +84,17 @@ def _texto(url: str) -> str:
         return r.read().decode("utf-8", errors="replace")
 
 
-def recolectar(maximo: int, pausa: float = 0.5) -> list[dict]:
-    ids = _json(f"{API}/article/identifiers/?collection=per&issn={ISSN}&limit=1000")["objects"]
+def recolectar(por_revista: int, pausa: float = 0.5) -> list[dict]:
     corpus = []
-    for o in ids:
+    for issn, revista, licencia in REVISTAS:
+        corpus += _recolectar_revista(issn, revista, licencia, por_revista, pausa)
+    return corpus
+
+
+def _recolectar_revista(issn: str, revista: str, licencia: str, maximo: int, pausa: float) -> list[dict]:
+    ids = _json(f"{API}/article/identifiers/?collection=per&issn={issn}&limit=1000")["objects"]
+    corpus = []
+    for o in reversed(ids):  # newest first
         if len(corpus) >= maximo:
             break
         try:
@@ -102,19 +114,19 @@ def recolectar(maximo: int, pausa: float = 0.5) -> list[dict]:
         titulos = [t.get("_", "") for t in a["article"].get("v12", []) if t.get("l") == "es"]
         resumen = re.sub(r"^\s*Resumen\s*", "", resumenes[0]).strip()
         corpus.append({"pid": o["code"], "doi": o.get("doi"), "anio": a.get("publication_year"),
-                       "titulo": titulos[0] if titulos else "", "url": url, "revista": REVISTA,
-                       "licencia": LICENCIA, "resumen_autores": resumen, "texto": cuerpo})
-        print(f"{len(corpus):2d} {o['code']} {len(cuerpo.split())} palabras", flush=True)
+                       "titulo": titulos[0] if titulos else "", "url": url, "revista": revista,
+                       "licencia": licencia, "resumen_autores": resumen, "texto": cuerpo})
+        print(f"{issn} {len(corpus):2d} {o['code']} {len(cuerpo.split())} palabras", flush=True)
         time.sleep(pausa)
     return corpus
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--max", type=int, default=40)
+    ap.add_argument("--por-revista", type=int, default=30)
     a = ap.parse_args(argv)
     try:
-        corpus = recolectar(a.max)
+        corpus = recolectar(a.por_revista)
     except OSError as e:
         print(f"ERROR: {e}; no se escribe nada", file=sys.stderr)
         return 1

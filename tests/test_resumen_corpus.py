@@ -43,6 +43,28 @@ class ExtraerCuerpoTest(unittest.TestCase):
         self.assertEqual(dr.extraer_cuerpo("<p>Sin secciones.</p>"), "")
 
 
+class RecolectarTest(unittest.TestCase):
+    def test_collects_from_several_journals_with_their_own_license_and_a_cap_each(self):
+        from unittest import mock
+        cuerpo = "<p>Introducción</p><p>" + "palabra " * 900 + "fin.</p><p>Referencias</p>"
+
+        def falso_json(url):
+            if "identifiers" in url:
+                issn = url.split("issn=")[1].split("&")[0]
+                return {"objects": [{"code": f"S{issn}-{i}", "doi": None} for i in range(5)]}
+            return {"publication_year": "2020", "fulltexts": {"html": {"es": "http://x/" + url}},
+                    "article": {"v83": [{"l": "es", "a": "Resumen de los autores."}],
+                                "v12": [{"l": "es", "_": "Título"}]}}
+        with mock.patch.object(dr, "_json", falso_json), mock.patch.object(dr, "_texto", lambda u: cuerpo):
+            corpus = dr.recolectar(por_revista=2, pausa=0)
+        self.assertEqual(len(corpus), 2 * len(dr.REVISTAS))
+        for issn, revista, licencia in dr.REVISTAS:
+            docs = [d for d in corpus if d["pid"].startswith(f"S{issn}")]
+            self.assertEqual(len(docs), 2)
+            self.assertTrue(all(d["revista"] == revista and d["licencia"] == licencia for d in docs))
+        self.assertGreaterEqual(len(dr.REVISTAS), 3)
+
+
 class ParticionTest(unittest.TestCase):
     def test_split_is_deterministic_disjoint_and_balanced(self):
         ids = [f"S2077-9917{i:010d}" for i in range(40)]

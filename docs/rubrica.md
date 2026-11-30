@@ -12,7 +12,7 @@ genera con `scripts/smoke.py` → `docs/evidencia_smoke.json` (13/13 en verde).
 | Series temporales, problema real | Precios reales MIDAGRI; baseline vs SARIMA vs Holt-Winters (walk-forward) + IC95%; `smoke: precios.*` | `src/precios.py`, `models/precios_*.json` |
 | Clasificación de imágenes, problema real | Transferencia de aprendizaje (MobileNetV2 ONNX) en 11 clases de papa, tomate y maíz; entrenada con fotos de laboratorio y de campo; laboratorio F1 0.9162, fotos de campo nuevas (prueba de PlantDoc) 0.4875 (antes 0.3106); regla de confianza + foto atípica; `smoke: hojas.*`, `modo: mobilenet_onnx` | `src/hojas.py`, `scripts/train_hojas.py`, `models/hojas.json` |
 | Clustering, problema real | 22 productos reales; K-Means vs jerárquico, k por silhouette (0.4283), codo; `smoke: grupos` | `src/grupos.py`, `models/grupos.json` |
-| Resumen de texto | Primeras frases vs TextRank vs TextRank + MMR contra el resumen de autores de 40 artículos reales (SciELO Perú); ROUGE-1/2/L, mitad de selección y mitad de reporte; `smoke: resumen.*` | `src/resumen.py`, `scripts/evaluar_resumen.py`, `models/resumen.json` |
+| Resumen de texto | Primeras frases vs TextRank vs TextRank + MMR contra el resumen de autores de 90 artículos reales de 3 revistas (SciELO Perú); ROUGE-1/2/L, mitad de selección y mitad de reporte; `smoke: resumen.*` | `src/resumen.py`, `scripts/evaluar_resumen.py`, `models/resumen.json` |
 
 ## 4. Entregables
 

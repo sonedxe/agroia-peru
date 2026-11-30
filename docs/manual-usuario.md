@@ -61,7 +61,7 @@ y gráficos.
 
 ### Paso 5 — Resumen: ¿qué dice el informe? 📝
 1. Ve a **Resumen** y elige: pegar texto, subir PDF o **usar un artículo real de ejemplo**
-   (un artículo de Scientia Agropecuaria, con su cita y enlace al original).
+   (un artículo de una revista peruana de SciELO, con su cita y enlace al original).
 2. Elige cuántas frases quieres (2 a 8) y pulsa **Resumir**.
 3. Obtienes las frases más importantes, en el orden del texto, y cuánto se conservó.
 4. Con el ejemplo, pulsa **Comparar con el resumen de los autores** para ver ROUGE-1,

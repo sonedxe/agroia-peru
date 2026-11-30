@@ -70,7 +70,7 @@ def main() -> int:
     salida = {"metodo": metodo, "seleccion": m_sel, "reporte": m_rep,
               "n_documentos": len(docs), "n_seleccion": len(sel), "n_reporte": len(rep),
               "longitud": "tantas frases como el resumen de los autores (3 a 8)",
-              "fuente": "Scientia Agropecuaria (SciELO Perú, CC BY-NC); referencia = resumen de los autores"}
+              "fuente": "3 revistas de SciELO Perú (Scientia Agropecuaria, Ecología Aplicada, Rev. Investigaciones Altoandinas; CC BY y CC BY-NC); referencia = resumen de los autores"}
     (BASE / "models" / "resumen.json").write_text(json.dumps(salida, ensure_ascii=False, indent=2),
                                                   encoding="utf-8")
     print(f"Usa {metodo}")
