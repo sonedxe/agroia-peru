@@ -76,6 +76,18 @@ class MetodosTest(unittest.TestCase):
             resumen.resumir_texto(self.TEXTO, metodo="magia")
 
 
+class EjemploTest(unittest.TestCase):
+    def test_demo_example_is_the_shortest_article_of_the_agricultural_journal(self):
+        docs = [{"revista": "Ecología Aplicada (UNALM)", "texto": "corto"},
+                {"revista": "Scientia Agropecuaria (UNT)", "texto": "texto agrícola mediano"},
+                {"revista": "Scientia Agropecuaria (UNT)", "texto": "texto agrícola bastante más largo"}]
+        self.assertEqual(resumen.elegir_ejemplo(docs)["texto"], "texto agrícola mediano")
+
+    def test_falls_back_to_the_shortest_article_without_that_journal(self):
+        docs = [{"revista": "Otra", "texto": "largo largo"}, {"revista": "Otra", "texto": "corto"}]
+        self.assertEqual(resumen.elegir_ejemplo(docs)["texto"], "corto")
+
+
 class RougeTest(unittest.TestCase):
     def test_identical_texts_score_one(self):
         r = resumen.rouge("el precio de la papa bajó", "el precio de la papa bajó")

@@ -146,6 +146,16 @@ def resumir_texto(texto: str, n_frases: int = 3, metodo: str | None = None) -> d
             "metodo": metodo}
 
 
+REVISTA_EJEMPLO = "Scientia Agropecuaria"  # the corpus journal devoted to agriculture
+
+
+def elegir_ejemplo(docs: list[dict]) -> dict:
+    """Demo article: the shortest one from the agricultural journal (reads best and is
+    on topic); the shortest overall if that journal is missing."""
+    agricolas = [d for d in docs if d.get("revista", "").startswith(REVISTA_EJEMPLO)]
+    return min(agricolas or docs, key=lambda d: len(d["texto"]))
+
+
 def resumir_pdf(pdf_path: str | Path, n_frases: int = 5, metodo: str | None = None) -> dict:
     from pypdf import PdfReader
     reader = PdfReader(str(pdf_path))

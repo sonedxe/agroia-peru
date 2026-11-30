@@ -314,7 +314,7 @@ def resumen_ejemplo():
     if corpus.exists():
         docs = [json.loads(x) for x in corpus.read_text(encoding="utf-8").splitlines() if x.strip()]
         if docs:
-            d = min(docs, key=lambda x: len(x["texto"]))  # the shortest article reads best in the demo
+            d = M_resumen.elegir_ejemplo(docs)  # shortest article of the agricultural journal
             return {"texto": d["texto"], "resumen_autores": d["resumen_autores"],
                     "fuente": {k: d.get(k) for k in ("titulo", "revista", "anio", "url", "doi", "licencia")}}
     p = BASE / "data" / "boletin_midagri_ejemplo.txt"
