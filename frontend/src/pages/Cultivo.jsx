@@ -84,6 +84,9 @@ export default function Cultivo() {
     </div>
   );
 
+  // Out-of-range values or a combination unlike any real district: percentages are not reliable.
+  const noFiable = Boolean(r && (r.fuera_de_rango?.length || r.atipica));
+
   return (
     <div className="pagina">
       <header className="cabeza">
@@ -168,14 +171,14 @@ export default function Cultivo() {
             <p className="aviso-modelo" role="note" style={{ fontSize: "0.9rem", color: "#f2d48a" }}>{r.advertencia}</p>
           )}
           <p>
-            {r.fuera_de_rango?.length
-              ? "Como algún valor está fuera de lo que el modelo conoce, sus porcentajes no son fiables: confirma con tu técnico o tu agencia agraria."
+            {noFiable
+              ? "Como estas condiciones están fuera de lo que el modelo conoce, sus porcentajes no son fiables: confirma con tu técnico o tu agencia agraria."
               : `En zonas del Perú con estas condiciones, ${r.nombre} es uno de los cultivos principales con una probabilidad de ${pct(r.confianza)}.`}
           </p>
           <div className="cifras">
             {r.top3.map((t, i) => (
               <div key={t.cultivo}>
-                <span className="v">{r.fuera_de_rango?.length ? "No fiable" : pct(t.prob)}</span>
+                <span className="v">{noFiable ? "No fiable" : pct(t.prob)}</span>
                 <span className="k">{["Primera", "Segunda", "Tercera"][i]} opción: {t.nombre}</span>
               </div>
             ))}

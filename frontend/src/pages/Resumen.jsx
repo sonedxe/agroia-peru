@@ -9,6 +9,8 @@ const NOMBRE_METODO = {
   textrank_mmr: "TextRank + MMR (sin frases repetidas)",
 };
 
+const frases = (n) => `${n} ${n === 1 ? "frase" : "frases"}`;
+
 export default function Resumen() {
   const [fuente, setFuente] = useState("texto");
   const [texto, setTexto] = useState("");
@@ -103,15 +105,15 @@ export default function Resumen() {
 
       {r && (
         <section className="respuesta" aria-live="polite">
-          <div className="rotulo">Resumen · {NOMBRE_METODO[r.metodo] || r.metodo} · {r.n_origen} frases originales</div>
-          <h2>Lo esencial, en {r.n_resumen} frases</h2>
+          <div className="rotulo">Resumen · {NOMBRE_METODO[r.metodo] || r.metodo} · {frases(r.n_origen)} {r.n_origen === 1 ? "original" : "originales"}</div>
+          <h2>Lo esencial, en {frases(r.n_resumen)}</h2>
           <ul className="frase" style={{ color: "#e6f0e8", fontSize: "1.02rem", lineHeight: 1.7 }}>
             {r.frases.map((f, i) => <li key={i}>{f}</li>)}
           </ul>
           <div className="cifras">
             <div><span className="v">{r.n_origen}</span><span className="k">Frases en el documento</span></div>
             <div><span className="v">{r.n_resumen}</span><span className="k">Frases en el resumen</span></div>
-            <div><span className="v">{Math.round((r.n_resumen / r.n_origen) * 100)}%</span><span className="k">Del texto original conservado</span></div>
+            <div><span className="v">{r.n_origen ? `${Math.round((r.n_resumen / r.n_origen) * 100)}%` : "—"}</span><span className="k">Del texto original conservado</span></div>
           </div>
           {ref && cita && (
             <div className="acciones">
@@ -166,9 +168,10 @@ export default function Resumen() {
           <textarea id="tx-ref" name="referencia" rows="3" value={ref} onChange={(e) => setRef(e.target.value)} />
           <label className="campo" htmlFor="tx-cand">Resumen del sistema</label>
           <textarea id="tx-cand" name="candidato" rows="3" value={cand} onChange={(e) => setCand(e.target.value)} />
-          <button type="button" className="btn" onClick={async () => {
+          <button type="button" className="btn" disabled={!ref.trim() || !cand.trim()} onClick={async () => {
             try { setRouge(await api.rouge(ref, cand)); } catch (e) { setErr(e.message); }
           }}>Calcular ROUGE</button>
+          {(!ref.trim() || !cand.trim()) && <span className="ayuda">Escribe los dos resúmenes para compararlos.</span>}
           {rouge && (
             <table className="datos" style={{ marginTop: "1rem" }}>
               <thead><tr><th style={{ textAlign: "left" }}>Medida</th><th>Valor</th></tr></thead>

@@ -21,7 +21,9 @@ const ok = (nombre, cond, detalle = "") => {
 const browser = await chromium.launch({ executablePath: CHROMIUM, headless: true });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const errores = [];
-page.on("console", (m) => { if (m.type() === "error") errores.push(m.text()); });
+// Section 4e provokes 4xx answers on purpose; they are not counted as failures there.
+let erroresEsperados = false;
+page.on("console", (m) => { if (m.type() === "error" && !erroresEsperados) errores.push(m.text()); });
 page.on("pageerror", (e) => errores.push(String(e)));
 const externos = new Set();
 page.on("request", (r) => {
@@ -29,7 +31,7 @@ page.on("request", (r) => {
   if (["http:", "https:"].includes(u.protocol) && !["localhost", "127.0.0.1"].includes(u.hostname)) externos.add(u.hostname);
 });
 const apiFallidas = [];
-page.on("response", (r) => { if (r.url().includes(":8000") && r.status() >= 400) apiFallidas.push(`${r.status()} ${r.url()}`); });
+page.on("response", (r) => { if (r.url().includes(":8000") && r.status() >= 400 && !erroresEsperados) apiFallidas.push(`${r.status()} ${r.url()}`); });
 
 try {
   // 1. Cultivo -> recommendation and link to prices
@@ -159,6 +161,36 @@ try {
   ok("resumen: artículo real resumido y comparado con el resumen de los autores", /ROUGE-L 0\.\d+/.test(res) && /textrank/i.test(res), res.slice(0, 160));
   await page.click("summary:has-text('evaluación con artículos reales')");
   ok("resumen: muestra la evaluación de los 3 métodos", (await page.locator("details.tecnico").first().innerText()).includes("Primeras frases"));
+
+  // 4e. Error and edge cases found in the exploratory session
+  erroresEsperados = true;
+  await page.goto(`${WEB}/hojas`, { waitUntil: "networkidle" });
+  await page.setInputFiles("#foto-hoja", `${FOTOS}/no_es_imagen.jpg`);
+  await page.waitForSelector(".estado.fallo", { timeout: 15000 });
+  const errImg = await page.locator(".estado.fallo").innerText();
+  ok("hojas: un archivo que no es imagen da un error claro, sin detalles técnicos", /no es una imagen válida/.test(errImg) && !/BytesIO|cannot identify/.test(errImg), errImg.replace(/\s+/g, " "));
+  await page.goto(`${WEB}/resumen`, { waitUntil: "networkidle" });
+  await page.click("button:has-text('Subir PDF')");
+  await page.setInputFiles("#pdf-boletin", `${FOTOS}/pdf_sin_texto.pdf`);
+  await page.waitForSelector(".estado.fallo", { timeout: 20000 });
+  const errPdf = (await page.locator(".estado.fallo").innerText()).replace(/\s+/g, " ");
+  erroresEsperados = false;
+  ok("resumen: un PDF escaneado (sin texto) explica el problema y no muestra NaN", /no tiene texto/.test(errPdf) && !(await page.locator("body").innerText()).includes("NaN"), errPdf);
+  await page.click("button:has-text('Pegar texto')");
+  await page.fill("#tx-informe", "La papa subió de precio en Lima durante octubre por las lluvias.");
+  await page.click("button:has-text('Resumir')");
+  await page.waitForSelector(".respuesta h2");
+  ok("resumen: singular correcto con una sola frase", (await page.locator(".respuesta h2").innerText()).includes("en 1 frase") && !(await page.locator(".respuesta h2").innerText()).includes("1 frases"));
+  await page.click("summary:has-text('Calcular ROUGE')");
+  await page.fill("#tx-ref", ""); await page.fill("#tx-cand", "");
+  ok("resumen: la calculadora ROUGE pide los dos textos antes de calcular", await page.locator("button:has-text('Calcular ROUGE')").isDisabled());
+  await page.goto(`${WEB}/cultivo`, { waitUntil: "networkidle" });
+  await page.click("button:has-text('Ingresar condiciones a mano')");
+  await page.fill("#in-altitud", "4000"); await page.fill("#in-temp_media", "25"); await page.fill("#in-lluvia_anual", "0");
+  await page.selectOption("#sel-region", "costa");
+  await page.click("button:has-text('Ver mi recomendación')");
+  await page.waitForSelector("text=/no se parecen a ningún distrito/", { timeout: 15000 });
+  ok("cultivo: condiciones imposibles (costa a 4000 m, 25 °C, 0 mm) avisan y no dan porcentajes", (await page.locator(".respuesta").innerText()).includes("No fiable"));
 
   // 5. Other screens still load (regression)
   for (const ruta of ["grupos", "hojas", "resumen", ""]) {

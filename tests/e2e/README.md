@@ -26,3 +26,5 @@ Chromium/Chrome/Brave instalado) y `OUT` (carpeta de capturas).
   `test/Potato leaf late blight/potato-late-blight.jpg` (foto que el modelo marca como atípica).
 
 Las dos fotos de PlantDoc son de su parte *test*, que nunca se usa para entrenar.
+- `pdf_sin_texto.pdf`: una página en blanco, sin capa de texto (como un PDF escaneado); generado para la prueba.
+- `no_es_imagen.jpg`: un archivo de texto con extensión .jpg; generado para la prueba.
