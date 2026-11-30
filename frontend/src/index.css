@@ -1,3 +1,20 @@
+/* Self-hosted fonts (SIL Open Font License 1.1, see public/fonts/OFL-*.txt): the app
+   works offline and makes no request to third-party font servers. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/fraunces-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* AgroIA Perú — sistema visual v3 "cuaderno de campo"
    Regla: una pregunta por pantalla; la respuesta domina; lo técnico se despliega.
    Display Fraunces · UI Inter · Iconos Lucide · Sin gradientes ni sombras en todo. */

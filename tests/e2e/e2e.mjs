@@ -23,6 +23,11 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const errores = [];
 page.on("console", (m) => { if (m.type() === "error") errores.push(m.text()); });
 page.on("pageerror", (e) => errores.push(String(e)));
+const externos = new Set();
+page.on("request", (r) => {
+  const u = new URL(r.url());
+  if (["http:", "https:"].includes(u.protocol) && !["localhost", "127.0.0.1"].includes(u.hostname)) externos.add(u.hostname);
+});
 const apiFallidas = [];
 page.on("response", (r) => { if (r.url().includes(":8000") && r.status() >= 400) apiFallidas.push(`${r.status()} ${r.url()}`); });
 
@@ -160,6 +165,7 @@ try {
 } finally {
   ok("sin errores en la consola del navegador", errores.length === 0, errores.slice(0, 3).join(" | "));
   ok("sin respuestas de error de la API", apiFallidas.length === 0, apiFallidas.slice(0, 3).join(" | "));
+  ok("sin pedidos a servidores externos (funciona offline)", externos.size === 0, [...externos].join(", "));
   await browser.close();
   console.log(resultados.join("\n"));
   const fallas = resultados.filter((r) => r.startsWith("FAIL")).length;
