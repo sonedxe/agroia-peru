@@ -51,3 +51,15 @@ MAPA_CULTIVO_PRODUCTO.update({p: p for p in PRODUCTOS_CON_SERIE})
 def cultivo_a_producto(cultivo: str) -> str | None:
     """Traduce la etiqueta del recomendador al producto de la serie de precios."""
     return MAPA_CULTIVO_PRODUCTO.get(cultivo.lower().strip())
+
+
+def mejor_alternativa_con_precio(ranking: list[dict]) -> dict | None:
+    """First crop in the model's ranking whose product has a price series.
+
+    `ranking` is the full list of {"cultivo", "prob"} sorted by probability.
+    """
+    for item in ranking:
+        prod = cultivo_a_producto(item["cultivo"])
+        if prod in PRODUCTOS_CON_SERIE:
+            return {"cultivo": item["cultivo"], "producto": prod, "prob": item["prob"]}
+    return None

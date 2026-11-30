@@ -21,7 +21,7 @@ from src import hojas as M_hojas
 from src import precios as M_precios
 from src import resumen as M_resumen
 from src.utils import (BASE, CULTIVO_MODEL, GRUPOS_MODEL, HOJAS_MODEL, MODELS,
-                       PRODUCTOS_CON_SERIE, cultivo_a_producto)
+                       PRODUCTOS_CON_SERIE, cultivo_a_producto, mejor_alternativa_con_precio)
 
 app = FastAPI(title="AgroIA Perú API",
               description="Software inteligente de apoyo al pequeño productor",
@@ -113,9 +113,12 @@ def cultivo_predecir(d: CultivoIn):
     if not CULTIVO_MODEL.exists():
         raise HTTPException(404, "Modelo de cultivo no entrenado")
     r = M_cultivo.predecir(d.model_dump(), CULTIVO_MODEL)
+    ranking = r.pop("ranking")
     prod = cultivo_a_producto(r["cultivo"])
     r["producto_serie"] = prod if prod in PRODUCTOS_CON_SERIE else None
     r["producto_equivalente"] = prod
+    # If the top crop has no Lima wholesale price, offer the best crop that has one.
+    r["alternativa"] = None if r["producto_serie"] else mejor_alternativa_con_precio(ranking)
     return r
 
 

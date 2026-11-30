@@ -4,7 +4,7 @@ import {
   ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 import { api } from "../lib/api";
-import { useFlujo } from "../flujo";
+import { productoDelFlujo, useFlujo } from "../flujo";
 import { VLink } from "../lib/Nav";
 import Estado from "../lib/Estado";
 
@@ -34,7 +34,7 @@ export default function Grupos() {
     );
   }
 
-  const miProd = cultivo ? (cultivo.producto_serie || cultivo.producto_equivalente) : null;
+  const miProd = cultivo ? (productoDelFlujo(cultivo) || cultivo.producto_equivalente) : null;
   const miGrupo = miProd
     ? Object.entries(g.detalle).find(([, d]) => d.productos.includes(miProd))
     : null;

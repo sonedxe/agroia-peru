@@ -4,7 +4,7 @@ import {
   ComposedChart, Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 import { api } from "../lib/api";
-import { useFlujo } from "../flujo";
+import { productoDelFlujo, useFlujo } from "../flujo";
 import { VLink } from "../lib/Nav";
 import Estado from "../lib/Estado";
 
@@ -23,7 +23,8 @@ const corto = (ym) => {
 
 export default function Precios() {
   const { cultivo } = useFlujo();
-  const sugerido = cultivo?.producto_serie || "papa";
+  const delFlujo = productoDelFlujo(cultivo);
+  const sugerido = delFlujo || "papa";
   const [prods, setProds] = useState(FALLBACK);
   const [producto, setProducto] = useState(sugerido);
   const [manual, setManual] = useState(false);
@@ -80,10 +81,14 @@ export default function Precios() {
             onChange={(e) => { setProducto(e.target.value); setManual(true); }}>
             {prods.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
-          {!manual && cultivo?.producto_serie && (
-            <span className="ayuda">Elegido por ti en Cultivo: {cultivo.producto_serie}.</span>
+          {!manual && delFlujo && (
+            <span className="ayuda">
+              {cultivo.producto_serie
+                ? `Elegido por ti en Cultivo: ${delFlujo}.`
+                : `Alternativa con precio a tu cultivo (${cultivo.cultivo}): ${delFlujo}.`}
+            </span>
           )}
-          {manual && cultivo?.producto_serie && producto !== cultivo.producto_serie && (
+          {manual && delFlujo && producto !== delFlujo && (
             <span className="ayuda">Estás explorando otro producto distinto al de tu cultivo.</span>
           )}
         </div>

@@ -90,6 +90,7 @@ def predecir(valores: dict, modelo_path: str | Path) -> dict:
         "cultivo": top,
         "confianza": round(p_top, 4),
         "top3": [{"cultivo": c, "prob": round(float(p), 4)} for c, p in orden[:3]],
+        "ranking": [{"cultivo": c, "prob": round(float(p), 4)} for c, p in orden],
         "advertencia": ("Confianza baja (<0.50): úselo como orientación y "
                         "consulte a un técnico." if p_top < 0.50 else ""),
     }
