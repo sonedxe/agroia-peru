@@ -1,18 +1,22 @@
 {
-  "descargado": "2026-11-29",
-  "n_distritos": 1076,
+  "descargado": "2026-11-30",
+  "n_distritos": 1679,
   "fuentes": {
-    "etiquetas": "INEI, Encuesta Nacional Agropecuaria 2019, módulo 1530 (capítulo 200)",
+    "etiquetas": "INEI, Encuesta Nacional Agropecuaria 2019, 2022 y 2024 (capítulo 200)",
     "coordenadas": "jmcastagnetto/ubigeo-peru-aumentado (MIT): capital de cada distrito",
     "clima": "WorldClim 2.1 bioclim 10' (1970-2000), Fick & Hijmans 2017"
   },
   "urls": {
-    "ena": "https://proyectos.inei.gob.pe/iinei/srienaho/descarga/STATA/701-Modulo1530.zip",
+    "ena2019": "https://proyectos.inei.gob.pe/iinei/srienaho/descarga/STATA/701-Modulo1530.zip",
+    "ena2022": "https://www.datosabiertos.gob.pe/sites/default/files/02_Cap200ab.csv",
+    "ena2024": "https://www.datosabiertos.gob.pe/sites/default/files/ENA_2024.zip",
     "ubigeo": "https://raw.githubusercontent.com/jmcastagnetto/ubigeo-peru-aumentado/main/ubigeo_distrito.csv",
     "worldclim": "https://geodata.ucdavis.edu/climate/worldclim/2_1/base/wc2.1_10m_bio.zip"
   },
   "sha256": {
-    "ena": "409ae70982cccfaad89f811d806e3ec5d4d446665606a54532ebc797d4bc5dd7",
+    "ena2019": "409ae70982cccfaad89f811d806e3ec5d4d446665606a54532ebc797d4bc5dd7",
+    "ena2022": "fa8c36782f44963f33bc10442b2927bca0b759dc65e57771df5999d24a1e6f59",
+    "ena2024": "16a49ecb6f06a83825af29bfb0eb9742442d68929dc52f0004e52bacdb641576",
     "ubigeo": "6a2cde8fb82e336285da4d684241450e8a36630e42799652c8d72b596ec252e4",
     "worldclim": "00513224583665ec0f2f955a4ec252730c4deb2004cce9e793492a3f26df4dcf"
   },
@@ -101,16 +105,26 @@
     ]
   },
   "excluidos_mayor_area": {
-    "PASTO BRIZANTA": 289436,
-    "PASTO BRAQUEARIA": 267851,
-    "PASTO NATURAL MANEJADO": 237069,
-    "ALFALFA": 126247,
-    "RYE GRASS": 89859,
-    "AVENA FORRAJERA": 78360,
-    "PALMA ACEITERA": 74078,
-    "MAIZ CHALA": 64871,
-    "ESPARRAGO": 48568,
-    "PASTO ANGLETON": 43953
+    "PASTO BRIZANTA": 1230165,
+    "PASTO NATURAL MANEJADO": 449439,
+    "ALFALFA": 447754,
+    "PASTO BRAQUEARIA": 425255,
+    "RYE GRASS": 401660,
+    "PASTO BRAQUIARIA": 379411,
+    "AVENA FORRAJERA": 332677,
+    "PASTO KIKUYO": 236036,
+    "PASTO ANGLETON": 185497,
+    "PALMA ACEITERA": 181196
   },
-  "nota": "share_<cultivo> = proporción del área cosechada (expandida con FACTOR) entre cultivos alimenticios y comerciales; pastos, forrajes y coca no cuentan."
+  "anios": [
+    2019,
+    2022,
+    2024
+  ],
+  "registros_por_anio": {
+    "2019": 122705,
+    "2022": 105613,
+    "2024": 161329
+  },
+  "nota": "share_<cultivo> = promedio, sobre los años en que el distrito fue encuestado (n_anios), de la proporción del área cosechada (expandida con el factor de la encuesta) entre cultivos alimenticios y comerciales; pastos, forrajes y coca no cuentan."
 }
