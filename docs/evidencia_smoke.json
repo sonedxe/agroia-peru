@@ -1,21 +1,30 @@
 {
   "backend": "http://localhost:8000",
-  "fecha": "2026-11-29T21:55:36",
+  "fecha": "2026-11-29T22:10:18",
   "hechos": {
     "fuente_datos": "precios: reales MIDAGRI SISAP 2010-01..2026-10; imágenes: PlantVillage (lab) + PlantDoc (campo); cultivo: Crop Recommendation (real, India) (ver informe §4)",
     "precios": {
       "productos": 22,
       "modelo_usado": {
-        "baseline": 1,
-        "holt_winters": 9,
-        "sarima": 12
+        "sarima": 12,
+        "holt_winters": 10
       },
       "evaluacion": {
         "tipo": "walk-forward",
-        "origenes": 11,
         "horizonte": 6,
-        "desde": "2023-11-01",
-        "hasta": "2026-10-01"
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01",
+        "seleccion": {
+          "origenes": 7,
+          "desde": "2022-11-01",
+          "hasta": "2024-10-01"
+        },
+        "reporte": {
+          "origenes": 7,
+          "desde": "2024-11-01",
+          "hasta": "2026-10-01"
+        }
       }
     },
     "grupos": {
