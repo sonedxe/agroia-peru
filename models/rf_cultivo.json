@@ -564,12 +564,12 @@
     ]
   ],
   "importancia_variables": {
-    "N": 0.166,
+    "N": 0.1658,
     "P": 0.1463,
-    "K": 0.1583,
-    "temperature": 0.1317,
+    "K": 0.1582,
+    "temperature": 0.1318,
     "humidity": 0.125,
-    "ph": 0.0802,
-    "rainfall": 0.1924
+    "ph": 0.0803,
+    "rainfall": 0.1927
   }
 }

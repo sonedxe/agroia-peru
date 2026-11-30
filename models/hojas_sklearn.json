@@ -53,7 +53,7 @@
       60
     ]
   ],
-  "cobertura_umbral_070": 0.81,
+  "cobertura_umbral_070": 0.8067,
   "n_train": 1200,
   "n_test": 300,
   "features": "hsv_hist_512 + lbp_uniform_59 + momentos_color_6"

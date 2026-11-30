@@ -34,7 +34,7 @@ agroia-peru/
 │   ├── train_hojas.py       # clasificador real (PlantVillage vía Hugging Face)
 │   └── smoke.py             # 13 pruebas API → docs/evidencia_smoke.json
 ├── data/                   # CSVs, PDFs, imágenes (no versionar datasets grandes)
-├── models/                 # .pkl / .h5 entrenados + metrics.json
+├── models/                 # métricas .json versionadas; los .pkl se generan localmente (no se versionan)
 └── docs/
     ├── manual-instalacion.md
     ├── manual-usuario.md

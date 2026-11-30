@@ -31,8 +31,10 @@ pip install -r requirements.txt
 #    python scripts/descargar_precios.py
 python scripts/make_demo_data.py
 
-# 5. Entrenar módulos rápidos (sin GPU, ~1–2 minutos en total)
-python scripts/train_cultivo.py    # → models/rf_cultivo.pkl + .json
+# 5. Entrenar los modelos (sin GPU). Los .pkl no vienen en el repositorio por
+#    seguridad (un pickle puede ejecutar código al cargarse): se generan aquí.
+python scripts/train_cultivo.py    # → models/rf_cultivo.pkl + .json (segundos)
+python scripts/train_hojas.py      # → models/hojas_sklearn.pkl + .json (baja un subset de PlantVillage, ~5 min)
 python scripts/train_precios.py    # → models/precios_<producto>.json (varios minutos)
 python scripts/train_grupos.py     # → models/grupos.json
 
@@ -52,7 +54,7 @@ Abren: frontend `http://localhost:5173` · API y docs Swagger `http://localhost:
 ## 3. Verificación de la instalación
 
 - Al abrir la app, la sección **Inicio** muestra el estado de los modelos:
-  `rf_cultivo.pkl ✅`, `sarima_*.pkl ✅`, `grupos.json ✅`,
+  `rf_cultivo.pkl ✅`, `precios_*.json ✅`, `grupos.json ✅`, `hojas_sklearn.pkl ✅`,
   `mobilenet_hojas.h5 ⏳ pendiente` (esperado en el avance).
 - Prueba rápida: en **Cultivo**, acepta los valores por defecto y pulsa
   *Recomendar cultivo* → debe responder un cultivo con su confianza.
@@ -96,6 +98,6 @@ entrenar("data/plantvillage", "models/mobilenet_hojas.h5",
 
 ```
 data/    cultivo_recomendacion.csv (2200×8) · precios_midagri.csv (real, 22 productos 2010–2026 (hasta octubre)) · boletin_*.txt
-models/  rf_cultivo.pkl/.json · sarima_<prod>.pkl/.json · grupos.json
+models/  rf_cultivo.pkl/.json · hojas_sklearn.pkl/.json · precios_<prod>.json · grupos.json  (los .pkl se generan localmente)
          mobilenet_hojas.h5 (pendiente, Colab)
 ```

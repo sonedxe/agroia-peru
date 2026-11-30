@@ -2,6 +2,10 @@ __pycache__/
 .venv/
 *.pyc
 models/*.h5
+# Trained pickles are generated locally (scripts/train_*.py); never commit them:
+# loading a pickle can execute arbitrary code.
+models/*.pkl
+models/*.joblib
 data/plantvillage/
 .DS_Store
 .streamlit/secrets.toml
