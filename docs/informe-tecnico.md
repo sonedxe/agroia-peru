@@ -1,66 +1,88 @@
 # Informe técnico de desarrollo — AgroIA Perú
 
-*Plataforma de software inteligente para apoyar decisiones de pequeños productores
-agrícolas mediante aprendizaje automático. Curso: Software Inteligente. Semana 14
-(avance) y Semana 15 (presentación final y exposición).*
+*Software inteligente para apoyar las decisiones de pequeños productores agrícolas del Perú.*
 
-**Integrantes:** Illary León Robles · Jose Luis Marcelo Chavez Gave ·
-José Luis Limachi Sarmiento · Edson Luis Gutierrez Campos ·
+**Curso:** Software Inteligente · **Docente:** David Calderón Vilca · **Grupo 4:** Illary Marcelo León
+Robles · Jose Luis Chavez Gave · José Luis Limachi Sarmiento · Edson Luis Gutierrez Campos ·
 Giovanni Arias Chumpitaz
-**Docente:** David Calderón Vilca — **Ciclo/Sección:** [___]
 
-## 1. Problema, objetivos y alcance
+## 1. Problema y objetivo
 
-**Problema.** El pequeño productor peruano decide qué sembrar, cuándo vender y cómo
-reaccionar ante enfermedades con poca información técnica y sin herramientas de
-análisis. Los datos existen (MIDAGRI, PlantVillage, registros de suelo y clima),
-pero están dispersos y no son interpretables para él.
+**Problema.** El pequeño productor peruano decide qué sembrar, cuándo vender y cómo reaccionar ante
+una enfermedad con poca información técnica. Los datos existen (encuestas del INEI, precios del
+MIDAGRI, clima, fotos de enfermedades, artículos científicos), pero están dispersos, en formatos
+técnicos y sin ninguna interpretación.
 
-**Objetivo general.** Desarrollar un software inteligente con interfaz gráfica que
-integre predicción, series temporales, clasificación de imágenes, clustering y
-resumen de texto en un flujo único centrado en el cultivo.
-
-**Objetivos específicos.**
-1. Recomendar cultivos a partir de variables de suelo y clima, con baseline declarado.
-2. Pronosticar precios mayoristas comparando baseline, SARIMA y Holt-Winters, con intervalo de confianza.
-3. Clasificar enfermedades foliares en fotos reales, con umbral de confianza explícito.
-4. Agrupar productos por comportamiento de precios como medida de riesgo.
-5. Resumir boletines MIDAGRI e INIA con TextRank extractivo y evaluación ROUGE-1.
+**Objetivo.** Desarrollar un software inteligente con interfaz gráfica que integre cinco técnicas de
+inteligencia artificial (predicción, series temporales, clasificación de imágenes, clustering y
+resumen de texto) en un solo recorrido centrado en el cultivo, entrenado con **datos reales del Perú**
+y evaluado sin trampas (los datos de prueba nunca se usan para elegir ni entrenar).
 
 ## 2. Descripción de funcionalidades
 
-| # | Sección | Entrada | Salida | Estado |
-|---|---|---|---|---|
-| F1 | **Inicio** | — | Propuesta de valor, métricas reales, estado de modelos | Funcional |
-| F2 | **Cultivo** | Distrito, o altitud + temperatura + lluvia + riego + región | Top-3 de cultivos principales con probabilidad, lo cosechado en el distrito (ENA) y avisos | Funcional, métricas reales |
-| F3 | **Precios** | Producto (preseleccionado desde F2), horizonte 3–12 | Historia y pronóstico, IC95%, MAE/RMSE/MAPE contra baseline | Funcional, métricas reales |
-| F4 | **Grupos** | Hereda el cultivo de F2 | 3 grupos con lectura de riesgo, PCA, silhouette y codo | Funcional, métricas reales |
-| F5 | **Hojas** | Foto JPG/PNG/WEBP | Enfermedad, confianza, top-3, derivación si <70% | Funcional, modelo real |
-| F6 | **Resumen** | Texto, PDF o ejemplo | Resumen extractivo, frases, compresión, ROUGE-1 | Funcional |
+| # | Pantalla | Qué hace | Entrada | Salida | Técnica de IA |
+|---|---|---|---|---|---|
+| F1 | **Inicio** | Presenta la app y el recorrido | — | Cifras reales de los modelos, leídas en vivo | — |
+| F2 | **Cultivo** | Recomienda qué sembrar | Distrito, o altitud, temperatura, lluvia, riego y región | Los 3 cultivos más probables, lo que se cosecha en el distrito y avisos si los datos son raros | Predicción (Random Forest) |
+| F3 | **Precios** | Pronostica el precio mayorista | Producto (22) y meses (3 a 12) | Rango probable al 95%, gráfico, error del modelo y aviso de El Niño | Series temporales |
+| F4 | **Grupos** | Mide el riesgo comercial del producto | Hereda el cultivo de F2 | Grupo de riesgo (bajo, medio o alto) y mapa de productos parecidos | Clustering |
+| F5 | **Hojas** | Detecta enfermedades de la hoja | Foto JPG, PNG o WEBP | Enfermedad o "sana", confianza, qué hacer, o "no estoy seguro" | Clasificación de imágenes |
+| F6 | **Resumen** | Resume un informe largo | Texto, PDF o artículo de ejemplo | Frases clave en orden y su parecido con el resumen de los autores | Resumen de texto |
 
-**Hilo conductor.** El frontend guarda la recomendación de F2. F3 preselecciona su
-serie de precios y F4 resalta su grupo de riesgo. Los módulos operan como sistema,
-no como pestañas sueltas. Cuando un cultivo no tiene serie en la demo (solo arroz
-conecta de forma directa entre los 22), la interfaz lo indica y ofrece los 5
-productos disponibles. Este límite se declara en pantalla y en la sección 7.
+**Hilo conductor.** El cultivo recomendado en F2 viaja solo a las demás pantallas: F3 preselecciona
+su precio (9 de los 18 cultivos tienen precio mayorista en Lima; para los demás, como quinua o café,
+se ofrece la mejor alternativa que sí lo tiene) y F4 muestra su grupo de riesgo. Una barra de pasos guía el recorrido y
+marca las pantallas visitadas.
+
+**Comportamiento honesto.** Cada módulo avisa cuando su respuesta no es fiable: datos fuera de lo
+que conoce (F2), un fenómeno El Niño más fuerte que los vistos (F3), una foto distinta a las de
+entrenamiento o con confianza menor a 70% (F5) y un PDF escaneado sin texto (F6).
 
 ## 3. Arquitectura de software inteligente
 
-```
-Presentación (React + Vite):  Inicio | Cultivo | Precios | Grupos | Hojas | Resumen
-  stepper del flujo + contexto del cultivo + gráficos con tabla equivalente
-API (FastAPI):                13 endpoints /api/* + validación + Swagger en /docs
-  predecir / pronosticar / resumir + métricas + estado de modelos
-Módulos de IA (src/, interfaz entrenar/predecir/evaluar):
-  cultivo_peru.pkl (local) | precios_<prod>.json | mobilenetv2_features.onnx + hojas_cabeza.npz
-  grupos.json | textrank (sin modelo, algorítmico)
-Datos y artefactos:           /data (CSV reales, TXT, PDFs) + /models (.json/.onnx/.npz; .pkl local)
-```
+![Arquitectura de AgroIA Perú](img/arquitectura.png)
 
-Cada módulo vive en un archivo independiente con la misma interfaz, de modo que
-el equipo trabaja en paralelo y cada pieza se prueba por separado (scripts/smoke.py).
+La aplicación sigue una arquitectura de **cuatro capas**. Cada capa solo habla con la de al lado, así
+que se puede cambiar una sin tocar las otras (por ejemplo, reentrenar un modelo no cambia la pantalla).
 
-### 3.1 Predicción (`src/cultivo.py`, `scripts/train_cultivo.py`)
+### 3.1 Capa de presentación (`frontend/`)
+
+Aplicación web en **React 19** con **Vite**, en español y adaptada a celular.
+
+- **Pantallas** (`src/pages/`): Inicio, Cultivo, Precios, Grupos, Hojas, Resumen y una página de
+  error para rutas inexistentes.
+- **Contexto del flujo** (`src/flujo.jsx`): guarda el cultivo elegido y lo comparte entre pantallas.
+- **Cliente de la API** (`src/lib/api.js`): todas las llamadas al servidor, con un tiempo máximo de
+  espera para no dejar la pantalla colgada.
+- **Navegación** (`src/App.jsx`, `src/lib/Nav.jsx`): barra de pasos, transiciones y la etiqueta del
+  cultivo elegido.
+- **Gráficos** con Recharts: cada gráfico tiene una tabla equivalente para quien no puede leerlo.
+- **Funciona sin internet**: las tipografías se sirven desde la propia app; una prueba verifica que no
+  haya pedidos a servidores externos.
+
+### 3.2 Capa de servicio (`backend/main.py`)
+
+API REST en **FastAPI** con **17 endpoints** bajo `/api/` (uno por acción: predecir, pronosticar,
+agrupar, clasificar, resumir, métricas y estado). Valida cada entrada con Pydantic (por ejemplo, un
+ubigeo de 6 dígitos o un rango de meses), limita el tamaño de los archivos subidos (8 MB por foto,
+15 MB por PDF), procesa las imágenes en un hilo aparte para no bloquear al resto, y devuelve errores
+en lenguaje claro, sin detalles técnicos internos. La documentación interactiva queda en `/docs`.
+
+### 3.3 Capa de datos y modelos (`data/`, `models/`, `scripts/`)
+
+- **Datos reales** versionados con su fuente, fecha de descarga y huella SHA-256 (sección 6).
+- **Modelos entrenados** en formatos de datos (JSON, NPZ y ONNX). No se versionan archivos *pickle*,
+  porque abrir uno puede ejecutar código; el único que se usa se genera en la propia máquina.
+- **Scripts reproducibles**: `scripts/descargar_*.py` bajan cada fuente y verifican su integridad;
+  `scripts/train_*.py` reentrenan cada modelo.
+
+### 3.4 Capa de inteligencia artificial (`src/`)
+
+Cinco módulos independientes, cada uno con la misma interfaz (entrenar, predecir y evaluar). Todos
+comparan varios modelos y una **referencia simple**, eligen con datos de validación y reportan con
+datos que el modelo nunca vio.
+
+#### 3.4.1 Predicción (`src/cultivo.py`, `scripts/train_cultivo.py`)
 **Problema:** ¿qué cultivos son importantes en zonas del Perú con condiciones como las
 mías? **Datos reales peruanos** (`scripts/descargar_cultivo_peru.py`, descargas con
 SHA-256 verificado, sin login):
@@ -117,7 +139,7 @@ no por distrito; promediar tres campañas reduce ese ruido. No hay análisis de 
 inestable y no se usa. Cebolla, camote y olluco quedan fuera por aparecer en menos de
 50 distritos.
 
-### 3.2 Series temporales (`src/precios.py`, `scripts/train_precios.py`)
+#### 3.4.2 Series temporales (`src/precios.py`, `scripts/train_precios.py`)
 **Datos reales:** precio promedio mensual mayorista (S/ por kg) de 22 productos,
 enero 2010 – octubre 2026 (se descarta el mes en curso por estar incompleto), descargados del SISAP de MIDAGRI con
 `scripts/descargar_precios.py` (GMML, Mercado de Productores de Santa Anita y
@@ -197,7 +219,7 @@ tiene precios anteriores a 2010. Otros límites: paros y plagas no se anticipan.
 solo responde por HTTP (sin cifrado); por eso el CSV descargado se versiona con su SHA-256
 y la app no lo vuelve a descargar al arrancar.
 
-### 3.3 Imágenes (`src/hojas.py`, `scripts/train_hojas.py`)
+#### 3.4.3 Clasificación de imágenes (`src/hojas.py`, `scripts/train_hojas.py`)
 **Problema:** detectar a tiempo enfermedades de hoja en papa, tomate y maíz a
 partir de una foto. **11 clases**, cada cultivo con su clase sana: papa (sana, tizón
 temprano, tizón tardío o rancha), tomate (sano, tizón temprano, tizón tardío,
@@ -249,7 +271,7 @@ antes de aplicar productos.
 `models/hojas_cabeza.npz` y el extractor en `models/mobilenetv2_features.onnx`
 (formatos de datos, versionados): la app funciona sin internet ni reentrenar.
 
-### 3.4 Clustering (`src/grupos.py`, `scripts/train_grupos.py`)
+#### 3.4.4 Clustering (`src/grupos.py`, `scripts/train_grupos.py`)
 Problema propio, distinto de pronosticar: agrupar productos por **comportamiento
 de su precio** para hablar de riesgo comercial. Datos reales: los 22 productos
 de MIDAGRI SISAP (2010–2026).
@@ -264,7 +286,7 @@ saltos (% de meses con cambios de ±20% o más). StandardScaler y PCA a 2D para 
 silhouette. Se descartan soluciones con algún grupo de un solo producto (un caso
 atípico no es un comportamiento compartido) y, ante un empate técnico (≤0.01), se
 prefiere el k más chico. Resultado: **jerárquico (Ward), k=3, silhouette 0.4283**
-(antes: K-Means k=3 fijo, 0.29). Comparación: k=2: K-Means 0.355, Ward 0.355 · k=3: K-Means 0.4242, Ward 0.4283 · k=4: K-Means —, Ward — · k=5: K-Means —, Ward — · k=6: K-Means —, Ward —.
+(antes: K-Means k=3 fijo, 0.29). Comparación: k=2: K-Means 0.355, Ward 0.355 · k=3: K-Means 0.4242, Ward 0.4283 · k=4 a 6: descartados con ambos algoritmos, porque dejan algún grupo de un solo producto.
 
 | Riesgo | Productos | Lectura |
 |---|---|---|
@@ -277,7 +299,7 @@ frutas se mueven mucho pero en su mayor parte por temporada (se puede planificar
 hortalizas perecibles y limón tienen saltos bruscos frecuentes. Límite: con 22
 productos los grupos dependen de qué productos se incluyan.
 
-### 3.5 Resumen (`src/resumen.py`, `scripts/evaluar_resumen.py`)
+#### 3.4.5 Resumen de texto (`src/resumen.py`, `scripts/evaluar_resumen.py`)
 **Problema:** quedarse con lo esencial de un informe técnico, boletín o artículo largo.
 Resumen **extractivo**: elige frases que ya están escritas, no inventa texto.
 
@@ -318,7 +340,60 @@ métodos habían empatado; el corpus ampliado lo resolvió.
 **Límites:** solo extractivo (las frases pueden empezar con conectores sin contexto); no hay
 boletines de MIDAGRI con resumen de referencia; los PDF escaneados requieren OCR.
 
-## 4. Datos: verificación y licencias
+## 4. Población que puede usar el software
+
+| Tipo de población | Quiénes | Para qué lo usan | Módulos |
+|---|---|---|---|
+| **Ciudadanos** | Pequeños y medianos productores agrícolas | Decidir qué sembrar, cuándo y a qué precio vender, detectar a tiempo una enfermedad | Todos |
+| **Empresas** | Cooperativas, asociaciones de productores, acopiadores y comerciantes mayoristas | Planificar compras y ventas según el pronóstico y el riesgo de precio de cada producto | Precios, Grupos |
+| **Instituciones** | Agencias agrarias, INIA, SENASA, ONG de desarrollo rural, universidades e institutos | Asistencia técnica en campo, primera alerta de enfermedades, resumen de boletines y artículos, enseñanza de agronomía e IA | Hojas, Resumen, Cultivo |
+| **Gobierno** | MIDAGRI, gobiernos regionales y municipalidades | Orientar la siembra por zona, anticipar alzas de precio (incluido El Niño) y difundir información técnica en lenguaje simple | Cultivo, Precios, Grupos |
+
+La interfaz está en español, evita tecnicismos, funciona en computadoras y celulares, no exige
+licencias de pago y, una vez instalada, no necesita internet, algo clave en zonas rurales.
+
+## 5. Ventajas frente a otros softwares existentes
+
+Se comparó AgroIA Perú con herramientas reales que resuelven una parte del mismo problema: el portal
+de precios **SISAP** del MIDAGRI ([Agraria.pe](https://www.agraria.pe/index.php/noticias/minagri-lanza-sistema-para-reconocer-venta-8650)),
+**FrutiData** de Agromercado ([El Peruano](https://elperuano.pe/noticia/308719-frutidata-consulta-los-precios-agricolas-en-chacra-mercados-mayoristas-y-de-exportacion)),
+y las apps de diagnóstico **Plantix** ([FAO](https://agritechobservatory.review.fao.org/es/plantix-crop-doctor),
+[GSMA](https://www.gsma.com/solutions-and-impact/connectivity-for-good/mobile-for-development/programme/agritech/detecting-and-managing-crop-pests-and-diseases-with-ai-insights-from-plantix/))
+y **PlantVillage Nuru** ([CGIAR](https://www.cgiar.org/news-events/news/ai-for-diagnosing-potato-diseases-will-benefit-millions-of-rural-farmers)).
+La tabla resume lo que ofrece cada una según su información pública.
+
+| Función | AgroIA Perú | SISAP (MIDAGRI) | FrutiData | Plantix | PlantVillage Nuru |
+|---|---|---|---|---|---|
+| Recomendación de cultivo por distrito peruano | Sí | No | No | No | No |
+| Precios mayoristas reales del Perú | Sí (22 productos, 2010–2026) | Sí (diarios, más productos) | Sí (chacra, mayorista y exportación) | No | No |
+| **Pronóstico** de precios | Sí, con rango y El Niño | No | No | No | No |
+| Riesgo de precio por producto | Sí | No | No | No | No |
+| Diagnóstico de enfermedades por foto | Sí (11 casos de papa, tomate y maíz) | No | No | Sí (cientos de problemas, decenas de cultivos) | Sí (yuca, papa y otros) |
+| Resumen de informes técnicos | Sí | No | No | No | No |
+| Muestra qué tan bien funciona | Sí (métricas visibles en cada pantalla) | — | — | — | — |
+| Funciona sin internet | Sí (instalada) | No | No | Parcial | Sí |
+| Costo | Gratuito, código abierto | Gratuito | Gratuito | Gratuito | Gratuito |
+
+**Ventajas principales:**
+
+1. **Todo en un solo recorrido.** Las otras herramientas resuelven una sola parte: precios (SISAP,
+   FrutiData) o diagnóstico (Plantix, Nuru). AgroIA Perú conecta qué sembrar, a qué precio vender,
+   qué riesgo tiene y qué le pasa a la planta, con el mismo cultivo de principio a fin.
+2. **Mira hacia adelante.** SISAP y FrutiData muestran precios pasados y actuales; AgroIA Perú
+   pronostica hasta 12 meses, con un rango probable y considerando El Niño costero.
+3. **Hecho para el Perú.** Usa encuestas del INEI de 1679 distritos, precios de los mercados de Lima,
+   el índice de El Niño frente a la costa peruana y artículos de revistas peruanas. Plantix y Nuru
+   están pensadas sobre todo para India y África.
+4. **Transparente.** Cada pantalla muestra su error real, medido con datos que el modelo no vio, y
+   la comparación con una regla simple. Cuando no está seguro, lo dice y deriva a un técnico.
+5. **Sin internet y sin costo.** Funciona en zonas rurales sin conexión y no requiere licencias.
+
+**Desventajas honestas.** Plantix y Nuru reconocen muchos más cultivos y problemas y vienen como app
+de celular lista para instalar; AgroIA Perú cubre 11 casos y en fotos de campo acierta alrededor de la
+mitad de las veces. SISAP publica precios diarios de más productos y mercados. AgroIA Perú es un
+prototipo académico que requiere instalación.
+
+## 6. Datos: fuentes y licencias
 
 | Módulo | Fuente real | Acceso y formato | Licencia y uso | Estado |
 |---|---|---|---|---|
@@ -328,70 +403,41 @@ boletines de MIDAGRI con resumen de referencia; los PDF escaneados requieren OCR
 | Precios (El Niño) | NOAA CPC, índice Niño 1+2 mensual (OISST v2) | Texto; `scripts/descargar_enso.py` (SHA-256 en `data/enso_fuente.json`) | Datos públicos de NOAA (gobierno de EE. UU.) | **Real** |
 | Resumen | Scientia Agropecuaria, Ecología Aplicada y Rev. de Investigaciones Altoandinas (SciELO Perú) | API ArticleMeta + HTML; 90 artículos 2024–2026 con resumen de autores (`scripts/descargar_resumenes.py`) | CC BY-NC y CC BY 4.0 (uso académico con atribución) | **Real** |
 
-Verificación pendiente antes del informe final: años disponibles y formato tabular
-de MIDAGRI (plan B: BCRP o Kaggle). Los datos demo son sintéticos y se presentan
-como tales en la interfaz (`fuente_datos` en `/api/salud`).
+## 7. Verificación
 
-## 5. Población usuaria
+- **113 pruebas unitarias** de los cinco módulos, la API y los scripts de datos (`tests/`).
+- **Prueba de humo** de la API: 14 de 14 endpoints en verde (`scripts/smoke.py`, evidencia en
+  `docs/evidencia_smoke.json`).
+- **Prueba de punta a punta**: 51 comprobaciones con la app levantada y un navegador automatizado,
+  incluidos celular, errores esperados y que no haya pedidos a internet (`tests/e2e/`).
+- **Sesión exploratoria** sobre toda la app con casos límite (archivos inválidos, PDF escaneados,
+  condiciones imposibles); los problemas encontrados se corrigieron y quedaron como pruebas.
+- **Instalación en limpio**: el manual de instalación se siguió paso a paso en un clon nuevo.
 
-Pequeños y medianos productores y cooperativas (siembra y venta). Estudiantes y
-técnicos de agronomía (apoyo didáctico y de campo). Comerciantes mayoristas
-(ventanas de precio y riesgo). Gobiernos regionales y MIDAGRI (monitoreo y
-difusión de boletines). La interfaz está en español, evita tecnicismos y no exige
-licencias de pago.
+## 8. Limitaciones y trabajo futuro
 
-## 6. Ventajas frente a software existente
+1. **Hojas en campo:** acierta alrededor de 49% con fotos reales y sigue sobreconfiado. Futuro: más
+   fotos de campo (por ejemplo, conjuntos abiertos de papa con rancha), calibrar la confianza y
+   ajustar la red completa.
+2. **Recomendador:** dice qué se cultiva en zonas parecidas, no el óptimo agronómico; no hay datos de
+   suelo públicos por parcela.
+3. **Precios:** son mayoristas de Lima; El Niño con 6 meses de retraso no anticipa los Niños
+   costeros que crecen en pocos meses (por ejemplo, los picos del limón).
+4. **Resumen:** solo extractivo; los PDF escaneados necesitan OCR.
+5. El detalle de cada límite pendiente está en `docs/deuda-tecnica.md`.
 
-1. **Integración en un flujo.** Recomendar, pronosticar, agrupar, diagnosticar y
-   resumir en un recorrido, frente a herramientas aisladas (una app de clima, un
-   Excel de precios, un clasificador suelto).
-2. **Contexto peruano.** Precios con estructura MIDAGRI y boletines nacionales.
-3. **Transparencia.** Accuracy, F1, MAE, RMSE, silhouette y ROUGE visibles, con
-   los casos donde la baseline gana. Sin respuestas opacas.
-4. **Costo cero en licencias.** FastAPI, React, scikit-learn y statsmodels. Solo
-   la CNN exige GPU.
-5. **Honestidad operativa.** Umbrales 0.50 y 0.70 que derivan al técnico, y modo
-   demo siempre etiquetado.
-
-## 7. Limitaciones declaradas
-
-Fotos de laboratorio contra fotos de campo. Recomendador basado en lo que se cultiva por distrito (ENA 2019, 2022 y 2024), no en análisis de suelo.
-Precios sensibles a eventos externos. Resumen solo extractivo. Conexión
-Cultivo→Precios solo para los 14 cultivos con precio mayorista en Lima. Grupos
-de riesgo calculados sobre 22 productos.
-
-## 8. Cronograma y reparto (5 integrantes)
-
-| Plazo | Hito | Responsable |
-|---|---|---|
-| S14 | F2, F3, F4, F6 con métricas; F5 con modelo real sklearn; docs base | Equipo |
-| S14+2d | Descarga MIDAGRI real (22 productos) **(hecho)** y ROUGE en 3–5 boletines | B, D |
-| S14+5d | Transferencia de aprendizaje (MobileNetV2 ONNX) con prueba de campo **(hecho)** | C |
-| S15-3d | Reentrenamiento con datos reales y SARIMA por AIC **(hecho)** | A, B |
-| S15-1d | PDF de manuales e informe, capturas, ensayo de exposición | E |
-
-A: predicción y clustering. B: series. C: imágenes. D: resumen e integración.
-E: manuales, informe y pruebas.
-
-## 9. Riesgos y mitigación
-
-MIDAGRI difícil de procesar: resuelto con el portal SISAP (22 productos).
-CNN lenta de entrenar: resuelto con MobileNetV2 congelada en ONNX (CPU) y una
-cabeza lineal; el riesgo que queda es el cambio de dominio laboratorio→campo. Integración tardía: API con contratos desde el inicio (aplicado).
-Resumen neuronal pesado: TextRank como base y mT5 opcional.
-
-## 10. Reproducción y evidencia
+## 9. Reproducción
 
 ```bash
-bash start.sh
-# o paso a paso:
-python scripts/train_cultivo.py     # Random Forest, F1 prueba 0.9932 (§3.1)
-python scripts/train_precios.py     # tabla de §3.2
-python scripts/train_grupos.py      # silhouette 0.4283 (§3.4)
-python scripts/train_hojas.py       # laboratorio F1 0.9162, campo 49% (§3.3)
-./.venv/bin/python scripts/smoke.py # 13/13 endpoints en verde
+bash start.sh                          # instala, genera el modelo que falta y levanta la app
+python scripts/train_cultivo.py        # acierto top-3 en departamentos no vistos: 88% (§3.4.1)
+python scripts/train_precios.py        # tabla de §3.4.2
+python scripts/train_grupos.py         # Ward, k=3, silhouette 0.4283 (§3.4.4)
+python scripts/train_hojas.py          # laboratorio F1 0.92, campo 49% (§3.4.3)
+python scripts/evaluar_resumen.py      # ROUGE de los tres métodos (§3.4.5)
+python scripts/smoke.py                # 14/14 endpoints en verde
 ```
 
-Evidencia generada: `docs/evidencia_smoke.json` (salida del smoke) y los
-`models/*.json` con cada métrica. El mapa rúbrica-evidencia está en
-`docs/rubrica.md`.
+Cada métrica queda en `models/*.json`. El mapa entre la rúbrica y la evidencia está en
+`docs/rubrica.md`; la instalación, en `docs/manual-instalacion.md`, y el uso, en
+`docs/manual-usuario.md`.
