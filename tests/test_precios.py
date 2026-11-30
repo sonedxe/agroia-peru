@@ -56,38 +56,10 @@ class ElNinoTest(unittest.TestCase):
         self.assertNotEqual(m["modelo"], "sarimax_nino")
 
 
-class ElNinoPronosticadoTest(unittest.TestCase):
-    def _indice(self):
-        fechas = pd.date_range("1990-01-01", "2022-12-01", freq="MS")
-        return pd.Series(np.sin(np.arange(len(fechas)) / 7.0), index=fechas)
-
-    def test_index_forecast_only_uses_values_up_to_the_cutoff(self):
-        indice = self._indice()
-        corte = pd.Timestamp("2020-06-01")
-        alterado = indice.copy()
-        alterado[alterado.index > corte] = 99.0  # the future must not matter
-        a = precios.pronostico_indice(indice, corte, 5)
-        b = precios.pronostico_indice(alterado, corte, 5)
-        self.assertEqual(len(a), 5)
-        np.testing.assert_allclose(a, b)
-
-    def test_short_lag_exog_mixes_known_values_and_index_forecast(self):
-        indice = self._indice()
-        ultimo = pd.Timestamp("2020-06-01")
-        futuras = pd.date_range("2020-07-01", periods=6, freq="MS")
-        x = precios.exog_enso_ar(futuras, indice, ultimo)
-        self.assertEqual(len(x), 6)
-        self.assertAlmostEqual(x[0], indice[ultimo])  # July uses June: already known
-        alterado = indice.copy()
-        alterado[alterado.index > ultimo] = 99.0
-        np.testing.assert_allclose(x, precios.exog_enso_ar(futuras, alterado, ultimo))
-
+class LimiteElNinoTest(unittest.TestCase):
     def test_future_effect_is_capped_to_the_training_range(self):
         x = precios.limitar(np.array([0.5, 4.0, -3.0]), np.array([-1.0, 0.0, 2.0]))
         np.testing.assert_allclose(x, [0.5, 2.0, -1.0])
-
-    def test_short_lag_model_is_a_candidate(self):
-        self.assertIn("sarimax_nino_ar", precios.MODELOS)
 
 
 class AvisoElNinoTest(unittest.TestCase):

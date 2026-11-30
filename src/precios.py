@@ -9,11 +9,10 @@ Se comparan cuatro modelos por producto y se usa el mejor:
   - sarimax_nino: el mismo SARIMA + la anomalía de temperatura del mar Niño 1+2
     (NOAA, ver scripts/descargar_enso.py) con LAG_ENSO meses de retraso: al pronosticar
     solo usa valores ya publicados en el punto de corte.
-  - sarimax_nino_ar: igual, pero con 1 mes de retraso; los meses del índice que aún no
-    se conocen se pronostican con un autorregresivo ajustado solo con la historia hasta
-    el punto de corte.
-En ambos, el valor futuro del índice se limita al rango visto al entrenar (no se
-extrapola el efecto de un Niño más fuerte que los conocidos).
+    El valor futuro del índice se limita al rango visto al entrenar (no se extrapola
+    el efecto de un Niño más fuerte que los conocidos).
+Se probó también un candidato con 1 mes de retraso y el índice pronosticado con un
+autorregresivo (commit 67512ce): no mejoró la ventana de reporte y se descartó.
 La comparación es walk-forward (varios puntos de corte, pronosticando `horizonte`
 meses desde cada uno, sin mirar el futuro) en dos ventanas que no se solapan:
   - selección (meses -48 a -30): se elige el modelo con menor MAE;
@@ -33,7 +32,7 @@ import pandas as pd
 
 warnings.filterwarnings("ignore")
 
-MODELOS = ("baseline", "sarima", "holt_winters", "sarimax_nino", "sarimax_nino_ar")
+MODELOS = ("baseline", "sarima", "holt_winters", "sarimax_nino")
 # (p,d,q)(P,D,Q,12): d=D=1 fijos; se busca p, q, P, Q por AIC.
 GRID = [((p, 1, q), (P, 1, Q, 12))
         for p in (0, 1, 2) for q in (0, 1) for P in (0, 1) for Q in (0, 1)]
@@ -43,8 +42,6 @@ VENTANA_REPORTE = 24
 PASO_ORIGEN = 3
 MIN_MESES = 84          # 36 months to choose the SARIMA order + 48 of evaluation
 LAG_ENSO = HORIZONTE    # month t uses the El Niño index of t-6: known at every origin
-LAG_ENSO_AR = 1         # month t uses the index of t-1 (forecast when not yet known)
-AR_LAGS = 3             # autoregressive order of the index forecast
 ENSO_CSV = Path(__file__).resolve().parent.parent / "data" / "enso_nino12.csv"
 
 
@@ -89,43 +86,14 @@ def exog_enso(fechas: pd.DatetimeIndex, indice: pd.Series, lag: int = LAG_ENSO) 
     return valores.to_numpy(dtype=float)
 
 
-def pronostico_indice(indice: pd.Series, corte: pd.Timestamp, pasos: int) -> np.ndarray:
-    """AR(AR_LAGS) forecast of the index for the `pasos` months after `corte`,
-    fitted only with values up to `corte`."""
-    from statsmodels.tsa.ar_model import AutoReg
-    hist = indice.loc[:corte].dropna().to_numpy(dtype=float)
-    res = AutoReg(hist, lags=AR_LAGS).fit()
-    return np.asarray(res.predict(start=len(hist), end=len(hist) + pasos - 1), dtype=float)
-
-
-def exog_enso_ar(fechas: pd.DatetimeIndex, indice: pd.Series, ultimo_conocido: pd.Timestamp) -> np.ndarray:
-    """Index LAG_ENSO_AR months before each date: observed up to `ultimo_conocido`,
-    AR forecast after it (values after the cutoff are never read)."""
-    corte = min(pd.Timestamp(ultimo_conocido), indice.dropna().index[-1])
-    fuentes = fechas - pd.DateOffset(months=LAG_ENSO_AR)
-    conocidas = fuentes <= corte
-    out = np.empty(len(fechas))
-    if conocidas.any():
-        out[conocidas] = exog_enso(fechas[conocidas], indice.loc[:corte], LAG_ENSO_AR)
-    if (~conocidas).any():
-        pasos = (fuentes.max().year - corte.year) * 12 + fuentes.max().month - corte.month
-        fc = pronostico_indice(indice, corte, pasos)
-        k = [(f.year - corte.year) * 12 + f.month - corte.month for f in fuentes[~conocidas]]
-        out[~conocidas] = fc[np.array(k) - 1]
-    return out
-
-
 def limitar(x: np.ndarray, referencia: np.ndarray) -> np.ndarray:
     """Clip future exogenous values to the range seen in training."""
     return np.clip(x, float(np.min(referencia)), float(np.max(referencia)))
 
 
 def _exog_futuro(modelo: str, train: pd.Series, futuras: pd.DatetimeIndex, indice: pd.Series):
-    """(training exog, raw future exog) for the El Niño models."""
-    if modelo == "sarimax_nino":
-        return exog_enso(train.index, indice), exog_enso(futuras, indice)
-    return (exog_enso(train.index, indice, LAG_ENSO_AR),
-            exog_enso_ar(futuras, indice, train.index[-1]))
+    """(training exog, raw future exog) for the El Niño model."""
+    return exog_enso(train.index, indice), exog_enso(futuras, indice)
 
 
 def elegir_orden(y_log: pd.Series, grid=GRID) -> tuple[tuple, tuple]:
@@ -158,7 +126,7 @@ def _predecir(modelo: str, train: pd.Series, pasos: int, config: dict,
                              tuple(config["seasonal_order"])).get_forecast(steps=pasos)
         media, ic = np.asarray(fc.predicted_mean), np.asarray(fc.conf_int(alpha=alpha))
         return np.exp(media), np.exp(ic[:, 0]), np.exp(ic[:, 1])
-    if modelo in ("sarimax_nino", "sarimax_nino_ar"):
+    if modelo == "sarimax_nino":
         futuras = pd.date_range(train.index[-1] + pd.offsets.MonthBegin(1), periods=pasos, freq="MS")
         x_tr, x_fut = _exog_futuro(modelo, train, futuras, cargar_enso())
         res = _ajustar_sarima(y_log, tuple(config["order"]), tuple(config["seasonal_order"]),
@@ -261,12 +229,12 @@ def pronosticar(config_path: str | Path, csv_path: str | Path, pasos: int = 6) -
     media, inf, sup = _predecir(cfg["modelo"], serie, pasos, cfg["config"])
     fechas = pd.date_range(serie.index[-1] + pd.offsets.MonthBegin(1), periods=pasos, freq="MS")
     enso = None
-    if cfg["modelo"] in ("sarimax_nino", "sarimax_nino_ar"):
+    if cfg["modelo"] == "sarimax_nino":
         x_train, x_fut = _exog_futuro(cfg["modelo"], serie, fechas, cargar_enso())
         tope = float(np.abs(x_train).max())
         # Index beyond anything seen in training: its effect is capped (see limitar).
         enso = {"anomalia": [round(float(v), 2) for v in x_fut],
-                "lag_meses": LAG_ENSO if cfg["modelo"] == "sarimax_nino" else LAG_ENSO_AR,
+                "lag_meses": LAG_ENSO,
                 "max_entrenamiento": round(tope, 2), "fuera_de_rango": bool(np.abs(x_fut).max() > tope),
                 "limitado": True}
     return {

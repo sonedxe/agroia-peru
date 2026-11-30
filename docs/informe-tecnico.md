@@ -175,10 +175,19 @@ de reporte la mejora clara es el mango (MAPE 12.95% → 11.66%), mientras que en
 plátano empeora un poco. En el limón, cuyos picos coinciden con los Niños costeros de 2017
 y 2023, el índice con 6 meses de retraso **no** mejora el pronóstico: esos eventos se
 desarrollaron en pocos meses y el retraso necesario para no mirar el futuro se los come.
-**Aviso de extrapolación:** en 2026 la anomalía llega a +5.3 °C, por encima de todo lo visto
-al entrenar (+3.3 °C); cuando un pronóstico usa esos valores la API devuelve
-`enso.fuera_de_rango` y la pantalla lo advierte (el mango a abril de 2027 sale ~50% más
-caro que sin El Niño). Otros límites: paros y plagas no se anticipan. El portal SISAP
+**Límite y aviso de extrapolación:** en 2026 la anomalía llega a +5.3 °C, por encima de todo
+lo visto al entrenar (+3.3 °C). El valor futuro del índice se limita a ese rango (no se
+extrapola el efecto de un Niño más fuerte que los conocidos), la API devuelve
+`enso.fuera_de_rango` y la pantalla lo advierte. Con el límite, el mango a abril de 2027 sale
+S/ 5.35 (sin límite salía S/ 6.23; sin El Niño, S/ 4.19).
+
+**Experimento descartado:** se probó un quinto candidato con el índice de 1 mes antes y los
+meses aún no conocidos pronosticados con un autorregresivo AR(3) ajustado solo con la
+historia hasta cada corte (commit `67512ce`). La regla lo eligió en 6 productos, pero en la
+ventana de reporte la mediana del MAPE quedó igual (11.9%) y el promedio empeoró (tomate
+20.2% → 24.4%): sumar candidatos sin ganancia real solo agrega ruido a la elección, así que
+se descartó. Tampoco se puede entrenar desde 1997 para incluir el Niño 1997–98: el SISAP no
+tiene precios anteriores a 2010. Otros límites: paros y plagas no se anticipan. El portal SISAP
 solo responde por HTTP (sin cifrado); por eso el CSV descargado se versiona con su SHA-256
 y la app no lo vuelve a descargar al arrancar.
 

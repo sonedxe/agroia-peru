@@ -131,7 +131,8 @@ export default function Precios() {
               <Estado tipo="aviso" titulo="El Niño fuera de lo conocido">
                 Este pronóstico usa la temperatura del mar frente a la costa de {datos.enso.lag_meses} meses antes. Ahora su
                 anomalía llega a +{Math.max(...datos.enso.anomalia).toFixed(1)} °C, más que todo lo visto al entrenar
-                (hasta {datos.enso.max_entrenamiento.toFixed(1)} °C): el modelo está extrapolando y la cifra es menos fiable.
+                (hasta {datos.enso.max_entrenamiento.toFixed(1)} °C). Por eso su efecto se limita al máximo conocido, y aun así
+                la cifra es menos fiable que en un año normal.
               </Estado>
             )}
             <div className="acciones">
