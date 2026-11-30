@@ -144,6 +144,7 @@ try {
   await page.goto(`${WEB}/resumen`, { waitUntil: "networkidle" });
   await page.click("text=Usar un artículo real de ejemplo");
   await page.waitForSelector("text=/Ver artículo original/", { timeout: 15000 });
+  ok("resumen: el ejemplo es un artículo agrícola (Scientia Agropecuaria)", (await page.locator("text=/Scientia Agropecuaria/").count()) > 0);
   await page.click("button:has-text('Resumir')");
   await page.waitForSelector(".respuesta", { timeout: 20000 });
   await page.click("text=Comparar con el resumen de los autores");
@@ -173,6 +174,32 @@ try {
     await page.goto(`${WEB}/${ruta}`, { waitUntil: "networkidle" });
     anchos.push([ruta || "inicio", await page.evaluate(() => document.documentElement.scrollWidth)]);
   }
+  // 8. Phone width: chart labels and the file picker are readable
+  const solapes = async (selector) => page.evaluate((sel) => {
+    const cajas = [...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+    let n = 0;
+    for (let i = 0; i < cajas.length; i++) for (let j = i + 1; j < cajas.length; j++) {
+      const a = cajas[i], b = cajas[j];
+      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) n++;
+    }
+    return n;
+  }, selector);
+  await page.goto(`${WEB}/grupos`, { waitUntil: "networkidle" });
+  await page.waitForSelector(".recharts-scatter-symbol text");
+  const nGrupos = await solapes(".recharts-scatter-symbol text");
+  await page.goto(`${WEB}/precios`, { waitUntil: "networkidle" });
+  await page.waitForSelector(".recharts-xAxis-tick-labels text");
+  const nFechas = await solapes(".recharts-xAxis-tick-labels text");
+  await page.goto(`${WEB}/hojas`, { waitUntil: "networkidle" });
+  const botonFoto = await page.locator("label[for='foto-hoja']:has-text('Elegir foto')").count();
+  ok("celular: nombres del mapa de grupos sin superponerse", nGrupos === 0, `${nGrupos} solapes`);
+  ok("celular: fechas del gráfico de precios sin superponerse", nFechas === 0, `${nFechas} solapes`);
+  ok("hojas: botón para elegir la foto en español", botonFoto === 1);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${WEB}/grupos`, { waitUntil: "networkidle" });
+  await page.waitForSelector(".recharts-scatter-symbol text");
+  const nGruposDesk = await solapes(".recharts-scatter-symbol text");
+  ok("escritorio: nombres del mapa de grupos sin superponerse", nGruposDesk === 0, `${nGruposDesk} solapes`);
   ok("celular: ninguna pantalla se desborda a lo ancho", anchos.every(([, w]) => w <= 390), anchos.map(([r, w]) => `${r}=${w}`).join(" "));
   // 6. Grupos: three risk groups from real prices, technical details
   await page.goto(`${WEB}/grupos`, { waitUntil: "networkidle" });

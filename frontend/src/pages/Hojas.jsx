@@ -29,6 +29,7 @@ export default function Hojas() {
   const [estado, setEstado] = useState(null);
   const [metricas, setMetricas] = useState(null);
   const [prev, setPrev] = useState(null);
+  const [nombreFoto, setNombreFoto] = useState("");
   const [r, setR] = useState(null);
   const [err, setErr] = useState("");
   const [cargando, setCargando] = useState(false);
@@ -44,6 +45,7 @@ export default function Hojas() {
 
   const subir = async (f) => {
     if (!f) return;
+    setNombreFoto(f.name);
     if (prev) URL.revokeObjectURL(prev);
     setPrev(URL.createObjectURL(f));
     setCargando(true); setErr(""); setR(null);
@@ -76,12 +78,17 @@ export default function Hojas() {
       )}
 
       <div className="tarjeta">
-        <label className="campo" htmlFor="foto-hoja">
-          <Upload aria-hidden="true" size={16} style={{ verticalAlign: -3, marginRight: 6 }} />
-          Foto de la hoja (JPG, PNG o WEBP · máximo 8 MB)
-        </label>
-        <input id="foto-hoja" name="foto" type="file" accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => subir(e.target.files[0])} />
+        <div className="campo" id="foto-hoja-titulo">Foto de la hoja (JPG, PNG o WEBP · máximo 8 MB)</div>
+        {/* Native input kept for accessibility; the visible control is a Spanish button. */}
+        <div className="selector-foto">
+          <input id="foto-hoja" name="foto" type="file" accept="image/jpeg,image/png,image/webp"
+            className="oculto-accesible" aria-labelledby="foto-hoja-titulo"
+            onChange={(e) => subir(e.target.files[0])} />
+          <label htmlFor="foto-hoja" className="btn sec">
+            <Upload aria-hidden="true" /> Elegir foto
+          </label>
+          <span className="nombre-foto">{nombreFoto || "Ninguna foto elegida"}</span>
+        </div>
         <span className="ayuda">
           Que se vea una sola hoja, con luz natural y sin sombras fuertes.
         </span>

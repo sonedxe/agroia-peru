@@ -185,7 +185,12 @@ legend {
   font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.09em;
   font-weight: 700; color: var(--verde-700); padding: 0 0.5rem;
 }
-label.campo { display: block; font-size: 0.85rem; font-weight: 600; margin: 0.75rem 0 0.3rem; }
+label.campo, div.campo { display: block; font-size: 0.85rem; font-weight: 600; margin: 0.75rem 0 0.3rem; }
+.selector-foto { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin: 0.2rem 0 0.3rem; }
+.selector-foto label { cursor: pointer; }
+.nombre-foto { font-size: 0.85rem; color: var(--tinta-3); overflow-wrap: anywhere; }
+input[type="file"].oculto-accesible { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.oculto-accesible:focus-visible + label { outline: 2px solid var(--verde-700); outline-offset: 2px; }
 .ayuda { display: block; font-size: 0.78rem; color: var(--tinta-3); margin-top: 0.22rem; }
 .error-linea { display: block; font-size: 0.79rem; color: #9d0208; font-weight: 600; margin-top: 0.22rem; }
 
@@ -382,8 +387,10 @@ ul.frase li { margin-bottom: 0.3rem; }
   .grupo { grid-template-columns: 26px 1fr; }
 }
 
-/* Narrow phones: only the current step keeps its label (all keep an aria-label). */
+/* Narrow phones: only the current step keeps its label (all keep an aria-label);
+   wide metric tables scroll inside their card instead of widening the page. */
 @media (max-width: 560px) {
+  table.datos { display: block; overflow-x: auto; white-space: nowrap; }
   .pasos li + li { flex: 1; }
   .pasos li + li::before { flex: 1; min-width: 6px; }
   .pasos a:not([aria-current="step"]) .etq { display: none; }

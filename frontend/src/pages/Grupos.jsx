@@ -12,30 +12,79 @@ import Estado from "../lib/Estado";
 const COLOR_RIESGO = { "Riesgo bajo": "#2f6b4f", "Riesgo medio": "#b07d16", "Riesgo alto": "#b4472f" };
 const colorDe = (etiqueta) => COLOR_RIESGO[etiqueta] || "#7a7a7a";
 
-// Labels of points that sit almost on top of a previous one go below the dot.
-function conEtiquetasSinChoque(puntos) {
+const MARGEN = { top: 30, right: 30, left: 30, bottom: 24 };
+// Candidate label positions around a dot: offset (dx, dy) of the text baseline and anchor.
+const LADOS = [
+  [0, -12, "middle"], [0, 22, "middle"], [11, 4, "start"], [-11, 4, "end"],
+  [7, -9, "start"], [-7, -9, "end"], [7, 18, "start"], [-7, 18, "end"],
+];
+
+// Greedy label placement in pixel space: each label takes the first position that
+// does not touch another label, another dot or the chart border. If none is free it
+// is hidden (the name stays in the tooltip), so labels never overlap.
+function ubicarEtiquetas(puntos, ancho, alto, fs) {
+  if (!ancho) return puntos.map((p) => ({ ...p, lado: LADOS[0] }));
   const xs = puntos.map((p) => p.x), ys = puntos.map((p) => p.y);
-  const rx = Math.max(...xs) - Math.min(...xs) || 1, ry = Math.max(...ys) - Math.min(...ys) || 1;
-  return puntos.map((p, i) => {
-    const vecino = puntos.slice(0, i).find((q) => Math.abs(q.x - p.x) / rx < 0.08 && Math.abs(q.y - p.y) / ry < 0.08);
-    return { ...p, abajo: Boolean(vecino) };
-  });
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const pw = ancho - MARGEN.left - MARGEN.right, ph = alto - MARGEN.top - MARGEN.bottom;
+  const px = puntos.map((p) => [MARGEN.left + ((p.x - x0) / (x1 - x0 || 1)) * pw,
+    MARGEN.top + ((y1 - p.y) / (y1 - y0 || 1)) * ph]);
+  const toca = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  const puntosCaja = px.map(([x, y]) => [x - 8, y - 8, x + 8, y + 8]);
+  const vecinos = (i) => px.filter(([x, y]) => Math.hypot(x - px[i][0], y - px[i][1]) < 60).length;
+  const orden = puntos.map((_, i) => i).sort((a, b) => vecinos(b) - vecinos(a));
+  const puestas = [], out = puntos.map((p) => ({ ...p }));
+  for (const i of orden) {
+    const w = puntos[i].producto.length * fs * 0.62;
+    let elegido = null;
+    for (const lado of LADOS) {
+      const [dx, dy, anchor] = lado;
+      const x = px[i][0] + dx, y = px[i][1] + dy;
+      const izq = anchor === "middle" ? x - w / 2 : anchor === "start" ? x : x - w;
+      const caja = [izq, y - fs, izq + w, y + 3];
+      const fuera = caja[0] < 0 || caja[2] > ancho || caja[1] < 0 || caja[3] > alto;
+      if (!fuera && !puestas.some((c) => toca(c, caja)) && !puntosCaja.some((c, k) => k !== i && toca(c, caja))) {
+        elegido = { lado, caja };
+        break;
+      }
+    }
+    if (elegido) puestas.push(elegido.caja);
+    out[i].lado = elegido ? elegido.lado : null;
+  }
+  return out;
 }
 
-function Punto({ cx, cy, payload }) {
+function Punto({ cx, cy, payload, fs }) {
+  const lado = payload.lado;
   return (
     <g>
       <circle cx={cx} cy={cy} r={7} fill={payload.color} stroke="#fffdf8" strokeWidth={2} />
-      <text x={cx} y={payload.abajo ? cy + 22 : cy - 12} textAnchor="middle" fontSize="12" fontWeight="600" fill="#17392b">
-        {payload.producto}
-      </text>
+      {lado && (
+        <text x={cx + lado[0]} y={cy + lado[1]} textAnchor={lado[2]} fontSize={fs} fontWeight="600" fill="#17392b">
+          {payload.producto}
+        </text>
+      )}
     </g>
   );
+}
+
+// Width of the chart container, kept up to date with a ResizeObserver.
+function useAncho() {
+  const [ancho, setAncho] = useState(0);
+  const [nodo, setNodo] = useState(null);
+  useEffect(() => {
+    if (!nodo) return undefined;
+    const ro = new ResizeObserver(([e]) => setAncho(Math.round(e.contentRect.width)));
+    ro.observe(nodo);
+    return () => ro.disconnect();
+  }, [nodo]);
+  return [setNodo, ancho];
 }
 
 export default function Grupos() {
   const [g, setG] = useState(null);
   const [err, setErr] = useState("");
+  const [refMapa, anchoMapa] = useAncho();
   const { cultivo } = useFlujo();
 
   useEffect(() => { api.grupos().then(setG).catch((e) => setErr(e.message)); }, []);
@@ -62,10 +111,14 @@ export default function Grupos() {
     ? Object.entries(g.detalle).find(([, d]) => d.productos.includes(miProd))
     : null;
 
-  const puntos = conEtiquetasSinChoque(Object.entries(g.pca).map(([producto, [x, y]]) => {
+  const angosto = anchoMapa > 0 && anchoMapa < 560;
+  const altoMapa = angosto ? 380 : 300;
+  const fs = angosto ? 11 : 12;
+  const puntos = ubicarEtiquetas(Object.entries(g.pca).map(([producto, [x, y]]) => {
     const gid = Object.entries(g.grupos).find(([, ps]) => ps.includes(producto))?.[0];
     return { producto, x, y, color: colorDe(g.detalle[gid]?.etiqueta) };
-  }));
+  }), anchoMapa, altoMapa, fs);
+  const ocultos = puntos.filter((p) => !p.lado).length;
 
   return (
     <div className="pagina">
@@ -129,19 +182,26 @@ export default function Grupos() {
           <h3>Mapa de productos parecidos</h3>
           <span className="nota">Cada punto es un producto</span>
         </div>
-        <ResponsiveContainer width="100%" height={300}>
-          <ScatterChart margin={{ top: 40, right: 40, left: 40, bottom: 28 }}>
+        <div ref={refMapa}>
+        <ResponsiveContainer width="100%" height={altoMapa}>
+          <ScatterChart margin={MARGEN}>
             <CartesianGrid stroke="#e6e0cf" strokeDasharray="2 4" />
-            <XAxis dataKey="x" type="number" hide />
-            <YAxis dataKey="y" type="number" hide />
+            <XAxis dataKey="x" type="number" hide domain={["dataMin", "dataMax"]} />
+            <YAxis dataKey="y" type="number" hide domain={["dataMin", "dataMax"]} />
             <Tooltip
               content={({ active, payload }) => active && payload?.length ? (
                 <div className="tip"><div className="t">{payload[0].payload.producto}</div></div>
               ) : null}
             />
-            <Scatter data={puntos} shape={<Punto />} isAnimationActive={false} />
+            <Scatter data={puntos} shape={<Punto fs={fs} />} isAnimationActive={false} />
           </ScatterChart>
         </ResponsiveContainer>
+        </div>
+        {ocultos > 0 && (
+          <p style={{ margin: "0.2rem 0 0", fontSize: "0.8rem", color: "var(--tinta-3)" }}>
+            {ocultos} {ocultos === 1 ? "nombre no entra" : "nombres no entran"} en esta pantalla: toca un punto para verlo.
+          </p>
+        )}
         <div style={{ display: "flex", gap: "1.2rem", flexWrap: "wrap", marginTop: "0.4rem" }}>
           {g.orden.map((gid) => (
             <span key={gid} style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.82rem", color: "var(--tinta-2)" }}>

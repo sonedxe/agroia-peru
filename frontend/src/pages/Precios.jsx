@@ -148,7 +148,7 @@ export default function Precios() {
             <ResponsiveContainer width="100%" height={300}>
               <ComposedChart data={datos.puntos} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                 <CartesianGrid stroke="#e6e0cf" vertical={false} />
-                <XAxis dataKey="mes" tickFormatter={corto} tick={{ fontSize: 11, fill: "#5f6f66" }} interval={2} axisLine={{ stroke: "#ded7c5" }} tickLine={false} />
+                <XAxis dataKey="mes" tickFormatter={corto} tick={{ fontSize: 11, fill: "#5f6f66" }} interval="preserveStartEnd" minTickGap={28} axisLine={{ stroke: "#ded7c5" }} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: "#5f6f66" }} axisLine={false} tickLine={false} domain={["auto", "auto"]} />
                 <Tooltip
                   labelFormatter={corto}
