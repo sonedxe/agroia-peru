@@ -2,26 +2,53 @@
   "producto": "melon",
   "modelo": "sarima",
   "baseline": {
-    "mae": 0.4265,
-    "rmse": 0.5433,
-    "mape": 34.15
+    "mae": 0.3429,
+    "rmse": 0.4398,
+    "mape": 24.14
   },
   "sarima": {
-    "mae": 0.1895,
-    "rmse": 0.2308,
-    "mape": 14.76
+    "mae": 0.1715,
+    "rmse": 0.2164,
+    "mape": 12.58
   },
   "holt_winters": {
-    "mae": 0.2471,
-    "rmse": 0.2922,
-    "mape": 19.21
+    "mae": 0.2389,
+    "rmse": 0.2861,
+    "mape": 18.68
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 0.4971,
+      "rmse": 0.6285,
+      "mape": 39.45
+    },
+    "sarima": {
+      "mae": 0.362,
+      "rmse": 0.4557,
+      "mape": 25.9
+    },
+    "holt_winters": {
+      "mae": 0.3798,
+      "rmse": 0.5121,
+      "mape": 27.99
+    }
   },
   "evaluacion": {
     "tipo": "walk-forward",
-    "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-11-01",
-    "hasta": "2026-10-01"
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
   },
   "config": {
     "order": [
@@ -35,10 +62,10 @@
       1,
       12
     ],
-    "rmse_log_baseline": 0.385315
+    "rmse_log_baseline": 0.42424
   },
   "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2023-10-01",
-  "test_inicio": "2023-11-01"
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
 }

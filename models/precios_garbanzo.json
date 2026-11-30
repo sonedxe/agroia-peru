@@ -2,26 +2,53 @@
   "producto": "garbanzo",
   "modelo": "holt_winters",
   "baseline": {
-    "mae": 0.3844,
-    "rmse": 0.4532,
-    "mape": 5.97
+    "mae": 0.4771,
+    "rmse": 0.5271,
+    "mape": 7.58
   },
   "sarima": {
-    "mae": 0.1873,
-    "rmse": 0.2444,
-    "mape": 2.83
+    "mae": 0.1773,
+    "rmse": 0.2451,
+    "mape": 2.79
   },
   "holt_winters": {
-    "mae": 0.1513,
-    "rmse": 0.2069,
-    "mape": 2.3
+    "mae": 0.1593,
+    "rmse": 0.2226,
+    "mape": 2.51
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 0.2426,
+      "rmse": 0.2971,
+      "mape": 3.35
+    },
+    "sarima": {
+      "mae": 0.2112,
+      "rmse": 0.2678,
+      "mape": 2.92
+    },
+    "holt_winters": {
+      "mae": 0.2062,
+      "rmse": 0.2736,
+      "mape": 2.84
+    }
   },
   "evaluacion": {
     "tipo": "walk-forward",
-    "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-11-01",
-    "hasta": "2026-10-01"
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
   },
   "config": {
     "order": [
@@ -35,10 +62,10 @@
       1,
       12
     ],
-    "rmse_log_baseline": 0.068184
+    "rmse_log_baseline": 0.042022
   },
   "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2023-10-01",
-  "test_inicio": "2023-11-01"
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
 }

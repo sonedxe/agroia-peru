@@ -2,26 +2,53 @@
   "producto": "tomate",
   "modelo": "sarima",
   "baseline": {
-    "mae": 0.6636,
-    "rmse": 0.8179,
-    "mape": 30.37
+    "mae": 0.5895,
+    "rmse": 0.6967,
+    "mape": 23.15
   },
   "sarima": {
-    "mae": 0.4883,
-    "rmse": 0.6118,
-    "mape": 20.84
+    "mae": 0.5277,
+    "rmse": 0.6687,
+    "mape": 20.24
   },
   "holt_winters": {
-    "mae": 0.7815,
-    "rmse": 0.9315,
-    "mape": 33.89
+    "mae": 0.7384,
+    "rmse": 0.9015,
+    "mape": 28.18
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 1.0074,
+      "rmse": 1.2344,
+      "mape": 41.63
+    },
+    "sarima": {
+      "mae": 0.6366,
+      "rmse": 0.7618,
+      "mape": 24.83
+    },
+    "holt_winters": {
+      "mae": 1.0187,
+      "rmse": 1.1671,
+      "mape": 41.1
+    }
   },
   "evaluacion": {
     "tipo": "walk-forward",
-    "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-11-01",
-    "hasta": "2026-10-01"
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
   },
   "config": {
     "order": [
@@ -35,10 +62,10 @@
       1,
       12
     ],
-    "rmse_log_baseline": 0.341653
+    "rmse_log_baseline": 0.497969
   },
   "n_obs": 147,
   "serie_inicio": "2014-08-01",
-  "train_fin": "2023-10-01",
-  "test_inicio": "2023-11-01"
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
 }

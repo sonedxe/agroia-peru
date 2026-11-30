@@ -2,26 +2,53 @@
   "producto": "ajo",
   "modelo": "holt_winters",
   "baseline": {
-    "mae": 3.7342,
-    "rmse": 5.3788,
-    "mape": 51.61
+    "mae": 2.9631,
+    "rmse": 4.3625,
+    "mape": 54.36
   },
   "sarima": {
-    "mae": 1.769,
-    "rmse": 2.6456,
-    "mape": 24.26
+    "mae": 1.3356,
+    "rmse": 1.8881,
+    "mape": 24.59
   },
   "holt_winters": {
-    "mae": 1.7297,
-    "rmse": 2.557,
-    "mape": 23.89
+    "mae": 1.3253,
+    "rmse": 1.8037,
+    "mape": 24.36
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 3.2017,
+      "rmse": 4.5247,
+      "mape": 52.0
+    },
+    "sarima": {
+      "mae": 1.9091,
+      "rmse": 2.6691,
+      "mape": 33.66
+    },
+    "holt_winters": {
+      "mae": 1.7962,
+      "rmse": 2.5102,
+      "mape": 31.86
+    }
   },
   "evaluacion": {
     "tipo": "walk-forward",
-    "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-11-01",
-    "hasta": "2026-10-01"
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
   },
   "config": {
     "order": [
@@ -35,10 +62,10 @@
       1,
       12
     ],
-    "rmse_log_baseline": 0.643143
+    "rmse_log_baseline": 0.715532
   },
   "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2023-10-01",
-  "test_inicio": "2023-11-01"
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
 }

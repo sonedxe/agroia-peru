@@ -2,26 +2,53 @@
   "producto": "arroz",
   "modelo": "holt_winters",
   "baseline": {
-    "mae": 0.3474,
-    "rmse": 0.428,
-    "mape": 14.42
+    "mae": 0.4467,
+    "rmse": 0.5114,
+    "mape": 19.34
   },
   "sarima": {
-    "mae": 0.1889,
-    "rmse": 0.2587,
-    "mape": 7.47
+    "mae": 0.2368,
+    "rmse": 0.3076,
+    "mape": 9.74
   },
   "holt_winters": {
-    "mae": 0.1559,
-    "rmse": 0.2213,
-    "mape": 6.17
+    "mae": 0.2034,
+    "rmse": 0.2655,
+    "mape": 8.32
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 0.2088,
+      "rmse": 0.2394,
+      "mape": 7.35
+    },
+    "sarima": {
+      "mae": 0.1056,
+      "rmse": 0.1452,
+      "mape": 3.63
+    },
+    "holt_winters": {
+      "mae": 0.1008,
+      "rmse": 0.1307,
+      "mape": 3.54
+    }
   },
   "evaluacion": {
     "tipo": "walk-forward",
-    "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-11-01",
-    "hasta": "2026-10-01"
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
   },
   "config": {
     "order": [
@@ -35,10 +62,10 @@
       1,
       12
     ],
-    "rmse_log_baseline": 0.164457
+    "rmse_log_baseline": 0.088838
   },
   "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2023-10-01",
-  "test_inicio": "2023-11-01"
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
 }

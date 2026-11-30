@@ -39,9 +39,17 @@ class EntrenarTest(unittest.TestCase):
         for modelo in ("baseline", "sarima", "holt_winters"):
             self.assertEqual(set(self.m[modelo]), {"mae", "rmse", "mape"})
 
-    def test_chosen_model_is_the_one_with_lowest_walk_forward_mae(self):
-        mejor = min(("baseline", "sarima", "holt_winters"), key=lambda k: self.m[k]["mae"])
+    def test_chosen_model_has_lowest_mae_in_the_selection_window(self):
+        sel = self.m["seleccion"]
+        mejor = min(("baseline", "sarima", "holt_winters"), key=lambda k: sel[k]["mae"])
         self.assertEqual(self.m["modelo"], mejor)
+
+    def test_selection_and_report_windows_do_not_overlap(self):
+        ev = self.m["evaluacion"]
+        self.assertLess(ev["seleccion"]["hasta"], ev["reporte"]["desde"])
+        self.assertGreater(ev["seleccion"]["origenes"], 1)
+        self.assertGreater(ev["reporte"]["origenes"], 1)
+        self.assertEqual((ev["desde"], ev["origenes"]), (ev["reporte"]["desde"], ev["reporte"]["origenes"]))
 
     def test_evaluation_is_walk_forward_over_several_origins(self):
         ev = self.m["evaluacion"]

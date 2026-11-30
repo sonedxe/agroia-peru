@@ -2,26 +2,53 @@
   "producto": "uva",
   "modelo": "sarima",
   "baseline": {
-    "mae": 0.8202,
-    "rmse": 1.0065,
-    "mape": 25.26
+    "mae": 0.879,
+    "rmse": 1.0415,
+    "mape": 28.33
   },
   "sarima": {
-    "mae": 0.4319,
-    "rmse": 0.5896,
-    "mape": 13.23
+    "mae": 0.3775,
+    "rmse": 0.4671,
+    "mape": 12.2
   },
   "holt_winters": {
-    "mae": 0.6143,
-    "rmse": 0.8153,
-    "mape": 17.86
+    "mae": 0.4947,
+    "rmse": 0.6299,
+    "mape": 14.57
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 0.6388,
+      "rmse": 0.7966,
+      "mape": 21.62
+    },
+    "sarima": {
+      "mae": 0.5175,
+      "rmse": 0.6906,
+      "mape": 16.69
+    },
+    "holt_winters": {
+      "mae": 0.7659,
+      "rmse": 0.9708,
+      "mape": 25.0
+    }
   },
   "evaluacion": {
     "tipo": "walk-forward",
-    "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-11-01",
-    "hasta": "2026-10-01"
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
   },
   "config": {
     "order": [
@@ -35,10 +62,10 @@
       1,
       12
     ],
-    "rmse_log_baseline": 0.317609
+    "rmse_log_baseline": 0.299099
   },
   "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2023-10-01",
-  "test_inicio": "2023-11-01"
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
 }

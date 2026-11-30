@@ -2,26 +2,53 @@
   "producto": "zanahoria",
   "modelo": "sarima",
   "baseline": {
-    "mae": 0.4105,
-    "rmse": 0.4885,
-    "mape": 48.9
+    "mae": 0.4476,
+    "rmse": 0.5181,
+    "mape": 44.71
   },
   "sarima": {
-    "mae": 0.2372,
-    "rmse": 0.316,
-    "mape": 27.16
+    "mae": 0.2639,
+    "rmse": 0.3503,
+    "mape": 23.72
   },
   "holt_winters": {
-    "mae": 0.3217,
-    "rmse": 0.4349,
-    "mape": 42.33
+    "mae": 0.2887,
+    "rmse": 0.3668,
+    "mape": 27.84
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 0.3136,
+      "rmse": 0.3932,
+      "mape": 41.62
+    },
+    "sarima": {
+      "mae": 0.2491,
+      "rmse": 0.3085,
+      "mape": 31.73
+    },
+    "holt_winters": {
+      "mae": 0.3921,
+      "rmse": 0.5069,
+      "mape": 56.63
+    }
   },
   "evaluacion": {
     "tipo": "walk-forward",
-    "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-11-01",
-    "hasta": "2026-10-01"
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
   },
   "config": {
     "order": [
@@ -35,10 +62,10 @@
       1,
       12
     ],
-    "rmse_log_baseline": 0.543263
+    "rmse_log_baseline": 0.446335
   },
   "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2023-10-01",
-  "test_inicio": "2023-11-01"
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
 }

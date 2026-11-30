@@ -6,8 +6,10 @@ Se comparan tres modelos por producto y se usa el mejor:
   - baseline: ingenuo estacional (mismo mes del año anterior)
   - sarima: SARIMA sobre log(precio), orden elegido por AIC
   - holt_winters: ETS aditivo amortiguado sobre log(precio)
-La comparación es walk-forward: varios puntos de corte en los últimos 3 años,
-pronosticando `horizonte` meses desde cada uno (sin mirar el futuro).
+La comparación es walk-forward (varios puntos de corte, pronosticando `horizonte`
+meses desde cada uno, sin mirar el futuro) en dos ventanas que no se solapan:
+  - selección (meses -48 a -30): se elige el modelo con menor MAE;
+  - reporte (meses -24 a -6): solo se mide, así la cifra reportada es honesta.
 
 Interfaz: entrenar() / pronosticar() / evaluar(). La configuración elegida se
 guarda en JSON (sin pickle): pronosticar() reajusta con toda la historia.
@@ -28,9 +30,10 @@ MODELOS = ("baseline", "sarima", "holt_winters")
 GRID = [((p, 1, q), (P, 1, Q, 12))
         for p in (0, 1, 2) for q in (0, 1) for P in (0, 1) for Q in (0, 1)]
 HORIZONTE = 6
-VENTANA_MESES = 36
+VENTANA_MESES = 48      # selection + report windows
+VENTANA_REPORTE = 24
 PASO_ORIGEN = 3
-MIN_MESES = 48
+MIN_MESES = 84          # 36 months to choose the SARIMA order + 48 of evaluation
 
 
 def cargar_serie(csv_path: str | Path, producto: str, freq: str = "MS") -> pd.Series:
@@ -107,15 +110,13 @@ def evaluar(y_true, y_pred) -> dict:
             "mape": round(float(np.mean(np.abs((y_true - y_pred) / np.maximum(y_true, 1e-9))) * 100), 2)}
 
 
-def walk_forward(serie: pd.Series, config: dict, ventana: int, horizonte: int = HORIZONTE,
-                 paso: int = PASO_ORIGEN) -> tuple[dict, list[int], float]:
-    """Errores agregados por modelo sobre varios orígenes dentro de la ventana final.
+def walk_forward(serie: pd.Series, config: dict, origenes: list[int],
+                 horizonte: int = HORIZONTE) -> tuple[dict, float]:
+    """Errores agregados por modelo sobre los orígenes dados.
 
     Un modelo que falla en algún origen queda descartado (métricas None) en vez de
     abortar el entrenamiento del producto.
     """
-    n = len(serie)
-    origenes = list(range(n - ventana, n - horizonte + 1, paso))
     reales, preds = [], {m: [] for m in MODELOS}
     fallidos: set[str] = set()
     for o in origenes:
@@ -130,7 +131,15 @@ def walk_forward(serie: pd.Series, config: dict, ventana: int, horizonte: int = 
                 fallidos.add(m)
     metricas = {m: None if m in fallidos else evaluar(reales, preds[m]) for m in MODELOS}
     log_err = np.log(np.asarray(reales, float)) - np.log(np.asarray(preds["baseline"], float))
-    return metricas, origenes, float(np.sqrt(np.mean(log_err ** 2)))
+    return metricas, float(np.sqrt(np.mean(log_err ** 2)))
+
+
+def ventanas(n: int, horizonte: int = HORIZONTE, paso: int = PASO_ORIGEN) -> tuple[list[int], list[int]]:
+    """Selection and report origins; selection targets end before the report window starts."""
+    inicio_reporte = n - VENTANA_REPORTE
+    reporte = list(range(inicio_reporte, n - horizonte + 1, paso))
+    seleccion = list(range(n - VENTANA_MESES, inicio_reporte - horizonte + 1, paso))
+    return seleccion, reporte
 
 
 def entrenar(csv_path: str | Path, producto: str, destino_dir: str | Path,
@@ -139,25 +148,32 @@ def entrenar(csv_path: str | Path, producto: str, destino_dir: str | Path,
     serie = cargar_serie(csv_path, producto)
     if len(serie) < MIN_MESES:
         raise ValueError(f"Se requieren al menos {MIN_MESES} meses de historia")
-    ventana = min(VENTANA_MESES, len(serie) - 36)
-    # El orden se elige solo con datos anteriores a la ventana de evaluación.
-    order, sorder = elegir_orden(np.log(serie.iloc[:len(serie) - ventana]), grid)
+    n = len(serie)
+    seleccion, reporte = ventanas(n, horizonte)
+    # El orden se elige solo con datos anteriores a ambas ventanas de evaluación.
+    order, sorder = elegir_orden(np.log(serie.iloc[:seleccion[0]]), grid)
     config = {"order": list(order), "seasonal_order": list(sorder)}
-    metricas_modelos, origenes, rmse_log_baseline = walk_forward(serie, config, ventana, horizonte)
+    met_sel, rmse_log_baseline = walk_forward(serie, config, seleccion, horizonte)
+    met_rep, _ = walk_forward(serie, config, reporte, horizonte)
     config["rmse_log_baseline"] = round(rmse_log_baseline, 6)
-    elegido = min((m for m in MODELOS if metricas_modelos[m] is not None),
-                  key=lambda m: metricas_modelos[m]["mae"])
-    inicio_eval = serie.index[origenes[0]]
+    validos = [m for m in MODELOS if met_sel[m] is not None and met_rep[m] is not None]
+    elegido = min(validos, key=lambda m: met_sel[m]["mae"])
+    fecha = lambda i: str(serie.index[i].date())  # noqa: E731
 
-    metricas = {"producto": producto, "modelo": elegido, **metricas_modelos,
-                "evaluacion": {"tipo": "walk-forward", "origenes": len(origenes),
-                               "horizonte": horizonte, "desde": str(inicio_eval.date()),
-                               "hasta": str(serie.index[-1].date())},
+    metricas = {"producto": producto, "modelo": elegido, **met_rep,
+                "seleccion": met_sel,
+                "evaluacion": {"tipo": "walk-forward", "horizonte": horizonte,
+                               "origenes": len(reporte), "desde": fecha(reporte[0]),
+                               "hasta": fecha(n - 1),
+                               "seleccion": {"origenes": len(seleccion), "desde": fecha(seleccion[0]),
+                                             "hasta": fecha(seleccion[-1] + horizonte - 1)},
+                               "reporte": {"origenes": len(reporte), "desde": fecha(reporte[0]),
+                                           "hasta": fecha(n - 1)}},
                 "config": config,
-                "n_obs": int(len(serie)),
-                "serie_inicio": str(serie.index[0].date()),
-                "train_fin": str(serie.index[origenes[0] - 1].date()),
-                "test_inicio": str(inicio_eval.date())}
+                "n_obs": int(n),
+                "serie_inicio": fecha(0),
+                "train_fin": fecha(seleccion[0] - 1),
+                "test_inicio": fecha(reporte[0])}
     destino_dir = Path(destino_dir)
     destino_dir.mkdir(parents=True, exist_ok=True)
     with open(destino_dir / f"precios_{producto}.json", "w", encoding="utf-8") as f:

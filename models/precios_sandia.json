@@ -2,26 +2,53 @@
   "producto": "sandia",
   "modelo": "sarima",
   "baseline": {
-    "mae": 0.242,
-    "rmse": 0.3285,
-    "mape": 25.06
+    "mae": 0.1769,
+    "rmse": 0.2188,
+    "mape": 18.82
   },
   "sarima": {
-    "mae": 0.0692,
-    "rmse": 0.0921,
-    "mape": 7.03
+    "mae": 0.0699,
+    "rmse": 0.0951,
+    "mape": 7.11
   },
   "holt_winters": {
-    "mae": 0.0851,
-    "rmse": 0.1307,
-    "mape": 8.45
+    "mae": 0.0656,
+    "rmse": 0.103,
+    "mape": 7.33
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 0.3188,
+      "rmse": 0.4363,
+      "mape": 29.95
+    },
+    "sarima": {
+      "mae": 0.1414,
+      "rmse": 0.227,
+      "mape": 11.92
+    },
+    "holt_winters": {
+      "mae": 0.2453,
+      "rmse": 0.3341,
+      "mape": 22.56
+    }
   },
   "evaluacion": {
     "tipo": "walk-forward",
-    "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-11-01",
-    "hasta": "2026-10-01"
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
   },
   "config": {
     "order": [
@@ -35,10 +62,10 @@
       1,
       12
     ],
-    "rmse_log_baseline": 0.295698
+    "rmse_log_baseline": 0.366898
   },
   "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2023-10-01",
-  "test_inicio": "2023-11-01"
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
 }

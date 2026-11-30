@@ -102,44 +102,45 @@ Mercado Mayorista N°2 de Frutas). Cada producto usa una variedad representativa
    anteriores a la ventana de evaluación.
 3. *Holt-Winters* (ETS aditivo con tendencia amortiguada) sobre log(precio).
 
-**Evaluación walk-forward:** 11 puntos de corte cada 3 meses entre 2023-11 y
-2026-05; desde cada uno se pronostican 6 meses sin ver el futuro. La app usa el
-modelo con menor MAE en cada producto (12 SARIMA, 9 Holt-Winters,
-1 baseline). Los intervalos al 95% se calculan en escala
-logarítmica (también el de la baseline, a partir de su error walk-forward en log),
-por lo que son proporcionales al precio y nunca dan valores negativos. La configuración se guarda
-en `models/precios_<producto>.json` (sin pickle).
+**Evaluación walk-forward en dos ventanas que no se solapan:** desde cada punto de
+corte se pronostican 6 meses sin ver el futuro. La **ventana de selección** (7 cortes
+entre 2022-11 y 2024-10) elige el modelo con menor MAE; la **ventana de reporte**
+(7 cortes entre 2024-11 y 2026-10) solo mide. Así la cifra reportada no es
+optimista. El orden SARIMA se elige con datos anteriores a ambas ventanas. Modelos
+usados: 12 SARIMA, 10 Holt-Winters, 0 baseline. Los intervalos al 95% se calculan en
+escala logarítmica (también el de la baseline, a partir de su error en log), por lo
+que son proporcionales al precio y nunca dan valores negativos. La configuración se
+guarda en `models/precios_<producto>.json` (sin pickle).
 
-MAE walk-forward (S/ por kg, menor es mejor):
+MAE en la ventana de reporte (S/ por kg, menor es mejor):
 
 | Producto | Baseline | SARIMA | Holt-Winters | Usado | MAPE usado |
 |---|---|---|---|---|---|
-| papa | 0.524 | 0.540 | 0.739 | baseline | 21.01% |
-| cebolla | 0.695 | 0.535 | 0.519 | holt_winters | 37.43% |
-| tomate | 0.664 | 0.488 | 0.781 | sarima | 20.84% |
-| zanahoria | 0.410 | 0.237 | 0.322 | sarima | 27.16% |
-| ajo | 3.734 | 1.769 | 1.730 | holt_winters | 23.89% |
-| yuca | 0.803 | 0.369 | 0.363 | holt_winters | 19.54% |
-| camote | 0.783 | 0.606 | 0.704 | sarima | 50.19% |
-| limon | 1.026 | 0.551 | 0.555 | sarima | 35.66% |
-| arroz | 0.347 | 0.189 | 0.156 | holt_winters | 6.17% |
-| maiz | 0.134 | 0.105 | 0.102 | holt_winters | 6.26% |
-| frijol | 1.706 | 0.733 | 0.745 | sarima | 9.59% |
-| garbanzo | 0.384 | 0.187 | 0.151 | holt_winters | 2.3% |
-| lenteja | 0.801 | 0.390 | 0.296 | holt_winters | 4.6% |
-| palta | 1.448 | 0.451 | 0.550 | sarima | 9.72% |
-| mango | 1.872 | 0.659 | 0.856 | sarima | 19.55% |
-| manzana | 0.319 | 0.233 | 0.290 | sarima | 8.2% |
-| naranja | 0.301 | 0.126 | 0.156 | sarima | 9.84% |
-| papaya | 0.471 | 0.312 | 0.308 | holt_winters | 16.37% |
-| platano | 0.277 | 0.250 | 0.240 | holt_winters | 13.15% |
-| sandia | 0.242 | 0.069 | 0.085 | sarima | 7.03% |
-| melon | 0.426 | 0.190 | 0.247 | sarima | 14.76% |
-| uva | 0.820 | 0.432 | 0.614 | sarima | 13.23% |
+| papa | 0.535 | 0.460 | 0.592 | sarima | 19.17% |
+| cebolla | 0.458 | 0.399 | 0.402 | holt_winters | 27.64% |
+| tomate | 0.590 | 0.528 | 0.738 | sarima | 20.24% |
+| zanahoria | 0.448 | 0.264 | 0.289 | sarima | 23.72% |
+| ajo | 2.963 | 1.336 | 1.325 | holt_winters | 24.36% |
+| yuca | 0.829 | 0.445 | 0.410 | holt_winters | 17.84% |
+| camote | 0.661 | 0.565 | 0.684 | holt_winters | 56.65% |
+| limon | 0.573 | 0.332 | 0.445 | holt_winters | 27.21% |
+| arroz | 0.447 | 0.237 | 0.203 | holt_winters | 8.32% |
+| maiz | 0.144 | 0.113 | 0.104 | holt_winters | 6.47% |
+| frijol | 1.645 | 0.748 | 0.734 | sarima | 10.71% |
+| garbanzo | 0.477 | 0.177 | 0.159 | holt_winters | 2.51% |
+| lenteja | 0.431 | 0.333 | 0.300 | holt_winters | 4.85% |
+| palta | 1.389 | 0.357 | 0.488 | sarima | 7.78% |
+| mango | 1.944 | 0.409 | 0.588 | sarima | 12.95% |
+| manzana | 0.328 | 0.238 | 0.292 | sarima | 8.6% |
+| naranja | 0.385 | 0.151 | 0.166 | sarima | 10.65% |
+| papaya | 0.491 | 0.370 | 0.361 | holt_winters | 16.71% |
+| platano | 0.262 | 0.231 | 0.216 | sarima | 11.34% |
+| sandia | 0.177 | 0.070 | 0.066 | sarima | 7.11% |
+| melon | 0.343 | 0.172 | 0.239 | sarima | 12.58% |
+| uva | 0.879 | 0.378 | 0.495 | sarima | 12.2% |
 
-Lectura: la mediana del MAPE baja de 27% (baseline) a 14% con el modelo elegido.
-Sesgo a declarar: el modelo se elige con la misma ventana en la que se reporta
-el error, así que la cifra es levemente optimista. Límite: los precios responden
+Lectura: en la ventana de reporte la mediana del MAPE baja de 24% (baseline) a
+12% con el modelo elegido. Límite: los precios responden
 a clima (El Niño), paros y plagas, que la historia sola no anticipa. El portal
 SISAP solo responde por HTTP (sin cifrado); por eso el CSV descargado se versiona
 en el repositorio y la app no lo vuelve a descargar al arrancar.

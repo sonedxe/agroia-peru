@@ -2,30 +2,57 @@
   "producto": "yuca",
   "modelo": "holt_winters",
   "baseline": {
-    "mae": 0.8026,
-    "rmse": 0.9799,
-    "mape": 47.81
+    "mae": 0.8286,
+    "rmse": 0.9929,
+    "mape": 34.58
   },
   "sarima": {
-    "mae": 0.3691,
-    "rmse": 0.4473,
-    "mape": 19.26
+    "mae": 0.4445,
+    "rmse": 0.5209,
+    "mape": 18.65
   },
   "holt_winters": {
-    "mae": 0.3628,
-    "rmse": 0.4492,
-    "mape": 19.54
+    "mae": 0.4099,
+    "rmse": 0.4947,
+    "mape": 17.84
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 0.8076,
+      "rmse": 0.9959,
+      "mape": 74.72
+    },
+    "sarima": {
+      "mae": 0.348,
+      "rmse": 0.4398,
+      "mape": 29.26
+    },
+    "holt_winters": {
+      "mae": 0.3272,
+      "rmse": 0.4131,
+      "mape": 27.1
+    }
   },
   "evaluacion": {
     "tipo": "walk-forward",
-    "origenes": 11,
     "horizonte": 6,
-    "desde": "2023-11-01",
-    "hasta": "2026-10-01"
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
   },
   "config": {
     "order": [
-      2,
+      1,
       1,
       0
     ],
@@ -35,10 +62,10 @@
       1,
       12
     ],
-    "rmse_log_baseline": 0.599027
+    "rmse_log_baseline": 0.614762
   },
   "n_obs": 202,
   "serie_inicio": "2010-01-01",
-  "train_fin": "2023-10-01",
-  "test_inicio": "2023-11-01"
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
 }
