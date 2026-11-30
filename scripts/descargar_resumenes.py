@@ -55,7 +55,18 @@ def extraer_cuerpo(pagina: str) -> str:
         if len(p.split()) < 8 and _TITULO.match(p):  # section heading such as "4. Conclusiones"
             continue
         cuerpo.append(p)
-    return "\n\n".join(cuerpo)
+    return _unir_guiones("\n\n".join(cuerpo))
+
+
+def _unir_guiones(texto: str) -> str:
+    """Rejoin words split by an inline hyphen ("correspon-diente") when the joined word
+    appears elsewhere in the text; real compounds ("socio-económico") are kept."""
+    vocabulario = set(re.findall(r"\w+", texto.lower()))
+
+    def unir(m):
+        unida = m.group(1) + m.group(2)
+        return unida if unida.lower() in vocabulario else m.group(0)
+    return re.sub(r"\b([a-záéíóúñ]+)-([a-záéíóúñ]+)\b", unir, texto)
 
 
 def _json(url: str):

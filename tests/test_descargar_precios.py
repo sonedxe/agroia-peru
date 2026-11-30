@@ -56,6 +56,16 @@ class MesEnCursoTest(unittest.TestCase):
         self.assertEqual(list(recortado.index), list(pd.to_datetime(["2022-12-01", "2023-01-01"])))
 
 
+class IntegridadCsvTest(unittest.TestCase):
+    def test_versioned_csv_matches_recorded_sha256(self):
+        import hashlib
+        import json
+        base = Path(__file__).resolve().parent.parent / "data"
+        meta = json.loads((base / "precios_midagri_fuente.json").read_text())
+        sha = hashlib.sha256((base / "precios_midagri.csv").read_bytes()).hexdigest()
+        self.assertEqual(sha, meta["sha256_csv"])
+
+
 class DescargaParcialTest(unittest.TestCase):
     def _main_con(self, respuesta_por_codigo):
         tmp = Path(tempfile.mkdtemp())

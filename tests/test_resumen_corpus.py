@@ -31,6 +31,14 @@ class ExtraerCuerpoTest(unittest.TestCase):
     def test_paragraphs_are_separated_by_blank_lines(self):
         self.assertEqual(dr.extraer_cuerpo(HTML).count("\n\n"), 2)
 
+    def test_inline_hyphenated_words_are_rejoined_when_the_word_exists(self):
+        pagina = ("<p>1. Introducción</p><p>La producción de arándano es correspon-diente al clima "
+                  "y la región correspondiente lo confirma. El cultivo socio-económico importa.</p>"
+                  "<p>Referencias</p>")
+        cuerpo = dr.extraer_cuerpo(pagina)
+        self.assertIn("es correspondiente al clima", cuerpo)
+        self.assertIn("socio-económico", cuerpo)  # a real compound word is kept
+
     def test_html_without_introduction_returns_empty(self):
         self.assertEqual(dr.extraer_cuerpo("<p>Sin secciones.</p>"), "")
 

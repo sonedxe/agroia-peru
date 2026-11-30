@@ -21,6 +21,7 @@ Usage: python scripts/descargar_precios.py [--desde 2010] [--hasta <current year
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -214,6 +215,9 @@ def main(argv: list[str] | None = None) -> int:
               file=sys.stderr)
         return 1
     elegidos.to_csv(DATA / "precios_midagri.csv", index=False, date_format="%Y-%m-%d")
+    # SISAP only serves plain HTTP: record the hash of the versioned CSV so any later
+    # change to it is detectable (a test checks it).
+    meta["sha256_csv"] = hashlib.sha256((DATA / "precios_midagri.csv").read_bytes()).hexdigest()
     crudos[["fecha", "producto", "variedad", "precio", "mercado"]].to_csv(
         DATA / "precios_sisap_variedades.csv", index=False, date_format="%Y-%m-%d")
     (DATA / "precios_midagri_fuente.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2))
