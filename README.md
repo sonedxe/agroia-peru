@@ -36,14 +36,15 @@ agroia-peru/
 │   ├── train_grupos.py
 │   ├── train_hojas.py       # entrena con PlantVillage + PlantDoc (train) y mide en PlantDoc (test)
 │   ├── preparar_mobilenet.py # prepara el extractor MobileNetV2 (ONNX, SHA-256 verificado)
-│   └── smoke.py             # 13 pruebas API → docs/evidencia_smoke.json
+│   └── smoke.py             # 14 pruebas API → docs/evidencia_smoke.json
 ├── data/                   # CSVs, PDFs, imágenes (no versionar datasets grandes)
 ├── models/                 # métricas .json versionadas; los .pkl se generan localmente (no se versionan)
 └── docs/
     ├── manual-instalacion.md
     ├── manual-usuario.md
     ├── deuda-tecnica.md     # problemas conocidos y mejoras pendientes
-    └── informe-tecnico.md
+    ├── informe-tecnico.md
+    └── pdf/                 # entregables en PDF: informe técnico, manual de instalación y manual de usuario
 ```
 
 Cada módulo expone la misma interfaz: `entrenar()`, `predecir()`, `evaluar()`.
