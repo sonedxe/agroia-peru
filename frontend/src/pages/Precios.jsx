@@ -17,9 +17,18 @@ const NOMBRE_MODELO = {
 };
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic"];
 
+const MESES_LARGOS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+  "setiembre", "octubre", "noviembre", "diciembre"];
+
+// "2026-11" -> "nov 2026" (axis, table) and "noviembre de 2026" (sentences).
+// The full year avoids reading "nov 26" as a day of the month.
 const corto = (ym) => {
   const [a, m] = ym.split("-");
-  return `${MESES[parseInt(m, 10) - 1]} ${a.slice(2)}`;
+  return `${MESES[parseInt(m, 10) - 1]} ${a}`;
+};
+const largo = (ym) => {
+  const [a, m] = ym.split("-");
+  return `${MESES_LARGOS[parseInt(m, 10) - 1]} de ${a}`;
 };
 
 export default function Precios() {
@@ -64,7 +73,7 @@ export default function Precios() {
     if (!datos?.tabla?.length) return null;
     const primero = datos.tabla[0];
     const ultimo = datos.tabla[datos.tabla.length - 1];
-    return { primero, ultimo, mes: corto(primero.mes), mesFin: corto(ultimo.mes) };
+    return { primero, ultimo, mes: largo(primero.mes), mesFin: largo(ultimo.mes) };
   }, [datos]);
 
   const usado = met?.modelo;

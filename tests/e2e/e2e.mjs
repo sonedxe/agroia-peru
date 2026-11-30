@@ -132,6 +132,12 @@ try {
   const tecH = await page.locator("details.tecnico").innerText();
   ok("hojas: métricas muestran laboratorio y campo", /Aciertos campo/i.test(tecH) && /PlantVillage \+ PlantDoc/.test(tecH));
 
+  // 4c1. Forecast months are written with the full year (not "nov 26", which reads as a day)
+  await page.goto(`${WEB}/precios`, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=/Pronóstico ·/", { timeout: 30000 });
+  const titular = (await page.locator(".respuesta h2").innerText()).replace(/\s+/g, " ");
+  ok("precios: el mes del pronóstico dice el año completo", /el kilo en [a-z]+ de 20\d\d/.test(titular), titular);
+
   // 4c2. Precios with the El Niño model: mango forecast warns about extrapolation
   await page.goto(`${WEB}/precios`, { waitUntil: "networkidle" });
   await page.selectOption("#sel-producto", "mango");
