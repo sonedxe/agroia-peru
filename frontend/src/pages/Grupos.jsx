@@ -139,7 +139,7 @@ export default function Grupos() {
         </div>
         <p className="silencio" style={{ marginBottom: 0 }}>
           Los productos que quedan cerca se comportan parecido. La posición es una
-          simplificación de seis medidas de precio, no una escala de calidad.
+          simplificación de cuatro medidas de precio, no una escala de calidad.
         </p>
       </div>
 
@@ -147,21 +147,29 @@ export default function Grupos() {
         <summary>Para el informe: métricas del agrupamiento</summary>
         <div className="cuerpo">
           <p style={{ color: "var(--tinta-2)" }}>
-            K-Means sobre seis medidas por producto (media, dispersión, variación,
-            tendencia, fuerza de temporada y crecimiento anual), con reducción a dos
-            dimensiones para el mapa.
+            Cuatro medidas por producto que no dependen del nivel de precio: cambio mes a
+            mes, peso de la temporada (STL), tendencia anual y frecuencia de saltos de ±20%.
+            Se comparan K-Means y agrupamiento jerárquico (Ward) para 2 a 6 grupos; se usa
+            el de mayor silhouette, descartando grupos de un solo producto y prefiriendo
+            menos grupos ante un empate. Precios reales MIDAGRI (SISAP).
           </p>
           <table className="datos">
             <thead><tr><th style={{ textAlign: "left" }}>Indicador</th><th>Valor</th></tr></thead>
             <tbody>
+              <tr><td style={{ textAlign: "left" }}>Algoritmo usado</td><td>{g.algoritmo === "jerarquico" ? "Jerárquico (Ward)" : "K-Means"}</td></tr>
               <tr><td style={{ textAlign: "left" }}>Grupos (k)</td><td>{g.k}</td></tr>
               <tr><td style={{ textAlign: "left" }}>Separación entre grupos (silhouette)</td><td>{g.silhouette}</td></tr>
-              <tr><td style={{ textAlign: "left" }}>Inercia por k</td><td>{Object.entries(g.codo_inercia).map(([k, v]) => `${k}: ${v}`).join(" · ")}</td></tr>
+              <tr><td style={{ textAlign: "left" }}>Inercia por k (K-Means)</td><td>{Object.entries(g.codo_inercia).map(([k, v]) => `${k}: ${v}`).join(" · ")}</td></tr>
+              {Object.entries(g.comparacion).map(([k, d]) => (
+                <tr key={k}>
+                  <td style={{ textAlign: "left" }}>Silhouette con k={k}</td>
+                  <td>{Object.entries(d).map(([a, v]) => `${a === "jerarquico" ? "jerárquico" : "K-Means"}: ${v ?? "descartado"}`).join(" · ")}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
           <p style={{ fontSize: "0.85rem", color: "var(--tinta-3)", marginBottom: 0 }}>
-            Con 5 productos la separación es moderada; al incorporar 15 a 20 productos
-            de MIDAGRI los grupos serán más estables (cronograma del informe).
+            "Descartado" significa que esa opción dejaba algún producto solo en su grupo.
           </p>
         </div>
       </details>

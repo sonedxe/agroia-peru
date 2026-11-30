@@ -1,49 +1,51 @@
-"""Módulo 4 — Clustering: agrupa PRODUCTOS por comportamiento de precios.
+"""Módulo 4 — Clustering: agrupa PRODUCTOS por comportamiento de su precio.
 
 Problema propio (distinto de pronosticar): ¿qué productos se comportan parecido
-en volatilidad, estacionalidad y tendencia? Sirve para hablar de riesgo.
-Features derivadas de cada serie mensual:
-  media, desviación, cv (volatilidad), pendiente de tendencia normalizada,
-  fuerza estacional, crecimiento anual medio.
-Técnica: StandardScaler + K-Means, PCA a 2D para visualizar.
-Interfaz: entrenar() / predecir() / evaluar().
+en riesgo? Datos reales: precios mensuales MIDAGRI SISAP (data/precios_midagri.csv).
+
+Medidas por producto, todas independientes del nivel de precio (un producto caro
+y uno barato con el mismo comportamiento quedan juntos):
+  - volatilidad_mensual: desviación de los cambios mes a mes (log), en %.
+  - fuerza_estacional: STL sobre log(precio); 0 = sin temporada, 1 = todo es temporada.
+  - tendencia_anual_pct: crecimiento anual medio de la tendencia log-lineal, en %.
+  - saltos_pct: % de meses con un cambio de ±20% o más (shocks tipo El Niño).
+
+Técnica: StandardScaler; se comparan K-Means y jerárquico (Ward) para k=2..6 y se
+usa la combinación con mayor silhouette. PCA a 2D solo para el mapa.
+Todo se guarda en JSON (sin pickle). Interfaz: entrenar() / predecir() / evaluar().
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
-from sklearn.cluster import KMeans
+from sklearn.cluster import AgglomerativeClustering, KMeans
 from sklearn.decomposition import PCA
 from sklearn.metrics import silhouette_score
 from sklearn.preprocessing import StandardScaler
 
+FEATURE_COLS = ["volatilidad_mensual", "fuerza_estacional", "tendencia_anual_pct", "saltos_pct"]
+K_CANDIDATOS = range(2, 7)
+ALGORITMOS = ("kmeans", "jerarquico")
+UMBRAL_SALTO = np.log(1.2)
+TOLERANCIA_SIL = 0.01  # empate técnico: se prefiere el k más chico (parsimonia)
+
 
 def features_de_serie(serie: pd.Series) -> dict:
-    y = np.asarray(serie.values, dtype=float)
-    x = np.arange(len(y))
-    pendiente = float(np.polyfit(x, y, 1)[0]) if len(y) > 1 else 0.0
-    media = float(np.mean(y))
-    desv = float(np.std(y))
-    # Fuerza estacional: dispersión de las medias mensuales / dispersión global
-    idx = pd.DatetimeIndex(serie.index)
-    medias_mes = [y[idx.month == m].mean() for m in range(1, 13)
-                  if (idx.month == m).any()]
-    fuerza_est = float(np.std(medias_mes) / (desv + 1e-9))
-    # Crecimiento anual medio (retorno log aprox.)
-    if len(y) >= 13:
-        crec = float(np.mean([(y[i] - y[i - 12]) / max(y[i - 12], 1e-9)
-                              for i in range(12, len(y))]) * 100)
-    else:
-        crec = 0.0
-    return {"media": media, "desv": desv,
-            "cv_volatilidad": float(desv / (abs(media) + 1e-9)),
-            "pendiente_norm": float(pendiente / (abs(media) + 1e-9) * 100),
-            "fuerza_estacional": fuerza_est,
-            "crec_anual_pct": crec}
+    from statsmodels.tsa.seasonal import STL
+
+    y = np.log(np.asarray(serie.values, dtype=float))
+    r = np.diff(y)
+    stl = STL(pd.Series(y, index=serie.index), period=12, robust=True).fit()
+    var_resto = np.var(stl.resid)
+    fuerza = max(0.0, 1.0 - var_resto / (np.var(stl.seasonal + stl.resid) + 1e-12))
+    pendiente_anual = np.polyfit(np.arange(len(y)) / 12.0, y, 1)[0]
+    return {"volatilidad_mensual": float(np.std(r) * 100),
+            "fuerza_estacional": float(fuerza),
+            "tendencia_anual_pct": float((np.exp(pendiente_anual) - 1) * 100),
+            "saltos_pct": float(np.mean(np.abs(r) > UMBRAL_SALTO) * 100)}
 
 
 def tabla_features(csv_path: str | Path) -> pd.DataFrame:
@@ -51,75 +53,114 @@ def tabla_features(csv_path: str | Path) -> pd.DataFrame:
     filas = []
     for prod, g in df.groupby("producto"):
         g = g.sort_values("fecha").set_index("fecha")["precio"].asfreq("MS")
-        g = g.interpolate(limit_direction="both")
-        f = features_de_serie(g)
+        f = features_de_serie(g.interpolate(limit_direction="both"))
         f["producto"] = prod
         filas.append(f)
-    return pd.DataFrame(filas).set_index("producto")
+    return pd.DataFrame(filas).set_index("producto")[FEATURE_COLS]
 
 
-FEATURE_COLS = ["media", "desv", "cv_volatilidad", "pendiente_norm",
-                "fuerza_estacional", "crec_anual_pct"]
+def _agrupar(algoritmo: str, k: int, Xs: np.ndarray, random_state: int) -> np.ndarray:
+    if algoritmo == "kmeans":
+        return KMeans(n_clusters=k, n_init=10, random_state=random_state).fit_predict(Xs)
+    return AgglomerativeClustering(n_clusters=k, linkage="ward").fit_predict(Xs)
 
 
-def entrenar(csv_path: str | Path, destino: str | Path,
-             k: int = 3, random_state: int = 42) -> dict:
+def seleccionar(Xs: np.ndarray, random_state: int = 42) -> dict:
+    """Compara algoritmos y k por silhouette.
+
+    Se descartan soluciones con algún grupo de un solo producto (un caso atípico no
+    es un comportamiento compartido; su silhouette se reporta como None) y, entre las
+    que quedan a TOLERANCIA_SIL del mejor silhouette, se elige el k más chico.
+    """
+    comparacion, candidatos = {}, []
+    for k in K_CANDIDATOS:
+        if k >= len(Xs):
+            break
+        comparacion[str(k)] = {}
+        for alg in ALGORITMOS:
+            labels = _agrupar(alg, k, Xs, random_state)
+            if np.bincount(labels).min() < 2:
+                comparacion[str(k)][alg] = None
+                continue
+            sil = float(silhouette_score(Xs, labels))
+            comparacion[str(k)][alg] = round(sil, 4)
+            candidatos.append((sil, k, alg, labels))
+    if not candidatos:
+        raise ValueError("Ninguna agrupación sin grupos de un solo producto")
+    mejor = max(c[0] for c in candidatos)
+    sil, k, alg, labels = min((c for c in candidatos if c[0] >= mejor - TOLERANCIA_SIL),
+                              key=lambda c: (c[1], -c[0]))
+    return {"silhouette": sil, "k": k, "algoritmo": alg, "labels": labels,
+            "comparacion": comparacion}
+
+
+def entrenar(csv_path: str | Path, destino: str | Path, random_state: int = 42) -> dict:
     tabla = tabla_features(csv_path)
-    X = tabla[FEATURE_COLS].values
-    scaler = StandardScaler()
-    Xs = scaler.fit_transform(X)
-    km = KMeans(n_clusters=min(k, len(tabla)), n_init=10, random_state=random_state)
-    labels = km.fit_predict(Xs)
-    pca = PCA(n_components=2, random_state=random_state)
-    pts = pca.fit_transform(Xs)
+    scaler = StandardScaler().fit(tabla.values)
+    Xs = scaler.transform(tabla.values)
+    n = len(tabla)
 
-    sil = float(silhouette_score(Xs, labels)) if len(set(labels)) > 1 else 0.0
-    # Curva del codo k=1..min(6,n)
-    codo = {}
-    for kk in range(1, min(6, len(tabla)) + 1):
-        m = KMeans(n_clusters=kk, n_init=10, random_state=random_state).fit(Xs)
-        codo[str(kk)] = round(float(m.inertia_), 2)
+    sel = seleccionar(Xs, random_state)
+    sil, algoritmo, k, labels = sel["silhouette"], sel["algoritmo"], sel["k"], sel["labels"]
+    comparacion = sel["comparacion"]
 
-    grupos = {}
-    for prod, lab in zip(tabla.index.tolist(), labels.tolist()):
-        grupos.setdefault(int(lab), []).append(prod)
+    # Renumber groups 0..k-1 by order of first appearance (stable ids).
+    mapa = {old: new for new, old in enumerate(dict.fromkeys(labels.tolist()))}
+    labels = np.array([mapa[x] for x in labels])
+    centroides = [Xs[labels == g].mean(axis=0).tolist() for g in range(k)]
 
-    metricas = {"k": int(min(k, len(tabla))), "silhouette": round(sil, 4),
-                "codo_inercia": codo, "grupos": grupos,
-                "productos": tabla.index.tolist(),
-                "pca": {p: [round(float(a), 3), round(float(b), 3)]
-                        for p, (a, b) in zip(tabla.index.tolist(), pts)}}
+    codo = {str(kk): round(float(KMeans(n_clusters=kk, n_init=10, random_state=random_state)
+                                 .fit(Xs).inertia_), 2)
+            for kk in range(1, min(6, n) + 1)}
+    pca = PCA(n_components=2, random_state=random_state).fit(Xs)
+    pts = pca.transform(Xs)
+    productos = tabla.index.tolist()
+    grupos: dict[str, list[str]] = {}
+    for prod, lab in zip(productos, labels.tolist()):
+        grupos.setdefault(str(lab), []).append(prod)
 
+    metricas = {
+        "algoritmo": algoritmo, "k": int(k), "silhouette": round(sil, 4),
+        "comparacion": comparacion, "codo_inercia": codo, "grupos": grupos,
+        "productos": productos, "features": FEATURE_COLS,
+        "pca": {p: [round(float(a), 3), round(float(b), 3)] for p, (a, b) in zip(productos, pts)},
+        "pca_varianza_explicada": [round(float(v), 3) for v in pca.explained_variance_ratio_],
+        "tabla": {p: {c: round(float(tabla.loc[p, c]), 4) for c in FEATURE_COLS} for p in productos},
+        "modelo": {"scaler_media": scaler.mean_.tolist(), "scaler_escala": scaler.scale_.tolist(),
+                   "centroides": centroides, "pca_componentes": pca.components_.tolist(),
+                   "pca_media": pca.mean_.tolist()},
+    }
     destino = Path(destino)
     destino.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"scaler": scaler, "kmeans": km, "pca": pca,
-                 "feature_cols": FEATURE_COLS, "tabla": tabla}, destino)
-    with open(destino.with_suffix(".json"), "w", encoding="utf-8") as f:
-        json.dump(metricas, f, ensure_ascii=False, indent=2)
+    destino.write_text(json.dumps(metricas, ensure_ascii=False, indent=2), encoding="utf-8")
     return metricas
 
 
 def predecir(fila_features: dict, modelo_path: str | Path) -> dict:
-    bundle = joblib.load(modelo_path)
-    X = np.array([[fila_features[c] for c in bundle["feature_cols"]]], dtype=float)
-    Xs = bundle["scaler"].transform(X)
-    lab = int(bundle["kmeans"].predict(Xs)[0])
-    p2 = bundle["pca"].transform(Xs)[0]
-    return {"grupo": lab, "pca": [round(float(p2[0]), 3), round(float(p2[1]), 3)]}
+    """Asigna un producto (sus medidas) al grupo con centroide más cercano."""
+    m = json.loads(Path(modelo_path).read_text(encoding="utf-8"))
+    mod = m["modelo"]
+    x = np.array([fila_features[c] for c in m["features"]], dtype=float)
+    xs = (x - np.array(mod["scaler_media"])) / np.array(mod["scaler_escala"])
+    dist = np.linalg.norm(np.array(mod["centroides"]) - xs, axis=1)
+    p2 = (xs - np.array(mod["pca_media"])) @ np.array(mod["pca_componentes"]).T
+    return {"grupo": int(np.argmin(dist)), "pca": [round(float(p2[0]), 3), round(float(p2[1]), 3)]}
 
 
 def evaluar(modelo_path: str | Path) -> dict:
-    bundle = joblib.load(modelo_path)
-    Xs = bundle["scaler"].transform(bundle["tabla"][bundle["feature_cols"]].values)
-    labels = bundle["kmeans"].labels_
-    return {"silhouette": round(float(silhouette_score(Xs, labels)), 4)
-            if len(set(labels)) > 1 else 0.0,
-            "inercia": round(float(bundle["kmeans"].inertia_), 2)}
+    m = json.loads(Path(modelo_path).read_text(encoding="utf-8"))
+    mod = m["modelo"]
+    X = np.array([[m["tabla"][p][c] for c in m["features"]] for p in m["productos"]])
+    Xs = (X - np.array(mod["scaler_media"])) / np.array(mod["scaler_escala"])
+    grupo_de = {p: int(g) for g, ps in m["grupos"].items() for p in ps}
+    labels = [grupo_de[p] for p in m["productos"]]
+    return {"silhouette": round(float(silhouette_score(Xs, labels)), 4), "k": m["k"],
+            "algoritmo": m["algoritmo"]}
 
 
 INTERPRETACION = """
-Guía de lectura de los grupos (se redacta con los datos reales tras entrenar):
-- Grupo de **precio estable**: CV bajo y fuerza estacional baja → menor riesgo comercial.
-- Grupo **estacional**: fuerza estacional alta → conviene programar la venta fuera del pico de oferta.
-- Grupo **volátil / al alza**: CV alto o pendiente positiva fuerte → mayor riesgo y mayor oportunidad; exige seguimiento mensual.
+Guía de lectura de los grupos:
+- **Riesgo bajo**: el precio cambia poco de un mes a otro y casi no tiene saltos bruscos.
+- **Riesgo medio**: se mueve más; si la temporada pesa, conviene programar la venta fuera del pico de oferta.
+- **Riesgo alto**: cambios mensuales grandes y saltos frecuentes (eventos como El Niño); exige seguimiento.
 """

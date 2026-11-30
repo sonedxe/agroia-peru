@@ -84,10 +84,9 @@ class RougeIn(BaseModel):
 # ---------- salud ----------
 @app.get("/api/salud")
 def salud():
-    import joblib
     grupos_tabla = None
     if GRUPOS_MODEL.exists():
-        grupos_tabla = joblib.load(GRUPOS_MODEL)["tabla"].round(3).to_dict()
+        grupos_tabla = json.loads(GRUPOS_MODEL.read_text(encoding="utf-8"))["tabla"]
     return {
         "modelos": {
             "cultivo": CULTIVO_MODEL.exists(),
@@ -167,19 +166,23 @@ def precios_todas():
 @app.get("/api/grupos")
 def grupos():
     """Grupos de riesgo con etiqueta legible y explicación en lenguaje llano."""
-    import joblib
     if not GRUPOS_MODEL.exists():
         raise HTTPException(404, "Modelo de grupos no entrenado")
-    m = _json("kmeans_grupos.json")
-    tabla = joblib.load(GRUPOS_MODEL)["tabla"]
+    m = _json(GRUPOS_MODEL.name)
+    tabla = m.pop("tabla")
+    m.pop("modelo", None)
     detalle, stats = {}, {}
+
+    def promedio(prods, col):
+        return sum(tabla[p][col] for p in prods) / len(prods)
+
     for gid, prods in m["grupos"].items():
-        sub = tabla.loc[[p for p in prods if p in tabla.index]]
         stats[gid] = {
-            "volatilidad": float(sub["cv_volatilidad"].mean()),
-            "estacionalidad": float(sub["fuerza_estacional"].mean()),
-            "tendencia": float(sub["pendiente_norm"].mean()),
-            "n": len(sub),
+            "volatilidad": promedio(prods, "volatilidad_mensual"),
+            "estacionalidad": promedio(prods, "fuerza_estacional"),
+            "tendencia": promedio(prods, "tendencia_anual_pct"),
+            "saltos": promedio(prods, "saltos_pct"),
+            "n": len(prods),
         }
     orden = sorted(stats, key=lambda g: stats[g]["volatilidad"])
     NIVELES = ["Riesgo bajo", "Riesgo medio", "Riesgo alto"]
@@ -189,26 +192,28 @@ def grupos():
             nivel = 0
         else:
             nivel = round(i * (len(NIVELES) - 1) / (len(orden) - 1))
-        var = round(s["volatilidad"] * 100, 1)
+        var = round(s["volatilidad"], 1)
         est = round(s["estacionalidad"] * 100, 1)
+        saltos = round(s["saltos"], 1)
         if nivel == 0:
-            explica = (f"Su precio cambia poco de un mes a otro: variación media de "
-                       f"{var}% y temporada de {est}%. Es el grupo más seguro para "
-                       f"planificar la venta.")
+            explica = (f"Su precio cambia poco de un mes a otro: en promedio {var}%, con "
+                       f"saltos bruscos (±20% o más) en solo {saltos}% de los meses. Es el "
+                       f"grupo más seguro para planificar la venta.")
         elif nivel == len(NIVELES) - 1:
-            explica = (f"Es el grupo que más se mueve: variación media de {var}% y "
-                       f"temporada de {est}%. Conviene vender por partes y revisar el "
-                       f"precio cada semana.")
+            explica = (f"Es el grupo que más se mueve: en promedio {var}% de un mes a otro "
+                       f"y saltos bruscos en {saltos}% de los meses. Conviene vender por "
+                       f"partes y revisar el precio cada semana.")
         else:
-            explica = (f"Se mueve bastante: variación media de {var}% y temporada de "
-                       f"{est}%. Buena parte del cambio se repite cada año, así que "
-                       f"conviene programar la venta fuera del pico de oferta.")
+            explica = (f"Se mueve bastante: en promedio {var}% de un mes a otro; la "
+                       f"temporada explica {est}% de sus cambios, así que conviene "
+                       f"programar la venta fuera del pico de oferta.")
         detalle[gid] = {
             "etiqueta": NIVELES[nivel],
             "explicacion": explica,
             "variacion_media_pct": var,
             "estacionalidad_pct": est,
             "tendencia_anual_pct": round(s["tendencia"], 1),
+            "saltos_pct": saltos,
             "productos": m["grupos"][gid],
         }
     m["detalle"] = detalle

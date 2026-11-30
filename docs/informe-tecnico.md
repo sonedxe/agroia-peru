@@ -53,7 +53,7 @@ API (FastAPI):                13 endpoints /api/* + validación + Swagger en /do
   predecir / pronosticar / resumir + métricas + estado de modelos
 Módulos de IA (src/, interfaz entrenar/predecir/evaluar):
   rf_cultivo.pkl | sarima_<prod>.pkl | hojas_sklearn.pkl (+h5 opcional)
-  kmeans_grupos.pkl | textrank (sin modelo, algorítmico)
+  grupos.json | textrank (sin modelo, algorítmico)
 Datos y artefactos:           /data (CSV, TXT, PDFs) + /models (.pkl/.json)
 ```
 
@@ -151,16 +151,32 @@ Límite: fotos de laboratorio; en campo el rendimiento baja. MobileNetV2 con
 fine-tuning queda como mejora en Colab con GPU.
 
 ### 3.4 Clustering (`src/grupos.py`, `scripts/train_grupos.py`)
-Problema propio, distinto de pronosticar: agrupar productos por volatilidad,
-estacionalidad y tendencia para hablar de riesgo. Seis features derivadas por
-serie (media, desviación, CV, pendiente normalizada, fuerza estacional,
-crecimiento anual). StandardScaler, K-Means con k=3 y PCA a 2D.
+Problema propio, distinto de pronosticar: agrupar productos por **comportamiento
+de su precio** para hablar de riesgo comercial. Datos reales: los 22 productos
+de MIDAGRI SISAP (2010–2026).
 
-Resultados: silhouette **0.28** (separación moderada con n=5) y codo en k=3
-(inercia 30.0, 15.7, 3.9, 1.0, 0.0). Grupos: arroz estable; papa, cebolla y
-tomate estacionales; palta volátil de media alta. La lectura de riesgo es
-coherente con la volatilidad observada. Límite: con 15 a 20 productos MIDAGRI
-los grupos serán más robustos (cronograma S15).
+**Cuatro medidas por producto, independientes del nivel de precio** (un producto
+caro y uno barato con el mismo comportamiento quedan juntos):
+volatilidad mensual (desviación de los cambios mes a mes en log), fuerza estacional
+(descomposición STL sobre log del precio), tendencia anual (%) y frecuencia de
+saltos (% de meses con cambios de ±20% o más). StandardScaler y PCA a 2D para el mapa.
+
+**Selección del modelo:** se comparan K-Means y jerárquico (Ward) para k=2..6 por
+silhouette. Se descartan soluciones con algún grupo de un solo producto (un caso
+atípico no es un comportamiento compartido) y, ante un empate técnico (≤0.01), se
+prefiere el k más chico. Resultado: **jerárquico (Ward), k=3, silhouette 0.4283**
+(antes: K-Means k=3 fijo, 0.29). Comparación: k=2: K-Means 0.355, Ward 0.355 · k=3: K-Means 0.4242, Ward 0.4283 · k=4: K-Means —, Ward — · k=5: K-Means —, Ward — · k=6: K-Means —, Ward —.
+
+| Riesgo | Productos | Lectura |
+|---|---|---|
+| Riesgo bajo | arroz, frijol, garbanzo, lenteja, maiz, manzana, platano, yuca | cambio mensual 7.6%, temporada 17.6%, saltos 2.7% |
+| Riesgo medio | melon, naranja, palta, papaya, sandia, uva | cambio mensual 15.5%, temporada 67.8%, saltos 23.7% |
+| Riesgo alto | ajo, camote, cebolla, limon, mango, papa, tomate, zanahoria | cambio mensual 23.3%, temporada 29.1%, saltos 40.8% |
+
+Lectura agronómica: granos y menestras (almacenables) son los más estables; las
+frutas se mueven mucho pero en su mayor parte por temporada (se puede planificar);
+hortalizas perecibles y limón tienen saltos bruscos frecuentes. Límite: con 22
+productos los grupos dependen de qué productos se incluyan.
 
 ### 3.5 Resumen (`src/resumen.py`)
 TextRank extractivo sin dependencias pesadas (TF-IDF, similitud coseno, PageRank
@@ -208,8 +224,8 @@ licencias de pago.
 
 Fotos de laboratorio contra fotos de campo. Dataset de cultivos de origen indio.
 Precios sensibles a eventos externos. Resumen solo extractivo. Conexión
-Cultivo→Precios completa solo para cultivos con serie en la demo. Clustering con
-n=5 hasta incorporar más productos MIDAGRI.
+Cultivo→Precios solo para los 14 cultivos con precio mayorista en Lima. Grupos
+de riesgo calculados sobre 22 productos.
 
 ## 8. Cronograma y reparto (5 integrantes)
 

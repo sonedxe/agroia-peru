@@ -9,7 +9,7 @@ MODELS = BASE / "models"
 
 CULTIVO_MODEL = MODELS / "rf_cultivo.pkl"
 PRECIOS_RESUMEN = MODELS / "precios_metricas.json"
-GRUPOS_MODEL = MODELS / "kmeans_grupos.pkl"
+GRUPOS_MODEL = MODELS / "grupos.json"
 HOJAS_MODEL = MODELS / "mobilenet_hojas.h5"
 
 # Hilo conductor: cultivos del recomendador -> productos con serie de precios

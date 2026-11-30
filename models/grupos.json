@@ -1,0 +1,377 @@
+{
+  "algoritmo": "jerarquico",
+  "k": 3,
+  "silhouette": 0.4283,
+  "comparacion": {
+    "2": {
+      "kmeans": 0.355,
+      "jerarquico": 0.355
+    },
+    "3": {
+      "kmeans": 0.4242,
+      "jerarquico": 0.4283
+    },
+    "4": {
+      "kmeans": null,
+      "jerarquico": null
+    },
+    "5": {
+      "kmeans": null,
+      "jerarquico": null
+    },
+    "6": {
+      "kmeans": null,
+      "jerarquico": null
+    }
+  },
+  "codo_inercia": {
+    "1": 88.0,
+    "2": 52.01,
+    "3": 30.22,
+    "4": 23.05,
+    "5": 17.24,
+    "6": 12.84
+  },
+  "grupos": {
+    "0": [
+      "ajo",
+      "camote",
+      "cebolla",
+      "limon",
+      "mango",
+      "papa",
+      "tomate",
+      "zanahoria"
+    ],
+    "1": [
+      "arroz",
+      "frijol",
+      "garbanzo",
+      "lenteja",
+      "maiz",
+      "manzana",
+      "platano",
+      "yuca"
+    ],
+    "2": [
+      "melon",
+      "naranja",
+      "palta",
+      "papaya",
+      "sandia",
+      "uva"
+    ]
+  },
+  "productos": [
+    "ajo",
+    "arroz",
+    "camote",
+    "cebolla",
+    "frijol",
+    "garbanzo",
+    "lenteja",
+    "limon",
+    "maiz",
+    "mango",
+    "manzana",
+    "melon",
+    "naranja",
+    "palta",
+    "papa",
+    "papaya",
+    "platano",
+    "sandia",
+    "tomate",
+    "uva",
+    "yuca",
+    "zanahoria"
+  ],
+  "features": [
+    "volatilidad_mensual",
+    "fuerza_estacional",
+    "tendencia_anual_pct",
+    "saltos_pct"
+  ],
+  "pca": {
+    "ajo": [
+      1.334,
+      0.526
+    ],
+    "arroz": [
+      -2.314,
+      0.246
+    ],
+    "camote": [
+      -0.199,
+      -0.122
+    ],
+    "cebolla": [
+      1.748,
+      0.768
+    ],
+    "frijol": [
+      -1.717,
+      -0.479
+    ],
+    "garbanzo": [
+      -2.275,
+      0.324
+    ],
+    "lenteja": [
+      -1.532,
+      1.397
+    ],
+    "limon": [
+      2.518,
+      0.132
+    ],
+    "maiz": [
+      -1.408,
+      0.376
+    ],
+    "mango": [
+      3.105,
+      0.578
+    ],
+    "manzana": [
+      -1.316,
+      0.201
+    ],
+    "melon": [
+      0.124,
+      -1.3
+    ],
+    "naranja": [
+      0.5,
+      -1.676
+    ],
+    "palta": [
+      1.121,
+      -1.182
+    ],
+    "papa": [
+      0.536,
+      0.947
+    ],
+    "papaya": [
+      -0.467,
+      -1.304
+    ],
+    "platano": [
+      -1.082,
+      1.536
+    ],
+    "sandia": [
+      -0.803,
+      -2.209
+    ],
+    "tomate": [
+      1.313,
+      1.506
+    ],
+    "uva": [
+      0.753,
+      -1.286
+    ],
+    "yuca": [
+      -0.921,
+      0.889
+    ],
+    "zanahoria": [
+      0.981,
+      0.132
+    ]
+  },
+  "pca_varianza_explicada": [
+    0.549,
+    0.275
+  ],
+  "tabla": {
+    "ajo": {
+      "volatilidad_mensual": 23.0987,
+      "fuerza_estacional": 0.2507,
+      "tendencia_anual_pct": 3.839,
+      "saltos_pct": 41.2935
+    },
+    "arroz": {
+      "volatilidad_mensual": 3.5027,
+      "fuerza_estacional": 0.0713,
+      "tendencia_anual_pct": 2.5022,
+      "saltos_pct": 0.0
+    },
+    "camote": {
+      "volatilidad_mensual": 17.0419,
+      "fuerza_estacional": 0.1634,
+      "tendencia_anual_pct": 2.0142,
+      "saltos_pct": 23.8806
+    },
+    "cebolla": {
+      "volatilidad_mensual": 26.7318,
+      "fuerza_estacional": 0.2158,
+      "tendencia_anual_pct": 4.152,
+      "saltos_pct": 43.7811
+    },
+    "frijol": {
+      "volatilidad_mensual": 7.0546,
+      "fuerza_estacional": 0.2957,
+      "tendencia_anual_pct": 2.0503,
+      "saltos_pct": 2.4876
+    },
+    "garbanzo": {
+      "volatilidad_mensual": 4.5076,
+      "fuerza_estacional": 0.0237,
+      "tendencia_anual_pct": 2.4108,
+      "saltos_pct": 0.4975
+    },
+    "lenteja": {
+      "volatilidad_mensual": 9.209,
+      "fuerza_estacional": 0.0,
+      "tendencia_anual_pct": 4.618,
+      "saltos_pct": 1.99
+    },
+    "limon": {
+      "volatilidad_mensual": 30.7331,
+      "fuerza_estacional": 0.4084,
+      "tendencia_anual_pct": 3.7182,
+      "saltos_pct": 50.7463
+    },
+    "maiz": {
+      "volatilidad_mensual": 11.403,
+      "fuerza_estacional": 0.152,
+      "tendencia_anual_pct": 3.1399,
+      "saltos_pct": 0.995
+    },
+    "mango": {
+      "volatilidad_mensual": 26.5182,
+      "fuerza_estacional": 0.8215,
+      "tendencia_anual_pct": 6.9511,
+      "saltos_pct": 51.7413
+    },
+    "manzana": {
+      "volatilidad_mensual": 7.2624,
+      "fuerza_estacional": 0.389,
+      "tendencia_anual_pct": 4.0532,
+      "saltos_pct": 2.4876
+    },
+    "melon": {
+      "volatilidad_mensual": 15.9148,
+      "fuerza_estacional": 0.5887,
+      "tendencia_anual_pct": 1.6769,
+      "saltos_pct": 23.3831
+    },
+    "naranja": {
+      "volatilidad_mensual": 15.7821,
+      "fuerza_estacional": 0.8272,
+      "tendencia_anual_pct": 2.1121,
+      "saltos_pct": 24.8756
+    },
+    "palta": {
+      "volatilidad_mensual": 17.0202,
+      "fuerza_estacional": 0.8823,
+      "tendencia_anual_pct": 3.482,
+      "saltos_pct": 31.8408
+    },
+    "papa": {
+      "volatilidad_mensual": 17.5434,
+      "fuerza_estacional": 0.229,
+      "tendencia_anual_pct": 4.727,
+      "saltos_pct": 30.3483
+    },
+    "papaya": {
+      "volatilidad_mensual": 15.4902,
+      "fuerza_estacional": 0.3434,
+      "tendencia_anual_pct": 0.3668,
+      "saltos_pct": 20.8955
+    },
+    "platano": {
+      "volatilidad_mensual": 7.2285,
+      "fuerza_estacional": 0.2679,
+      "tendencia_anual_pct": 6.3734,
+      "saltos_pct": 3.9801
+    },
+    "sandia": {
+      "volatilidad_mensual": 11.9393,
+      "fuerza_estacional": 0.6533,
+      "tendencia_anual_pct": 0.053,
+      "saltos_pct": 11.9403
+    },
+    "tomate": {
+      "volatilidad_mensual": 22.5633,
+      "fuerza_estacional": 0.0807,
+      "tendencia_anual_pct": 5.1136,
+      "saltos_pct": 42.4658
+    },
+    "uva": {
+      "volatilidad_mensual": 16.6183,
+      "fuerza_estacional": 0.7708,
+      "tendencia_anual_pct": 2.6648,
+      "saltos_pct": 29.3532
+    },
+    "yuca": {
+      "volatilidad_mensual": 10.2842,
+      "fuerza_estacional": 0.2105,
+      "tendencia_anual_pct": 4.5925,
+      "saltos_pct": 9.4527
+    },
+    "zanahoria": {
+      "volatilidad_mensual": 22.1747,
+      "fuerza_estacional": 0.1587,
+      "tendencia_anual_pct": 2.4844,
+      "saltos_pct": 41.791
+    }
+  },
+  "modelo": {
+    "scaler_media": [
+      15.437369472542025,
+      0.3547222724359048,
+      3.3225244843196435,
+      22.283043066114015
+    ],
+    "scaler_escala": [
+      7.418266564458173,
+      0.27180856806406467,
+      1.6816985821780914,
+      17.496291976471397
+    ],
+    "centroides": [
+      [
+        1.0599870290644253,
+        -0.23437683773212248,
+        0.477149953616263,
+        1.0558201321079916
+      ],
+      [
+        -1.0623587842360611,
+        -0.656576488147168,
+        0.23489685500750507,
+        -1.117192413366203
+      ],
+      [
+        0.0031623402288471028,
+        1.1879377678390541,
+        -0.9493957448316911,
+        0.08182970834428126
+      ]
+    ],
+    "pca_componentes": [
+      [
+        0.6464662091009902,
+        0.31035899684147394,
+        0.23151287452044722,
+        0.6573891712687608
+      ],
+      [
+        0.033957619393462236,
+        -0.6520723089949789,
+        0.7573564028655575,
+        0.007737116105383635
+      ]
+    ],
+    "pca_media": [
+      -1.4634758051877063e-16,
+      9.083642928751281e-17,
+      -7.065055611250996e-17,
+      -1.2111523905001707e-16
+    ]
+  }
+}

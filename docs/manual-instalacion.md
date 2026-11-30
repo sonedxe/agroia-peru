@@ -34,7 +34,7 @@ python scripts/make_demo_data.py
 # 5. Entrenar módulos rápidos (sin GPU, ~1–2 minutos en total)
 python scripts/train_cultivo.py    # → models/rf_cultivo.pkl + .json
 python scripts/train_precios.py    # → models/precios_<producto>.json (varios minutos)
-python scripts/train_grupos.py     # → models/kmeans_grupos.pkl + .json
+python scripts/train_grupos.py     # → models/grupos.json
 
 # 6. Ejecutar la aplicación
 Opción A (recomendada): `bash start.sh` — crea el venv, instala, genera datos,
@@ -52,7 +52,7 @@ Abren: frontend `http://localhost:5173` · API y docs Swagger `http://localhost:
 ## 3. Verificación de la instalación
 
 - Al abrir la app, la sección **Inicio** muestra el estado de los modelos:
-  `rf_cultivo.pkl ✅`, `sarima_*.pkl ✅`, `kmeans_grupos.pkl ✅`,
+  `rf_cultivo.pkl ✅`, `sarima_*.pkl ✅`, `grupos.json ✅`,
   `mobilenet_hojas.h5 ⏳ pendiente` (esperado en el avance).
 - Prueba rápida: en **Cultivo**, acepta los valores por defecto y pulsa
   *Recomendar cultivo* → debe responder un cultivo con su confianza.
@@ -96,6 +96,6 @@ entrenar("data/plantvillage", "models/mobilenet_hojas.h5",
 
 ```
 data/    cultivo_recomendacion.csv (2200×8) · precios_midagri.csv (real, 22 productos 2010–2026 (hasta octubre)) · boletin_*.txt
-models/  rf_cultivo.pkl/.json · sarima_<prod>.pkl/.json · kmeans_grupos.pkl/.json
+models/  rf_cultivo.pkl/.json · sarima_<prod>.pkl/.json · grupos.json
          mobilenet_hojas.h5 (pendiente, Colab)
 ```

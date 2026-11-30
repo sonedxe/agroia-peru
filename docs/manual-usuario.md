@@ -32,10 +32,11 @@ y gráficos.
    la app usa el que menos se equivocó en ese producto y lo marca como "usado".
 
 ### Paso 3 — Grupos: ¿qué riesgo tiene mi producto? 🗂️
-1. Ve a **Grupos**: verás 3 grupos con su etiqueta de riesgo.
-   - **Estable** (ej. arroz): volatilidad baja → menor riesgo comercial.
-   - **Estacional** (ej. papa, cebolla, tomate): conviene vender fuera del pico de oferta.
-   - **Volátil** (ej. palta): más riesgo y más oportunidad; vigilar cada mes.
+1. Ve a **Grupos**: verás 3 grupos con su etiqueta de riesgo (calculados con precios reales).
+   - **Riesgo bajo** (ej. arroz, menestras): el precio cambia poco de un mes a otro.
+   - **Riesgo medio** (ej. palta, uva, naranja): se mueve bastante, pero sobre todo por
+     temporada; conviene vender fuera del pico de oferta.
+   - **Riesgo alto** (ej. limón, cebolla, papa): saltos bruscos frecuentes; vigilar cada semana.
 2. Si vienes del Paso 1, la app marca **en qué grupo cae tu cultivo**.
 3. El gráfico de puntos muestra qué productos se comportan parecido.
 
