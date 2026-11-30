@@ -1,0 +1,136 @@
+{
+  "producto": "manzana",
+  "baseline": {
+    "mae": 0.5258,
+    "rmse": 0.6996,
+    "mape": 13.31
+  },
+  "sarima": {
+    "mae": 0.2114,
+    "rmse": 0.2591,
+    "mape": 5.45
+  },
+  "n_obs": 94,
+  "order": [
+    0,
+    1,
+    1
+  ],
+  "seasonal_order": [
+    0,
+    1,
+    1,
+    12
+  ],
+  "aic": 1.15,
+  "ordenes_probadas": [
+    {
+      "order": [
+        1,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        1,
+        1,
+        1,
+        12
+      ],
+      "aic": 8.59,
+      "estable": true
+    },
+    {
+      "order": [
+        1,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "aic": 2.41,
+      "estable": true
+    },
+    {
+      "order": [
+        0,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        1,
+        1,
+        1,
+        12
+      ],
+      "aic": 8.58,
+      "estable": true
+    },
+    {
+      "order": [
+        0,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "aic": 1.15,
+      "estable": true
+    },
+    {
+      "order": [
+        1,
+        1,
+        0
+      ],
+      "seasonal_order": [
+        1,
+        1,
+        1,
+        12
+      ],
+      "aic": 18.55,
+      "estable": true
+    },
+    {
+      "order": [
+        1,
+        1,
+        0
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "aic": 10.04,
+      "estable": true
+    },
+    {
+      "order": [
+        1,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        1,
+        1,
+        1,
+        12
+      ],
+      "aic": 8.59,
+      "estable": true
+    }
+  ],
+  "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
+  "train_fin": "2025-10-01",
+  "test_inicio": "2025-11-01"
+}

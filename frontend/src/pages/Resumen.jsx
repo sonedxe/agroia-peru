@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FileText, Upload } from "lucide-react";
 import { api } from "../lib/api";
+import { VLink } from "../lib/Nav";
 import Estado from "../lib/Estado";
+import { useFlujo } from "../flujo";
 
 export default function Resumen() {
+  const { limpiar } = useFlujo();
   const [fuente, setFuente] = useState("texto");
   const [texto, setTexto] = useState("");
   const [n, setN] = useState(3);
@@ -13,6 +16,9 @@ export default function Resumen() {
   const [ref, setRef] = useState("");
   const [cand, setCand] = useState("");
   const [rouge, setRouge] = useState(null);
+  const resRef = useRef(null);
+
+  const enfocarResultado = () => setTimeout(() => resRef.current?.focus(), 60);
 
   const cargarEjemplo = async () => {
     try { const e = await api.ejemplo(); setTexto(e.texto); setFuente("texto"); }
@@ -22,7 +28,7 @@ export default function Resumen() {
   const resumir = async () => {
     if (!texto.trim()) { setErr("Pega o carga un texto primero."); return; }
     setCargando(true); setErr(""); setR(null);
-    try { setR(await api.resumir(texto, n)); }
+    try { const out = await api.resumir(texto, n); setR(out); enfocarResultado(); }
     catch (e) { setErr(e.message); }
     finally { setCargando(false); }
   };
@@ -30,7 +36,7 @@ export default function Resumen() {
   const subirPdf = async (f) => {
     if (!f) return;
     setCargando(true); setErr(""); setR(null);
-    try { setR(await api.resumirPdf(f, 5)); }
+    try { const out = await api.resumirPdf(f, n); setR(out); enfocarResultado(); }
     catch (e) { setErr(e.message); }
     finally { setCargando(false); }
   };
@@ -76,6 +82,8 @@ export default function Resumen() {
           <input id="pdf-boletin" name="pdf" type="file" accept=".pdf"
             onChange={(e) => subirPdf(e.target.files[0])} />
           <span className="ayuda">Si el PDF es una foto escaneada sin texto, no se puede leer.</span>
+          <label className="campo" htmlFor="rg-frases-pdf">¿Cuántas frases quieres? <b>{n}</b></label>
+          <input type="range" id="rg-frases-pdf" name="frases-pdf" min="2" max="8" value={n} onChange={(e) => setN(+e.target.value)} />
         </div>
       )}
 
@@ -83,17 +91,31 @@ export default function Resumen() {
       {cargando && fuente === "pdf" && <div className="skeleton" aria-label="Resumiendo PDF" />}
 
       {r && (
-        <section className="respuesta" aria-live="polite">
+        <section className="respuesta" ref={resRef} tabIndex="-1" aria-live="polite">
           <div className="rotulo">Resumen · {r.n_origen} frases originales</div>
           <h2>Lo esencial, en {r.n_resumen} frases</h2>
           <ul className="frase" style={{ color: "#e6f0e8", fontSize: "1.02rem", lineHeight: 1.7 }}>
-            {r.frases.map((f, i) => <li key={i}>{f}</li>)}
+            {r.frases.map((f, i) => (
+              <li key={i}>
+                {f === r.recomendacion ? <b>Qué hacer: {f}</b> : f}
+              </li>
+            ))}
           </ul>
           <div className="cifras">
             <div><span className="v">{r.n_origen}</span><span className="k">Frases en el documento</span></div>
             <div><span className="v">{r.n_resumen}</span><span className="k">Frases en el resumen</span></div>
-            <div><span className="v">{Math.round((r.n_resumen / r.n_origen) * 100)}%</span><span className="k">Del texto original conservado</span></div>
+            <div><span className="v">{r.n_origen} → {r.n_resumen}</span><span className="k">Frases del documento → del resumen</span></div>
           </div>
+          {r.productos?.length > 0 && (
+            <p style={{ marginTop: "0.7rem", fontSize: "0.9rem", color: "#e6f0e8" }}>
+              Productos mencionados: <b>{r.productos.join(" · ")}</b>
+            </p>
+          )}
+          {r.palabras_clave?.length > 0 && (
+            <p style={{ marginTop: "0.8rem", fontSize: "0.85rem", color: "#cfe3d5" }}>
+              Temas del boletín: {r.palabras_clave.slice(0, 6).join(" · ")}
+            </p>
+          )}
         </section>
       )}
 
@@ -126,7 +148,7 @@ export default function Resumen() {
 
       <div className="siguiente">
         <div className="txt"><b>Terminaste el recorrido.</b> Puedes volver a tu terreno con otra condición y comparar.</div>
-        <a className="btn sec" href="/cultivo">Empezar de nuevo</a>
+        <VLink className="btn sec" to="/cultivo" onClick={() => limpiar()}>Empezar de nuevo</VLink>
       </div>
     </div>
   );

@@ -63,8 +63,14 @@ export default function Precios() {
       <header className="cabeza">
         <h1>¿A cuánto voy a vender?</h1>
         <p className="proposito">
-          Pronóstico del precio mayorista por kilogramo para los próximos meses,
-          con el rango donde probablemente caiga el precio real.
+          Pronóstico del precio mayorista por kilogramo para los meses siguientes al
+          último dato de la serie (octubre 2026), con el rango donde probablemente
+          caiga el precio real. La serie histórica 2019–2026 tiene estructura MIDAGRI
+          y valores de referencia de los boletines incluidos.
+        </p>
+        <p style={{ fontSize: "0.88rem", color: "var(--tinta-2)", marginTop: "0.3rem" }}>
+          Es precio <b>mayorista de Lima (GMML)</b>, por kilo y sin flete, comisión ni merma:
+          lo que te queda en chacra es menor.
         </p>
       </header>
 
@@ -75,8 +81,13 @@ export default function Precios() {
             onChange={(e) => { setProducto(e.target.value); setManual(true); }}>
             {prods.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
+          {!cultivo && (
+            <span className="ayuda">
+              No elegiste cultivo: mostramos <b>papa</b> como ejemplo. Puedes cambiarlo arriba.
+            </span>
+          )}
           {!manual && cultivo?.producto_serie && (
-            <span className="ayuda">Elegido por ti en Cultivo: {cultivo.producto_serie}.</span>
+            <span className="ayuda">Elegido por ti en Cultivo: {cultivo.cultivo_es || cultivo.cultivo} (precios de {cultivo.producto_serie}).</span>
           )}
           {manual && cultivo?.producto_serie && producto !== cultivo.producto_serie && (
             <span className="ayuda">Estás explorando otro producto distinto al de tu cultivo.</span>
@@ -108,24 +119,24 @@ export default function Precios() {
               <div><span className="v">S/ {resumen.primero.pronostico.toFixed(2)}</span><span className="k">Precio más probable · {resumen.mes}</span></div>
               <div><span className="v">S/ {resumen.ultimo.pronostico.toFixed(2)}</span><span className="k">Proyectado a {resumen.mesFin}</span></div>
               <div>
-                <span className="v">{met ? `${met.sarima.mape}%` : "—"}</span>
-                <span className="k">Error promedio del modelo en la prueba</span>
+                <span className="v">{met ? `± S/ ${met.sarima.mae.toFixed(2)}` : "—"}</span>
+                <span className="k">Error típico del pronóstico por kilo</span>
               </div>
             </div>
             <div className="acciones">
-              <VLink to="/grupos">Ver el riesgo de {producto} <ArrowRight aria-hidden="true" /></VLink>
+              <VLink to={{ pathname: "/grupos", search: `?producto=${encodeURIComponent(producto)}` }}>Ver el riesgo de {producto} <ArrowRight aria-hidden="true" /></VLink>
             </div>
           </section>
 
           <div className="tarjeta">
             <div className="fila-titulo">
               <h3>Precio por kilo: historia y pronóstico</h3>
-              <span className="nota">Soles por kg · datos de demostración</span>
+              <span className="nota">Soles por kg · precios de referencia (ver informe §4)</span>
             </div>
             <ResponsiveContainer width="100%" height={300}>
               <ComposedChart data={datos.puntos} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                 <CartesianGrid stroke="#e6e0cf" vertical={false} />
-                <XAxis dataKey="mes" tickFormatter={corto} tick={{ fontSize: 11, fill: "#5f6f66" }} interval={2} axisLine={{ stroke: "#ded7c5" }} tickLine={false} />
+                <XAxis dataKey="mes" tickFormatter={corto} tick={{ fontSize: 11, fill: "#5f6f66" }} minTickGap={28} axisLine={{ stroke: "#ded7c5" }} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: "#5f6f66" }} axisLine={false} tickLine={false} domain={["auto", "auto"]} />
                 <Tooltip
                   labelFormatter={corto}
@@ -148,7 +159,7 @@ export default function Precios() {
               </ComposedChart>
             </ResponsiveContainer>
             <p className="silencio" style={{ marginBottom: 0 }}>
-              Línea verde: precios ya ocurridos. Línea punteada: pronóstico. Franja: rango probable (95%).
+              Línea verde: precios ya ocurridos. Línea punteada: pronóstico. Franja: banda empírica ±1.96·RMSE del test (no es un IC calibrado).
             </p>
           </div>
 
@@ -188,7 +199,7 @@ export default function Precios() {
 
       <div className="siguiente">
         <div className="txt"><b>Siguiente paso:</b> ver si el precio de {producto} es estable o riesgoso.</div>
-        <VLink className="btn sec" to="/grupos"><Layers aria-hidden="true" />Ir a Grupos</VLink>
+        <VLink className="btn sec" to={{ pathname: "/grupos", search: `?producto=${encodeURIComponent(producto)}` }}><Layers aria-hidden="true" />Ir a Grupos</VLink>
       </div>
     </div>
   );

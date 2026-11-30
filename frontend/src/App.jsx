@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Sprout, ChartLine, FileText, Layers, Leaf, Wheat } from "lucide-react";
 import { api } from "./lib/api";
-import { useFlujo } from "./flujo";
+import { useFlujo, BotonLimpiarCultivo } from "./flujo";
 import { VLink, VNavLink } from "./lib/Nav";
 import Estado from "./lib/Estado";
 
@@ -22,12 +22,11 @@ function Pasos({ actual }) {
         {PASOS.map(([to, label], i) => (
           <li key={to}>
             <VNavLink
-              to={to.slice(1)}
-              className={i < idx ? "hecho" : ""}
+              to={to}
               {...(i === idx ? { "aria-current": "step" } : {})}
               aria-label={`Paso ${i + 1}: ${label}`}
             >
-              <span className="num" aria-hidden="true">{i < idx ? "✓" : i + 1}</span>
+              <span className="num" aria-hidden="true">{i + 1}</span>
               {label}
             </VNavLink>
           </li>
@@ -42,8 +41,13 @@ export default function App() {
   const loc = useLocation();
   const [backend, setBackend] = useState("cargando");
 
-  useEffect(() => {
+  const revisarBackend = () => {
+    setBackend("cargando");
     api.salud().then(() => setBackend("ok")).catch(() => setBackend("caido"));
+  };
+
+  useEffect(() => {
+    revisarBackend();
   }, [loc.pathname]);
 
   return (
@@ -56,13 +60,16 @@ export default function App() {
           </VLink>
           <Pasos actual={loc.pathname} />
           {cultivo ? (
-            <VLink to="/precios" className="chip-cultivo" title="Ver el precio de este cultivo">
-              <Wheat aria-hidden="true" size={14} />
-              {cultivo.cultivo} · {Math.round(cultivo.confianza * 100)}%
-            </VLink>
+            <>
+              <VLink to="/precios" className="chip-cultivo" title="Ver el precio de este cultivo">
+                <Wheat aria-hidden="true" size={14} />
+                {cultivo.cultivo_es || cultivo.cultivo} · {Math.round(cultivo.confianza * 100)}%
+              </VLink>
+              <BotonLimpiarCultivo className="chip-cultivo" />
+            </>
           ) : (
             <span className="chip-cultivo" style={{ background: "transparent", borderColor: "var(--linea-fuerte)", color: "var(--tinta-3)", fontWeight: 500 }}>
-              Sin cultivo elegido
+              Aún sin cultivo
             </span>
           )}
         </div>
@@ -70,14 +77,21 @@ export default function App() {
       <main>
         {backend === "caido" && (
           <Estado tipo="fallo" titulo="No hay conexión con el servidor">
-            Ejecuta <span className="mono">uvicorn backend.main:app --port 8000</span> en la raíz del proyecto y recarga.
+            No hay conexión con el servidor. Revisa que el backend esté encendido y pulsa Reintentar.
+            <div style={{ marginTop: "0.6rem" }}>
+              <button type="button" className="btn sec" onClick={revisarBackend}>
+                Reintentar
+              </button>
+            </div>
           </Estado>
         )}
         <Outlet />
         <footer className="pie">
-          AgroIA Perú · Software Inteligente, avance Semana 14 · Datos de demostración
-          con estructura MIDAGRI/PlantVillage, declarados en el informe ·
-          Los resultados orientan la decisión; no sustituyen a un técnico.
+          AgroIA Perú · Software Inteligente, Trabajo Final · Datos: cultivo real
+          Kaggle, hojas reales PlantVillage y precios de referencia con estructura
+          MIDAGRI, declarados en el informe · Los resultados orientan la decisión;
+          no sustituyen a un técnico. ·{" "}
+          <VLink to="/historial">Registro de actividad</VLink>
         </footer>
       </main>
     </>

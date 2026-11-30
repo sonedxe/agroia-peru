@@ -1,10 +1,15 @@
 """Módulo 3 — Imágenes: clasifica enfermedades en hojas (fotos reales).
 
+Cobertura especializada (25 clases de 5 cultivos, PlantVillage):
+  tomate 9 enfermedades + sana, manzana 3 + sana, uva 3 + sana,
+  maíz 3 + sana, papa 2 + sana. El resto de cultivos se declara
+  "próximamente": no se inventa diagnóstico para lo que no se entrenó.
+
 Cadena de modelos (prioridad explícita):
   1. `models/mobilenet_hojas.h5` (MobileNetV2, solo si tensorflow es importable)
   2. `models/hojas_sklearn.pkl` (sklearn sobre HSV+LBP entrenado con subset
      PlantVillage real — scripts/train_hojas.py). ES EL MODELO PRINCIPAL LOCAL.
-  3. Demo heurístico (etiquetado; no es diagnóstico).
+  3. Heurístico etiquetado (solo si no hay ningún modelo instalado).
 
 Umbral de confianza: 0.70 — por debajo se responde
 "no estoy seguro, consulta a un técnico".
@@ -16,16 +21,67 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-# Español UI -> etiqueta PlantVillage real. Nota honesta: PlantVillage no incluye
-# mildiu de uva; se usa podredumbre negra (Black_rot), documentado en el informe.
+# Español UI -> etiqueta PlantVillage real.
 CLASES_HF = {
-    "Tomate sano": "Tomato___healthy",
-    "Tomate tizon temprano": "Tomato___Early_blight",
+    # Papa (2 enfermedades principales + sana)
+    "Papa tizon temprano": "Potato___Early_blight",
     "Papa tizon tardio": "Potato___Late_blight",
+    "Papa sana": "Potato___healthy",
+    # Maíz (3 + sana)
     "Maiz roya comun": "Corn___Common_rust",
+    "Maiz tizon norte": "Corn___Northern_Leaf_Blight",
+    "Maiz mancha gris": "Corn___Cercospora_leaf_spot Gray_leaf_spot",
+    "Maiz sano": "Corn___healthy",
+    # Manzana (3 + sana)
+    "Manzana sarna": "Apple___Apple_scab",
+    "Manzana podredumbre negra": "Apple___Black_rot",
+    "Manzana roya cedar": "Apple___Cedar_apple_rust",
+    "Manzana sana": "Apple___healthy",
+    # Uva (3 + sana)
     "Uva podredumbre negra": "Grape___Black_rot",
+    "Uva esca": "Grape___Esca_(Black_Measles)",
+    "Uva tizon de hoja": "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)",
+    "Uva sana": "Grape___healthy",
+    # Tomate (9 + sana)
+    "Tomate mancha bacteriana": "Tomato___Bacterial_spot",
+    "Tomate tizon temprano": "Tomato___Early_blight",
+    "Tomate tizon tardio": "Tomato___Late_blight",
+    "Tomate moho de hoja": "Tomato___Leaf_Mold",
+    "Tomate septoriosis": "Tomato___Septoria_leaf_spot",
+    "Tomate arana roja": "Tomato___Spider_mites Two-spotted_spider_mite",
+    "Tomate mancha diana": "Tomato___Target_Spot",
+    "Tomate virus amarillo": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+    "Tomate mosaico": "Tomato___Tomato_mosaic_virus",
+    "Tomate sano": "Tomato___healthy",
 }
-CLASES = list(CLASES_HF.keys())
+
+# Cobertura declarada para la UI y el informe (no se inventa lo que falta).
+COBERTURA = [
+    {"cultivo": "Tomate", "enfermedades": 9, "estado": "completo (PlantVillage)"},
+    {"cultivo": "Manzana", "enfermedades": 3, "estado": "completo (PlantVillage)"},
+    {"cultivo": "Uva", "enfermedades": 3, "estado": "completo (PlantVillage)"},
+    {"cultivo": "Maíz", "enfermedades": 3, "estado": "completo (PlantVillage)"},
+    {"cultivo": "Papa", "enfermedades": 2, "estado": "limitado a tizones (PlantVillage)"},
+    {"cultivo": "Arroz, café, cacao, palta, frijol", "enfermedades": 0, "estado": "próximamente"},
+    {"cultivo": "Otra hoja o enfermedad no listada", "enfermedades": 0, "estado": "se detecta como 'no cubierta' y NO se diagnostica"},
+]
+
+# Etiquetas PlantVillage que NO cubrimos: se entrenan como una sola clase
+# "Otra hoja (no cubierta)" para que el modelo no las disfrace de una
+# enfermedad conocida. Es honestidad, no precisión: esas hojas no se diagnostican.
+CLASES_OTRAS = [
+    "Background_without_leaves",
+    "Cherry___Powdery_mildew", "Cherry___healthy",
+    "Peach___Bacterial_spot", "Peach___healthy",
+    "Pepper,_bell___Bacterial_spot", "Pepper,_bell___healthy",
+    "Strawberry___Leaf_scorch", "Strawberry___healthy",
+    "Blueberry___healthy", "Raspberry___healthy",
+    "Soybean___healthy", "Squash___Powdery_mildew",
+    "Orange___Haunglongbing_(Citrus_greening)",
+]
+OTRA = "Otra hoja (no cubierta)"
+
+CLASES = list(CLASES_HF.keys()) + [OTRA]
 UMBRAL_CONFIANZA = 0.70
 MODELO_H5 = Path(__file__).resolve().parent.parent / "models" / "mobilenet_hojas.h5"
 MODELO_SK = Path(__file__).resolve().parent.parent / "models" / "hojas_sklearn.pkl"
@@ -98,7 +154,7 @@ def _preprocesar_tf(imagen: Image.Image, tamaño=(224, 224)) -> np.ndarray:
 
 
 def _demo_heuristica(imagen: Image.Image) -> dict:
-    """Fallback sin modelo: proporción de verde/amarronado. SOLO DEMO."""
+    """Fallback sin modelo: proporción de verde/amarronado. SOLO último recurso."""
     arr = np.asarray(imagen.convert("RGB").resize((128, 128)), dtype=float)
     r, g, b = arr[:, :, 0].mean(), arr[:, :, 1].mean(), arr[:, :, 2].mean()
     verdor = g / (r + b + 1e-9)
@@ -114,19 +170,43 @@ def _demo_heuristica(imagen: Image.Image) -> dict:
 def _con_top3(clases: list[str], proba: list[float], modo: str) -> dict:
     i = int(np.argmax(proba))
     conf = float(proba[i])
-    es_ok = conf >= UMBRAL_CONFIANZA
     top = sorted([{"clase": c, "prob": round(float(p), 4)}
                   for c, p in zip(clases, proba)],
                  key=lambda d: d["prob"], reverse=True)[:3]
+    margen = conf - (top[1]["prob"] if len(top) > 1 else 0.0)
+    # Dos motivos para no diagnosticar: poca confianza o empate entre clases.
+    if conf < UMBRAL_CONFIANZA:
+        motivo = ("Confianza baja: la foto no se parece lo suficiente a ninguna "
+                  "de las enfermedades conocidas. No doy diagnóstico.")
+        es_ok = False
+    elif margen < 0.10:
+        motivo = (f"No puedo distinguir con seguridad entre {clases[i]} y "
+                  f"{top[1]['clase']}. Toma otra foto o consulta a un técnico.")
+        es_ok = False
+    else:
+        motivo = ""
+        es_ok = True
     return {"clase": clases[i], "confianza": round(conf, 4),
             "es_confiable": bool(es_ok), "modo": modo, "top3": top,
-            "advertencia": "" if es_ok else (
-                "Confianza bajo el umbral 0.70: no estoy seguro, "
-                "consulta a un técnico agrícola.")}
+            "margen": round(margen, 4),
+            "advertencia": motivo}
+
+
+def _parece_hoja(imagen: Image.Image) -> bool:
+    """Gate simple: una hoja debe tener suficiente verde saturado."""
+    arr = np.asarray(imagen.convert("RGB").resize((128, 128)), dtype=float)
+    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+    verde = (g > r * 1.08) & (g > b * 1.08) & (g > 40)
+    return float(verde.mean()) >= 0.03
 
 
 def predecir(imagen: Image.Image) -> dict:
     """Retorna clase, confianza, es_confiable, modo y top3."""
+    if not _parece_hoja(imagen):
+        return {"clase": "No es una hoja", "confianza": 0.0,
+                "es_confiable": False, "modo": modo_activo(), "top3": [],
+                "advertencia": ("La foto no parece una hoja: se ve poco verde. "
+                                "Toma una foto de una sola hoja con luz natural.")}
     if MODELO_H5.exists() and _tf_disponible():
         modelo = _cargar_tf()
         proba = list(map(float, modelo.predict(
@@ -134,14 +214,15 @@ def predecir(imagen: Image.Image) -> dict:
         return _con_top3(CLASES, proba, "modelo_mobilenetv2")
     if MODELO_SK.exists():
         bundle = _cargar_sk()
+        clases = [str(c) for c in bundle["clases"]]
         proba = list(map(float, bundle["pipeline"].predict_proba(
             extraer_features(imagen).reshape(1, -1))[0]))
-        return _con_top3(bundle["clases"], proba, "sklearn_real")
+        return _con_top3(clases, proba, "sklearn_real")
     d = _demo_heuristica(imagen)
     return {"clase": d["clase"], "confianza": d["confianza"],
             "es_confiable": False, "modo": "demo_heuristico",
-            "advertencia": ("MODO DEMO: aún no existe models/hojas_sklearn.pkl "
-                            "(ejecuta scripts/train_hojas.py). No es un diagnóstico.")}
+            "advertencia": ("No hay modelo de hojas instalado "
+                            "(models/hojas_sklearn.pkl). No es un diagnóstico.")}
 
 
 def entrenar(data_dir: str | Path, destino: str | Path = str(MODELO_H5),

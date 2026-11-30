@@ -10,6 +10,7 @@ import Precios from "./pages/Precios";
 import Grupos from "./pages/Grupos";
 import Hojas from "./pages/Hojas";
 import Resumen from "./pages/Resumen";
+import Historial from "./pages/Historial";
 import NotFound from "./pages/NotFound";
 
 export default function Root() {
@@ -24,6 +25,7 @@ export default function Root() {
             <Route path="grupos" element={<Grupos />} />
             <Route path="hojas" element={<Hojas />} />
             <Route path="resumen" element={<Resumen />} />
+            <Route path="historial" element={<Historial />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

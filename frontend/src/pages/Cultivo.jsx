@@ -6,6 +6,7 @@ import { VLink } from "../lib/Nav";
 import Estado from "../lib/Estado";
 
 const DEF = { N: 80, P: 45, K: 45, temperature: 24, humidity: 75, ph: 6.5, rainfall: 180 };
+const CAMPOS = Object.keys(DEF);
 const AYUDA = {
   N: "Nitrógeno del suelo (kg/ha / 200 máx.)",
   P: "Fósforo del suelo (kg/ha / 200 máx.)",
@@ -13,36 +14,48 @@ const AYUDA = {
   temperature: "Temperatura media anual (°C)",
   humidity: "Humedad relativa promedio (%)",
   ph: "Acidez del suelo (3 a 10)",
-  rainfall: "Lluvia al año (mm)",
+  rainfall: "Lluvia al año (mm). Si llueve más de 1000, ingrésalo igual: el modelo avisará si queda fuera de rango.",
 };
 const MIN = { N: 0, P: 0, K: 0, temperature: 0, humidity: 0, ph: 3, rainfall: 0 };
-const MAX = { N: 200, P: 200, K: 250, temperature: 45, humidity: 100, ph: 10, rainfall: 1000 };
+const MAX = { N: 200, P: 200, K: 250, temperature: 45, humidity: 100, ph: 10, rainfall: 5000 };
 
 export default function Cultivo() {
   const [v, setV] = useState(DEF);
   const [tocado, setTocado] = useState({});
+  const [modificado, setModificado] = useState(false);
+  const [usoEjemplo, setUsoEjemplo] = useState(false);
+  const [entiendo, setEntiendo] = useState(false);
   const [r, setR] = useState(null);
   const [m, setM] = useState(null);
   const [err, setErr] = useState("");
   const [cargando, setCargando] = useState(false);
+  const [altitud, setAltitud] = useState("");
+  const [riego, setRiego] = useState("no");
   const { setCultivo } = useFlujo();
   const formRef = useRef(null);
   const respRef = useRef(null);
 
   useEffect(() => { api.cultivoMetricas().then(setM).catch(() => {}); }, []);
 
-  const invalido = (k) => tocado[k] && (v[k] === "" || isNaN(v[k]) || v[k] < MIN[k] || v[k] > MAX[k]);
+  const numero = (k) => (v[k] === "" ? NaN : parseFloat(v[k]));
+  const invalido = (k) => tocado[k] && (v[k] === "" || isNaN(numero(k)) || numero(k) < MIN[k] || numero(k) > MAX[k]);
 
   const enviar = async (e) => {
     e.preventDefault();
-    setTocado(Object.fromEntries(Object.keys(DEF).map((k) => [k, true])));
-    if (Object.keys(DEF).some((k) => v[k] === "" || isNaN(v[k]) || v[k] < MIN[k] || v[k] > MAX[k])) {
+    const fueEjemplo = !modificado;
+    setUsoEjemplo(fueEjemplo);
+    setEntiendo(false);
+    setTocado(Object.fromEntries(CAMPOS.map((k) => [k, true])));
+    if (CAMPOS.some((k) => v[k] === "" || isNaN(numero(k)) || numero(k) < MIN[k] || numero(k) > MAX[k])) {
       formRef.current.querySelector("input[aria-invalid='true']")?.focus();
       return;
     }
     setCargando(true); setErr("");
     try {
-      const out = await api.cultivoPredecir(v);
+      const payload = Object.fromEntries(CAMPOS.map((k) => [k, numero(k)]));
+      if (altitud !== "") payload.altitud = parseFloat(String(altitud).replace(",", "."));
+      payload.riego = riego === "si";
+      const out = await api.cultivoPredecir(payload);
       setR(out); setCultivo(out);
       setTimeout(() => respRef.current?.focus(), 60);
     } catch (ex) { setErr(ex.message); } finally { setCargando(false); }
@@ -51,10 +64,14 @@ export default function Cultivo() {
   const campo = (k, etiqueta) => (
     <div key={k}>
       <label className="campo" htmlFor={`in-${k}`}>{etiqueta}</label>
-      <input type="number" id={`in-${k}`} name={k} step="any" min={MIN[k]} max={MAX[k]}
+      <input type="text" inputMode="decimal" id={`in-${k}`} name={k}
         value={v[k]} required aria-invalid={invalido(k) ? "true" : undefined}
         aria-describedby={`ay-${k}${invalido(k) ? ` er-${k}` : ""}`}
-        onChange={(e) => setV({ ...v, [k]: e.target.value === "" ? "" : parseFloat(e.target.value) })}
+        onChange={(e) => {
+          const crudo = e.target.value.replace(",", ".");
+          setModificado(true);
+          setV({ ...v, [k]: crudo });
+        }}
         onBlur={() => setTocado({ ...tocado, [k]: true })} />
       <span id={`ay-${k}`} className="ayuda">{AYUDA[k]}</span>
       {invalido(k) && <span id={`er-${k}`} className="error-linea" role="alert">Debe estar entre {MIN[k]} y {MAX[k]}.</span>}
@@ -83,6 +100,25 @@ export default function Cultivo() {
           <div className="grid3">
             {campo("temperature", "Temperatura (°C)")}{campo("humidity", "Humedad (%)")}{campo("rainfall", "Lluvia anual (mm)")}
           </div>
+          <div className="grid3" style={{ marginTop: "0.2rem" }}>
+            <div>
+              <label className="campo" htmlFor="in-altitud">Altitud de tu chacra (msnm, opcional)</label>
+              <input type="text" inputMode="numeric" id="in-altitud" name="altitud"
+                value={altitud} placeholder="Ej. 2800"
+                onChange={(e) => { setModificado(true); setAltitud(e.target.value.replace(",", ".")); }} />
+              <span className="ayuda">Con la altitud avisamos si el cultivo no corresponde a tu piso.</span>
+            </div>
+            <div>
+              <label className="campo" htmlFor="in-riego">¿Tienes riego?</label>
+              <select id="in-riego" name="riego" value={riego}
+                onChange={(e) => { setModificado(true); setRiego(e.target.value); }}>
+                <option value="no">No, solo lluvia</option>
+                <option value="si">Sí, canal / pozo / aspersión</option>
+              </select>
+              <span className="ayuda">Si no alcanza la lluvia, te avisamos que necesitas riego.</span>
+            </div>
+            <div />
+          </div>
         </fieldset>
         <button className="btn" type="submit" disabled={cargando}>
           <Wheat aria-hidden="true" />{cargando ? "Calculando…" : "Ver mi recomendación"}
@@ -95,18 +131,63 @@ export default function Cultivo() {
       {r && (
         <section className="respuesta" ref={respRef} tabIndex="-1" aria-live="polite">
           <div className="rotulo">Recomendación</div>
-          <h2>Te conviene sembrar <span className="destacado">{r.cultivo}</span></h2>
+          {usoEjemplo && (
+            <div style={{ marginBottom: "0.6rem" }}>
+              <span className="badge">Valores de ejemplo — ingresa tu análisis para una recomendación a tu medida</span>
+              <label className="ayuda" style={{ display: "flex", gap: "0.45rem", alignItems: "flex-start", marginTop: "0.5rem", cursor: "pointer" }}>
+                <input type="checkbox" checked={entiendo} onChange={(e) => setEntiendo(e.target.checked)} />
+                Entiendo que son valores de ejemplo
+              </label>
+            </div>
+          )}
+          <h2>
+            {r.aptitud_clima?.bloqueante
+              ? "No recomendado para tu zona: "
+              : r.confianza >= 0.85
+                ? "Te conviene sembrar "
+                : r.confianza >= 0.60
+                  ? "Una opción posible: "
+                  : "El modelo no se decide; una posibilidad es "}
+            <span className="destacado">{r.cultivo_es || r.cultivo}</span>
+          </h2>
+          {r.producto_serie && (
+            <p style={{ fontSize: "0.9rem", color: "#b9d6c5", marginTop: "0.2rem" }}>
+              Precios de referencia que usaremos: {r.producto_serie}.
+            </p>
+          )}
+          {r.aptitud_peru && r.aptitud_peru.nivel !== "directo" && (
+            <div className="aviso-peru" role="status" style={{ background: "#fdf3d7", color: "#5c4300", border: "1px solid #e3c878", borderRadius: "0.6rem", padding: "0.8rem 1rem", marginTop: "0.8rem" }}>
+              <b>{r.aptitud_peru.nivel === "no-apto" ? "⚠ No apto para el Perú. " : "⚠ Ojo: referencia de precio. "}</b>
+              {r.aptitud_peru.nota}
+            </div>
+          )}
+          {r.aptitud_clima?.avisos?.length > 0 && (
+            <div role="status" style={{ background: "#fdf3d7", color: "#5c4300", border: "1px solid #e3c878", borderRadius: "0.6rem", padding: "0.8rem 1rem", marginTop: "0.6rem" }}>
+              <b>⚠ Revisa la altitud, lluvia o riego:</b>
+              <ul style={{ margin: "0.4rem 0 0", paddingLeft: "1.1rem" }}>
+                {r.aptitud_clima.avisos.map((a, i) => <li key={i}>{a}</li>)}
+              </ul>
+              <span style={{ fontSize: "0.78rem" }}>
+                Rangos: {r.aptitud_clima.fuente}.
+              </span>
+            </div>
+          )}
           <p>
             {r.confianza >= 0.7
-              ? "El modelo tiene buena confianza en esta recomendación para las condiciones que ingresaste."
+              ? "El modelo está seguro de esta recomendación para las condiciones que ingresaste. En tu chacra el resultado puede variar por suelo y microclima: confírmalo con tu técnico."
               : "El modelo tiene confianza media: úsalo como orientación y confirma con tu técnico o con un análisis de suelo."}
           </p>
           <div className="cifras">
-            <div><span className="v">{Math.round(r.confianza * 100)}%</span><span className="k">Confianza del modelo</span></div>
-            <div><span className="v">{r.top3[1] ? Math.round(r.top3[1].prob * 100) + "%" : "—"}</span><span className="k">Segunda opción: {r.top3[1]?.cultivo || "—"}</span></div>
-            <div><span className="v">{r.top3[2] ? Math.round(r.top3[2].prob * 100) + "%" : "—"}</span><span className="k">Tercera opción: {r.top3[2]?.cultivo || "—"}</span></div>
+            <div><span className="v">{r.confianza >= 0.995 ? ">99" : Math.round(r.confianza * 100)}%</span><span className="k">Confianza del modelo</span></div>
+            <div><span className="v">{r.top3[1] ? (r.top3[1].prob < 0.005 ? "<1%" : Math.round(r.top3[1].prob * 100) + "%") : "—"}</span><span className="k">Segunda opción: {r.top3[1]?.cultivo_es || r.top3[1]?.cultivo || "—"}</span></div>
+            <div><span className="v">{r.top3[2] ? (r.top3[2].prob < 0.005 ? "<1%" : Math.round(r.top3[2].prob * 100) + "%") : "—"}</span><span className="k">Tercera opción: {r.top3[2]?.cultivo_es || r.top3[2]?.cultivo || "—"}</span></div>
           </div>
-          {r.producto_serie ? (
+          {r.aptitud_clima?.bloqueante ? (
+            <p style={{ fontSize: "0.92rem", color: "#ffd9a8", marginTop: "0.8rem" }}>
+              No uses esta recomendación para sembrar: la altitud o temperatura está
+              fuera del rango del cultivo. Consulta a tu agencia agraria con estos datos.
+            </p>
+          ) : r.producto_serie ? (
             <div className="acciones">
               <VLink to="/precios">Ver a cuánto se vende <ArrowRight aria-hidden="true" /></VLink>
               <VLink to="/grupos" className="sec">Ver si es riesgoso</VLink>
@@ -114,8 +195,9 @@ export default function Cultivo() {
           ) : (
             <>
               <p style={{ fontSize: "0.88rem", color: "#b9d6c5" }}>
-                No hay serie de precios de demostración para {r.producto_equivalente || r.cultivo};
-                puedes ver el módulo con papa, arroz, palta, cebolla o tomate.
+                No tenemos serie de precios para {r.cultivo_es || r.cultivo}. No te
+                mostramos el precio de otro cultivo para no confundirte: puedes
+                consultar los 15 productos disponibles en Precios.
               </p>
               <div className="acciones">
                 <VLink to="/precios">Ver precios de otro producto <ArrowRight aria-hidden="true" /></VLink>
@@ -130,8 +212,8 @@ export default function Cultivo() {
           <summary>Para el informe: métricas del modelo</summary>
           <div className="cuerpo">
             <p style={{ color: "var(--tinta-2)" }}>
-              Random Forest comparado con regresión logística, sobre 22 cultivos y
-              7 variables. Prueba con 20% de los datos (440 casos).
+              Random Forest comparado con regresión logística, sobre {m.clases.length} cultivos aptos
+              para el Perú y 7 variables. Prueba con 20% de los datos ({m.n_test} casos).
             </p>
             <table className="datos">
               <thead><tr><th style={{ textAlign: "left" }}>Modelo</th><th>Aciertos</th><th>F1 macro</th></tr></thead>
@@ -148,10 +230,12 @@ export default function Cultivo() {
         </details>
       )}
 
-      <div className="siguiente">
-        <div className="txt"><b>Siguiente paso:</b> saber a qué precio se vende lo que te recomendaron.</div>
-        <VLink className="btn sec" to="/precios"><ChartLine aria-hidden="true" />Ir a Precios</VLink>
-      </div>
+      {r && (
+        <div className="siguiente">
+          <div className="txt"><b>Siguiente paso:</b> saber a qué precio se vende lo que te recomendaron.</div>
+          <VLink className="btn sec" to="/precios"><ChartLine aria-hidden="true" />Ir a Precios</VLink>
+        </div>
+      )}
     </div>
   );
 }

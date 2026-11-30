@@ -1,53 +1,125 @@
 {
   "k": 3,
-  "silhouette": 0.2807,
+  "k_seleccion": "auto",
+  "silhouette": 0.4849,
+  "silhouette_por_k": {
+    "2": 0.438,
+    "3": 0.4849,
+    "4": 0.486,
+    "5": 0.4192
+  },
+  "estabilidad_ari_bootstrap50": 0.8772,
+  "estabilidad_ari_min": 0.3005,
   "codo_inercia": {
-    "1": 30.0,
-    "2": 15.74,
-    "3": 3.94,
-    "4": 1.0,
-    "5": 0.0
+    "1": 90.0,
+    "2": 47.5,
+    "3": 21.17,
+    "4": 15.54,
+    "5": 10.16,
+    "6": 7.68
   },
   "grupos": {
     "2": [
-      "arroz"
+      "ajo",
+      "palta"
     ],
     "0": [
+      "arroz",
+      "arveja",
       "cebolla",
-      "papa",
+      "choclo",
+      "frijol",
+      "limon",
+      "manzana",
       "tomate"
     ],
     "1": [
-      "palta"
+      "camote",
+      "naranja",
+      "papa",
+      "yuca",
+      "zanahoria"
     ]
   },
+  "n_productos": 15,
+  "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
   "productos": [
+    "ajo",
     "arroz",
+    "arveja",
+    "camote",
     "cebolla",
+    "choclo",
+    "frijol",
+    "limon",
+    "manzana",
+    "naranja",
     "palta",
     "papa",
-    "tomate"
+    "tomate",
+    "yuca",
+    "zanahoria"
   ],
   "pca": {
+    "ajo": [
+      3.576,
+      1.082
+    ],
     "arroz": [
-      -2.967,
-      1.521
+      -0.127,
+      -1.097
+    ],
+    "arveja": [
+      0.976,
+      0.185
+    ],
+    "camote": [
+      -2.83,
+      0.126
     ],
     "cebolla": [
-      0.982,
-      -1.371
+      -0.093,
+      -2.368
+    ],
+    "choclo": [
+      -0.015,
+      -1.422
+    ],
+    "frijol": [
+      -0.189,
+      -0.494
+    ],
+    "limon": [
+      1.996,
+      -0.679
+    ],
+    "manzana": [
+      -0.257,
+      -0.905
+    ],
+    "naranja": [
+      -1.29,
+      1.62
     ],
     "palta": [
-      2.933,
-      1.67
+      4.31,
+      1.294
     ],
     "papa": [
-      -0.546,
-      -1.591
+      -2.132,
+      1.267
     ],
     "tomate": [
-      -0.401,
-      -0.23
+      0.245,
+      -0.643
+    ],
+    "yuca": [
+      -1.835,
+      2.141
+    ],
+    "zanahoria": [
+      -2.335,
+      -0.107
     ]
   }
 }

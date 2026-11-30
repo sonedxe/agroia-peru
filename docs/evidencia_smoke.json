@@ -1,95 +1,244 @@
 {
   "backend": "http://localhost:8000",
+  "generado": "2026-11-30T17:53:17.085703+00:00",
+  "resumen": {
+    "total": 17,
+    "en_verde": 17,
+    "en_rojo": 0
+  },
   "pruebas": [
     {
       "prueba": "salud",
       "ok": true,
       "detalle": {
-        "status": 200
+        "status": 200,
+        "db_ok": true,
+        "total_consultas": 0,
+        "productos_con_serie": [
+          "papa",
+          "arroz",
+          "palta",
+          "cebolla",
+          "tomate",
+          "ajo",
+          "limon",
+          "zanahoria",
+          "arveja",
+          "frijol",
+          "choclo",
+          "yuca",
+          "camote",
+          "manzana",
+          "naranja"
+        ],
+        "hojas_clases": [
+          "Papa tizon temprano",
+          "Papa tizon tardio",
+          "Papa sana",
+          "Maiz roya comun",
+          "Maiz tizon norte",
+          "Maiz mancha gris",
+          "Maiz sano",
+          "Manzana sarna",
+          "Manzana podredumbre negra",
+          "Manzana roya cedar",
+          "Manzana sana",
+          "Uva podredumbre negra",
+          "Uva esca",
+          "Uva tizon de hoja",
+          "Uva sana",
+          "Tomate mancha bacteriana",
+          "Tomate tizon temprano",
+          "Tomate tizon tardio",
+          "Tomate moho de hoja",
+          "Tomate septoriosis",
+          "Tomate arana roja",
+          "Tomate mancha diana",
+          "Tomate virus amarillo",
+          "Tomate mosaico",
+          "Tomate sano",
+          "Otra hoja (no cubierta)"
+        ]
       }
     },
     {
       "prueba": "cultivo.predecir",
       "ok": true,
       "detalle": {
-        "status": 200
+        "status": 200,
+        "cultivo": "rice",
+        "confianza": 0.925,
+        "producto_serie": "arroz",
+        "producto_equivalente": "arroz"
       }
     },
     {
       "prueba": "cultivo.metricas",
       "ok": true,
       "detalle": {
-        "status": 200
+        "status": 200,
+        "rf_accuracy": 1.0,
+        "rf_f1_macro": 1.0
       }
     },
     {
       "prueba": "precios.serie",
       "ok": true,
       "detalle": {
-        "status": 200
+        "status": 200,
+        "n_puntos": 12
       }
     },
     {
       "prueba": "precios.pronosticar",
       "ok": true,
       "detalle": {
-        "status": 200
+        "status": 200,
+        "pronostico": [
+          1.62,
+          1.61,
+          1.51
+        ]
       }
     },
     {
       "prueba": "precios.metricas",
       "ok": true,
       "detalle": {
-        "status": 200
+        "status": 200,
+        "papa_mae_sarima": 0.1033,
+        "papa_mae_baseline": 0.1117
       }
     },
     {
       "prueba": "precios.todas",
       "ok": true,
       "detalle": {
-        "status": 200
+        "status": 200,
+        "n_productos": 15,
+        "productos": [
+          "ajo",
+          "arroz",
+          "arveja",
+          "camote",
+          "cebolla",
+          "choclo",
+          "frijol",
+          "limon",
+          "manzana",
+          "naranja",
+          "palta",
+          "papa",
+          "tomate",
+          "yuca",
+          "zanahoria"
+        ]
       }
     },
     {
       "prueba": "grupos",
       "ok": true,
       "detalle": {
-        "status": 200
+        "status": 200,
+        "silhouette": 0.4849,
+        "k": 3,
+        "grupos_n": 3
       }
     },
     {
       "prueba": "hojas.estado",
       "ok": true,
       "detalle": {
-        "status": 200
+        "status": 200,
+        "modo": "sklearn_real",
+        "umbral": 0.7,
+        "metricas_disponibles": true
       }
     },
     {
       "prueba": "hojas.metricas",
       "ok": true,
       "detalle": {
-        "status": 200
+        "status": 200,
+        "accuracy": 0.9263,
+        "f1_macro": 0.9303,
+        "modelo": "hgb",
+        "cobertura_umbral_070": 0.9523
+      }
+    },
+    {
+      "prueba": "hojas.predecir",
+      "ok": true,
+      "detalle": {
+        "status": 200,
+        "clase": "Tomate sano",
+        "confianza": 0.9998,
+        "es_confiable": true,
+        "modo": "sklearn_real",
+        "imagen_modo": "plantvillage_real",
+        "nota": "imagen PlantVillage real; solo conectividad, no precisión"
       }
     },
     {
       "prueba": "resumen.texto",
       "ok": true,
       "detalle": {
-        "status": 200
+        "status": 200,
+        "n_origen": 3,
+        "n_resumen": 2,
+        "tasa_compresion": 0.667
       }
     },
     {
       "prueba": "resumen.ejemplo",
       "ok": true,
       "detalle": {
-        "status": 200
+        "status": 200,
+        "n_caracteres": 1852
       }
     },
     {
       "prueba": "resumen.rouge",
       "ok": true,
       "detalle": {
-        "status": 200
+        "status": 200,
+        "rouge1_f1": 0.3562,
+        "precision": 0.3714,
+        "recall": 0.3421,
+        "nota": "par realista referencia-humana vs resumen-sistema (F1 0.3-0.5)"
+      }
+    },
+    {
+      "prueba": "historial.get",
+      "ok": true,
+      "detalle": {
+        "status": 200,
+        "total": 6,
+        "modulos": [
+          "cultivo",
+          "grupos",
+          "hojas",
+          "precios",
+          "resumen"
+        ],
+        "exportado_a": "docs/historial_ejemplo.json",
+        "export_mostradas": 6
+      }
+    },
+    {
+      "prueba": "historial.delete",
+      "ok": true,
+      "detalle": {
+        "status": 200,
+        "eliminadas": 6
+      }
+    },
+    {
+      "prueba": "historial.vacio",
+      "ok": true,
+      "detalle": {
+        "status": 200,
+        "total": 0
       }
     }
   ]

@@ -23,14 +23,18 @@ export default function Inicio() {
           <VLink className="btn grande" to="/cultivo">Empezar con mi terreno <ArrowRight aria-hidden="true" /></VLink>
           <VLink className="btn sec grande" to="/precios">Ver precios primero</VLink>
         </div>
+        <p className="ayuda" style={{ marginTop: "0.5rem" }}>(puedes empezar por Cultivo para hilo guiado)</p>
       </section>
 
       <section className="registro" aria-label="Resultados del proyecto">
-        <div><div className="v">0.87</div><div className="k">Acierto del recomendador en prueba (22 cultivos).</div></div>
-        <div><div className="v">0.99</div><div className="k">Acierto al detectar 5 enfermedades en hojas reales.</div></div>
-        <div><div className="v">13/13</div><div className="k">Pruebas de la API en verde, reproducibles.</div></div>
+        <div><div className="v">17 de 17</div><div className="k">Cultivos aptos para Perú bien clasificados en la prueba.</div></div>
+        <div><div className="v">93 de 100</div><div className="k">Hojas bien clasificadas en fotos de laboratorio** (26 clases).</div></div>
+        <div><div className="v">17/17</div><div className="k">Pruebas automáticas de la plataforma, reproducibles.</div></div>
         <div><div className="v">5</div><div className="k">Módulos conectados por un mismo cultivo.</div></div>
       </section>
+      <p className="silencio" style={{ fontSize: "0.8rem", marginTop: "0.4rem" }}>
+        ** Fotos de laboratorio: en campo el acierto baja. Cifras completas y límites en el informe técnico.
+      </p>
 
       <div className="tarjeta" style={{ marginTop: "2rem" }}>
         <h3>Qué preguntas responde, en orden</h3>
@@ -52,9 +56,13 @@ export default function Inicio() {
         <h3>Lo que este software no hace</h3>
         <p style={{ margin: 0, color: "var(--tinta-2)" }}>
           No reemplaza a un técnico ni a un análisis de laboratorio. Las fotos de
-          entrenamiento son de laboratorio y en campo el acierto baja. Los precios
-          vienen de datos de demostración con la estructura de MIDAGRI. Cuando el
+          entrenamiento son de laboratorio** y en campo el acierto baja. Los precios
+          son de referencia* con estructura MIDAGRI. Cuando el
           modelo no está seguro, te lo dice y te deriva.
+        </p>
+        <p style={{ fontSize: "0.82rem", color: "var(--tinta-3)", marginBottom: 0 }}>
+          * Precios y grupos: serie 2019–2026 con estructura MIDAGRI y 12 valores de referencia ilustrativos
+          de boletines GMML (ver informe §4). ** Hojas: fotos tomadas en laboratorio; con fotos de campo el acierto baja.
         </p>
       </div>
     </div>

@@ -1,0 +1,18 @@
+# Gold EXTRACTIVO (verbatim): las 2 cifras más importantes + la recomendación
+# principal de cada boletín. Criterio aplicado leyendo el documento, sin ver
+# la salida del sistema. Formato: === archivo === + 3 frases verbatim.
+
+=== boletin_midagri_ejemplo.txt ===
+El mayor volumen ofertado presionó los precios a la baja, con una caída promedio de 8% respecto al mes anterior.
+La menor oferta estacional, asociada al periodo entre cosechas en la sierra, elevó el precio mayorista en 12%.
+Se recomienda a los productores diversificar cultivos y consultar los reportes semanales antes de decidir la fecha de venta.
+
+=== boletin_02_palca.txt ===
+Durante estos meses de alta oferta, el precio en chacra tiende a reducirse entre 15% y 20% respecto al promedio anual.
+Esta menor disponibilidad estacional eleva el precio mayorista en el Gran Mercado Mayorista de Lima, con incrementos históricos de hasta 12% en octubre.
+Se recomienda a los productores asociarse para consolidar volúmenes y negociar directamente con acopiadores formales.
+
+=== boletin_03_papa.txt ===
+En el último mes, el ingreso de papa blanca desde el valle del Mantaro se incrementó en 18% respecto al mes anterior.
+Este mayor volumen ofertado presionó los precios mayoristas a la baja, con una caída promedio de 8% para la papa blanca y 5% para la papa amarilla.
+Los técnicos del INIA recomiendan a los productores escalonar las siembras para evitar concentrar la cosecha en un solo mes de precios bajos.

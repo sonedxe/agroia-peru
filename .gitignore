@@ -3,5 +3,6 @@ __pycache__/
 *.pyc
 models/*.h5
 data/plantvillage/
+data/agroia.db
 .DS_Store
 .streamlit/secrets.toml

@@ -1,0 +1,115 @@
+{
+  "generado": "2026-11-30T17:53:17.082990+00:00",
+  "total_en_db": 6,
+  "mostradas": 6,
+  "nota": "Exportado desde data/agroia.db (ignorada por git) como evidencia versionada. La DB puede vaciarse tras el smoke.",
+  "consultas": [
+    {
+      "id": 6,
+      "modulo": "resumen",
+      "created_at": "2026-11-30T17:53:17.075106+00:00",
+      "entrada": {
+        "referencia": "El abastecimiento de papa al Gran Mercado Mayorista de Lima se incrementó por las cosechas de Huánuco y Junín, presionando los precios a la baja en 8%. La palta elevó su precio mayorista en 12% por la menor oferta estacional entre cosechas en la sierra. Las hortalizas perecibles como cebolla y tomate muestran alta volatilidad frente a eventos climáticos, por lo que se recomienda diversificar cultivos y consultar reportes semanales.",
+        "candidato": "El abastecimiento de papa al Gran Mercado Mayorista de Lima se incrementó en el último mes debido al ingreso de cosechas procedentes de Huánuco y Junín. El mayor volumen ofertado presionó los precios a la baja, con una caída promedio de 8% respecto al mes anterior. Finalmente, el tomate presentó una baja moderada ante el ingreso de producción de los valles de Lima."
+      },
+      "salida_resumen": {
+        "rouge1_f1": 0.3562,
+        "precision": 0.3714,
+        "recall": 0.3421
+      }
+    },
+    {
+      "id": 5,
+      "modulo": "resumen",
+      "created_at": "2026-11-30T17:53:17.072190+00:00",
+      "entrada": {
+        "texto": "La papa bajó por mayor oferta. El arroz siguió estable. La palta subió por estacionalidad.",
+        "n_frases": 2
+      },
+      "salida_resumen": {
+        "resumen": "La papa bajó por mayor oferta. La palta subió por estacionalidad.",
+        "frases": "list",
+        "n_origen": 3,
+        "n_resumen": 2,
+        "tasa_compresion": 0.667,
+        "palabras_clave": "list",
+        "productos": "list",
+        "recomendacion": ""
+      }
+    },
+    {
+      "id": 4,
+      "modulo": "hojas",
+      "created_at": "2026-11-30T17:53:17.067563+00:00",
+      "entrada": {
+        "filename": "tomate_sano_real.jpg",
+        "content_type": "image/jpeg"
+      },
+      "salida_resumen": {
+        "clase": "Tomate sano",
+        "confianza": 0.9998,
+        "es_confiable": true,
+        "modo": "sklearn_real",
+        "top3": "list",
+        "margen": 0.9996,
+        "advertencia": ""
+      }
+    },
+    {
+      "id": 3,
+      "modulo": "grupos",
+      "created_at": "2026-11-30T17:53:15.447207+00:00",
+      "entrada": {},
+      "salida_resumen": {
+        "k": 3,
+        "silhouette": 0.4849,
+        "orden": "list"
+      }
+    },
+    {
+      "id": 2,
+      "modulo": "precios",
+      "created_at": "2026-11-30T17:53:15.439305+00:00",
+      "entrada": {
+        "producto": "papa",
+        "pasos": 3
+      },
+      "salida_resumen": {
+        "producto": "papa",
+        "fechas": "list",
+        "pronostico": "list",
+        "ic_inf": "list",
+        "ic_sup": "list",
+        "historia_fechas": "list",
+        "historia": "list"
+      }
+    },
+    {
+      "id": 1,
+      "modulo": "cultivo",
+      "created_at": "2026-11-30T17:53:15.167896+00:00",
+      "entrada": {
+        "N": 90.0,
+        "P": 45.0,
+        "K": 45.0,
+        "temperature": 24.0,
+        "humidity": 82.0,
+        "ph": 6.5,
+        "rainfall": 220.0,
+        "altitud": null,
+        "riego": false
+      },
+      "salida_resumen": {
+        "cultivo": "rice",
+        "confianza": 0.925,
+        "top3": "list",
+        "advertencia": "",
+        "producto_serie": "arroz",
+        "cultivo_es": "Arroz",
+        "aptitud_peru": "dict",
+        "aptitud_clima": "dict",
+        "producto_equivalente": "arroz"
+      }
+    }
+  ]
+}

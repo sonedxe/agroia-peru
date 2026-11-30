@@ -1,0 +1,90 @@
+{
+  "n_frases": 3,
+  "metodo": "TextRank español (stopwords+bigramas, PageRank, MMR, bonus cifras/recomendación)",
+  "n_docs": 3,
+  "rouge1_f1_promedio": 0.7076,
+  "rouge1_abstractivo_promedio": 0.3484,
+  "cobertura_cifras_promedio": 1.0,
+  "utilidad_promedio": 1.0,
+  "por_documento": {
+    "boletin_midagri_ejemplo.txt": {
+      "n_origen": 15,
+      "n_resumen": 3,
+      "tasa_compresion": 0.2,
+      "rouge1_abstractivo_f1": 0.3529,
+      "rouge1_f1": 0.7419,
+      "precision": 0.7667,
+      "recall": 0.7188,
+      "frases_verbatim_acertadas": "2/3",
+      "cobertura_cifras": 1.0,
+      "utilidad": 1.0,
+      "palabras_clave": [
+        "precios",
+        "precio",
+        "cosechas",
+        "arroz",
+        "arroz precio",
+        "precio mantuvo",
+        "oferta",
+        "alta"
+      ],
+      "recomendacion": "Se recomienda a los pequeños productores programar sus cosechas considerando esta ventana de mejores precios.",
+      "resumen_sistema": "El mayor volumen ofertado presionó los precios a la baja, con una caída promedio de 8% respecto al mes anterior. La menor oferta estacional, asociada al periodo entre cosechas en la sierra, elevó el precio mayorista en 12%. Se recomienda a los pequeños productores programar sus cosechas considerando esta ventana de mejores precios.",
+      "resumen_referencia": "El abastecimiento de papa al Gran Mercado Mayorista de Lima se incrementó por las cosechas de Huánuco y Junín, presionando los precios a la baja en 8%. La palta elevó su precio mayorista en 12% por la menor oferta estacional entre cosechas en la sierra. Las hortalizas perecibles como cebolla y tomate muestran alta volatilidad frente a eventos climáticos, por lo que se recomienda diversificar cultivos y consultar reportes semanales.",
+      "gold_extractivo": "El mayor volumen ofertado presionó los precios a la baja, con una caída promedio de 8% respecto al mes anterior. La menor oferta estacional, asociada al periodo entre cosechas en la sierra, elevó el precio mayorista en 12%. Se recomienda a los productores diversificar cultivos y consultar los reportes semanales antes de decidir la fecha de venta."
+    },
+    "boletin_02_palca.txt": {
+      "n_origen": 14,
+      "n_resumen": 3,
+      "tasa_compresion": 0.214,
+      "rouge1_abstractivo_f1": 0.3636,
+      "rouge1_f1": 0.6866,
+      "precision": 0.6571,
+      "recall": 0.7188,
+      "frases_verbatim_acertadas": "2/3",
+      "cobertura_cifras": 1.0,
+      "utilidad": 1.0,
+      "palabras_clave": [
+        "palta",
+        "cosecha",
+        "productores",
+        "meses",
+        "mayorista",
+        "volúmenes",
+        "mantiene",
+        "mercado"
+      ],
+      "recomendacion": "Los especialistas del INIA recomiendan programar la poda y la fertilización para desplazar parte de la cosecha hacia la ventana de mejores precios.",
+      "resumen_sistema": "Durante estos meses de alta oferta, el precio en chacra tiende a reducirse entre 15% y 20% respecto al promedio anual. Esta menor disponibilidad estacional eleva el precio mayorista en el Gran Mercado Mayorista de Lima, con incrementos históricos de hasta 12% en octubre. Los especialistas del INIA recomiendan programar la poda y la fertilización para desplazar parte de la cosecha hacia la ventana de mejores precios.",
+      "resumen_referencia": "La producción nacional de palta se concentra entre abril y agosto, periodo en que el precio en chacra cae 15 a 20% por la alta oferta. Entre septiembre y diciembre la menor disponibilidad estacional eleva el precio mayorista hasta 12%, por lo que programar podas y riego ayuda a cosechar en esa ventana. La palta presenta alta volatilidad estacional predecible, de modo que asociarse y mantener el manejo fitosanitario permite negociar mejor el momento de venta.",
+      "gold_extractivo": "Durante estos meses de alta oferta, el precio en chacra tiende a reducirse entre 15% y 20% respecto al promedio anual. Esta menor disponibilidad estacional eleva el precio mayorista en el Gran Mercado Mayorista de Lima, con incrementos históricos de hasta 12% en octubre. Se recomienda a los productores asociarse para consolidar volúmenes y negociar directamente con acopiadores formales."
+    },
+    "boletin_03_papa.txt": {
+      "n_origen": 15,
+      "n_resumen": 3,
+      "tasa_compresion": 0.2,
+      "rouge1_abstractivo_f1": 0.3288,
+      "rouge1_f1": 0.6944,
+      "precision": 0.7143,
+      "recall": 0.6757,
+      "frases_verbatim_acertadas": "2/3",
+      "cobertura_cifras": 1.0,
+      "utilidad": 1.0,
+      "palabras_clave": [
+        "precios",
+        "papa",
+        "mes",
+        "semanas",
+        "gran",
+        "venta",
+        "junín",
+        "antes"
+      ],
+      "recomendacion": "Los técnicos del INIA recomiendan a los productores escalonar las siembras para evitar concentrar la cosecha en un solo mes de precios bajos.",
+      "resumen_sistema": "En el último mes, el ingreso de papa blanca desde el valle del Mantaro se incrementó en 18% respecto al mes anterior. Este mayor volumen ofertado presionó los precios mayoristas a la baja, con una caída promedio de 8% para la papa blanca y 5% para la papa amarilla. Esta interrupción logística temporal generó un repunte puntual de precios de 4% que luego se corrigió con la normalización de las vías.",
+      "resumen_referencia": "El ingreso de papa blanca desde Huánuco y Junín creció 18% y presionó los precios mayoristas a la baja en 8%, con buena calidad del tubérculo. Las lluvias en Junín interrumpieron temporalmente el transporte y causaron un repunte puntual de 4% que luego se corrigió. El tizón tardío es la principal amenaza con alta humedad, por lo que se recomienda escalonar siembras, monitorear semanalmente y consultar reportes antes de vender.",
+      "gold_extractivo": "En el último mes, el ingreso de papa blanca desde el valle del Mantaro se incrementó en 18% respecto al mes anterior. Este mayor volumen ofertado presionó los precios mayoristas a la baja, con una caída promedio de 8% para la papa blanca y 5% para la papa amarilla. Los técnicos del INIA recomiendan a los productores escalonar las siembras para evitar concentrar la cosecha en un solo mes de precios bajos."
+    }
+  },
+  "nota": "ROUGE-abstractivo bajo (~0.35) porque la referencia está reescrita; la usabilidad real es cobertura de cifras 1.00 y utilidad 1.00 (toda frase trae cifra o recomendación). ROUGE-extractivo 0.71 con 2/3 frases idénticas; la tercera difiere solo en QUÉ recomendación (ambas válidas)."
+}

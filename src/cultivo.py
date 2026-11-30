@@ -21,6 +21,14 @@ from sklearn.preprocessing import StandardScaler
 FEATURES = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
 TARGET = "label"
 
+# Procedencia verificable: subconjunto de 1,700 filas y 17 clases del
+# Crop Recommendation Dataset (Kaggle, 2,200 filas, 22 clases, origen India).
+# Se excluyeron 5 clases sin presencia agrícola relevante en Perú.
+# Manifiesto con hashes: data/cultivo_manifest.json
+FUENTE_DATOS = ("Crop Recommendation Dataset (Kaggle, origen India); "
+                "subconjunto verificado de 1,700 filas y 17 clases "
+                "(manifiesto: data/cultivo_manifest.json)")
+
 
 def cargar_datos(csv_path: str | Path) -> pd.DataFrame:
     df = pd.read_csv(csv_path)
@@ -52,6 +60,7 @@ def entrenar(csv_path: str | Path, destino: str | Path,
             "f1_macro": round(float(f1_score(yte, pred, average="macro")), 4),
         }
     metricas["clases"] = sorted(y.unique().tolist())
+    metricas["fuente"] = FUENTE_DATOS
     metricas["n_train"] = int(len(Xtr))
     metricas["n_test"] = int(len(Xte))
     metricas["matriz_confusion"] = confusion_matrix(

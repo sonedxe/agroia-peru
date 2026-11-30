@@ -1,0 +1,42 @@
+{
+  "data/cultivo_recomendacion.csv": {
+    "md5": "6b60b1b7ee2f69745132f219bcd8f9f2",
+    "bytes": 114028
+  },
+  "data/cultivo_manifest.json": {
+    "md5": "35c9fb01db03537465f633839146b6a9",
+    "bytes": 1054
+  },
+  "data/precios_midagri.csv": {
+    "md5": "98be862b5b0f7cdcb788eb2dc28fbd2d",
+    "bytes": 60154
+  },
+  "models/rf_cultivo.pkl": {
+    "md5": "5e339c4d672f7366f3971ab510fface8",
+    "bytes": 3021115
+  },
+  "models/rf_cultivo.json": {
+    "md5": "4138c2d4520ddd788b97ce09884f69dc",
+    "bytes": 3975
+  },
+  "models/hojas_sklearn.pkl": {
+    "md5": "38bfb4045e2d43350b52006e5eb256c1",
+    "bytes": 8683458
+  },
+  "models/hojas_sklearn.json": {
+    "md5": "318ef4b919f1ddd9ba40928f0a756e0a",
+    "bytes": 8181
+  },
+  "models/kmeans_grupos.pkl": {
+    "md5": "cce703086a83922d17cff2853e4f35c4",
+    "bytes": 5946
+  },
+  "models/kmeans_grupos.json": {
+    "md5": "00a27c18d319a782b6dc9edd10435126",
+    "bytes": 1791
+  },
+  "models/precios_metricas.json": {
+    "md5": "2c25d2a0a10535995fd94db67b7c4a2e",
+    "bytes": 32482
+  }
+}

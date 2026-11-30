@@ -21,11 +21,17 @@ from src import hojas as M_hojas
 from src import precios as M_precios
 from src import resumen as M_resumen
 from src.utils import (BASE, CULTIVO_MODEL, GRUPOS_MODEL, HOJAS_MODEL, MODELS,
-                       PRODUCTOS_CON_SERIE, cultivo_a_producto)
+                       PRODUCTOS_CON_SERIE, aptitud_climatica, aptitud_peru,
+                       cultivo_a_producto, etiqueta_es)
+from backend.db import contar as _db_contar
+from backend.db import estado_db as _db_estado
+from backend.db import limpiar as _db_limpiar
+from backend.db import log_consulta as _log
+from backend.db import ultimas as _db_ultimas
 
 app = FastAPI(title="AgroIA Perú API",
               description="Software inteligente de apoyo al pequeño productor",
-              version="0.2.0")
+              version="1.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -35,7 +41,7 @@ app.add_middleware(
 )
 
 MAX_UPLOAD_MB = 8
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 async def _leer_upload(archivo: UploadFile, max_mb: int = MAX_UPLOAD_MB) -> bytes:
@@ -63,7 +69,10 @@ class CultivoIn(BaseModel):
     temperature: float = Field(24, ge=0, le=45)
     humidity: float = Field(75, ge=0, le=100)
     ph: float = Field(6.5, ge=3, le=10)
-    rainfall: float = Field(180, ge=0, le=1000)
+    rainfall: float = Field(180, ge=0, le=5000)
+    altitud: float | None = Field(None, ge=0, le=5000,
+                                  description="Altitud de la chacra (msnm)")
+    riego: bool = Field(False, description="¿Tiene riego disponible?")
 
 
 class PronosticoIn(BaseModel):
@@ -97,11 +106,15 @@ def salud():
             "hojas_real": M_hojas.hay_modelo_real(),
         },
         "productos_con_serie": PRODUCTOS_CON_SERIE,
-        "fuente_datos": "demo sintética con estructura de MIDAGRI/PlantVillage "
-                        "(ver informe §4)",
+        "fuente_datos": "cultivo REAL Kaggle 2200 filas + precios 15x72 "
+                        "anclados en boletines MIDAGRI (aumentacion temporal "
+                        "declarada, ver informe S4) + hojas reales PlantVillage "
+                        "+ resumen piloto 3 docs + historial SQLite",
         "version": VERSION,
         "clases_hojas": M_hojas.CLASES,
         "grupos_tabla": grupos_tabla,
+        "db_ok": _db_estado()["ok"],
+        "total_consultas": _db_contar(),
     }
 
 
@@ -113,7 +126,17 @@ def cultivo_predecir(d: CultivoIn):
     r = M_cultivo.predecir(d.model_dump(), CULTIVO_MODEL)
     prod = cultivo_a_producto(r["cultivo"])
     r["producto_serie"] = prod if prod in PRODUCTOS_CON_SERIE else None
+    r["cultivo_es"] = etiqueta_es(r["cultivo"])
+    r["aptitud_peru"] = aptitud_peru(r["cultivo"])
+    r["aptitud_clima"] = aptitud_climatica(r["cultivo"], d.model_dump())
+    for t in r.get("top3", []):
+        t["cultivo_es"] = etiqueta_es(t.get("cultivo", ""))
+        t["aptitud_peru"] = aptitud_peru(t.get("cultivo", ""))
     r["producto_equivalente"] = prod
+    try:
+        _log("cultivo", d.model_dump(), r)
+    except Exception:
+        pass
     return r
 
 
@@ -140,7 +163,12 @@ def precios_pronosticar(d: PronosticoIn):
     mpkl = MODELS / f"sarima_{d.producto}.pkl"
     if not mpkl.exists():
         raise HTTPException(404, f"Sin modelo para {d.producto}")
-    return M_precios.pronosticar(mpkl, pasos=d.pasos)
+    r = M_precios.pronosticar(mpkl, pasos=d.pasos)
+    try:
+        _log("precios", d.model_dump(), r)
+    except Exception:
+        pass
+    return r
 
 
 @app.get("/api/precios/metricas")
@@ -207,6 +235,17 @@ def grupos():
     m["detalle"] = detalle
     m["orden"] = orden
     m["interpretacion"] = M_grupos.INTERPRETACION
+    por_producto = {}
+    for prod in tabla.index:
+        f = tabla.loc[prod].to_dict()
+        por_producto[prod] = M_grupos.accion_riesgo(f)
+    m["por_producto"] = por_producto
+    try:
+        _log("grupos", {}, {"k": m.get("k"),
+                            "silhouette": m.get("silhouette"),
+                            "orden": orden})
+    except Exception:
+        pass
     return m
 
 
@@ -222,13 +261,21 @@ async def hojas_predecir(archivo: UploadFile = File(...)):
     except Exception as e:
         raise HTTPException(400, f"Imagen inválida: {e}") from e
     # CPU-bound (features + predict): no bloquear el event loop
-    return await asyncio.to_thread(M_hojas.predecir, img)
+    r = await asyncio.to_thread(M_hojas.predecir, img)
+    try:
+        _log("hojas", {"filename": archivo.filename,
+                       "content_type": archivo.content_type},
+             r)
+    except Exception:
+        pass
+    return r
 
 
 @app.get("/api/hojas/estado")
 def hojas_estado():
     return {"modo": M_hojas.modo_activo(),
             "clases": M_hojas.CLASES,
+            "cobertura": M_hojas.COBERTURA,
             "umbral": M_hojas.UMBRAL_CONFIANZA,
             "metricas_disponibles": (MODELS / "hojas_sklearn.json").exists()}
 
@@ -243,7 +290,12 @@ def hojas_metricas():
 def resumen_texto(d: ResumenIn):
     if not d.texto.strip():
         raise HTTPException(400, "Texto vacío")
-    return M_resumen.resumir_texto(d.texto, n_frases=d.n_frases)
+    r = M_resumen.resumir_texto(d.texto, n_frases=d.n_frases)
+    try:
+        _log("resumen", d.model_dump(), r)
+    except Exception:
+        pass
+    return r
 
 
 @app.post("/api/resumen/pdf")
@@ -251,11 +303,20 @@ async def resumen_pdf(archivo: UploadFile = File(...),
                       n_frases: int = Query(5, ge=2, le=8)):
     if not (archivo.filename or "").lower().endswith(".pdf"):
         raise HTTPException(400, "Sube un PDF")
+    import tempfile
     data = await _leer_upload(archivo, max_mb=15)
-    tmp = Path("/tmp") / f"agroia_{(archivo.filename or 'doc.pdf').replace('/', '_')}"
-    tmp.write_bytes(data)
+    fd, ruta = tempfile.mkstemp(prefix="agroia_", suffix=".pdf")
+    tmp = Path(ruta)
+    with open(fd, "wb") as f:
+        f.write(data)
     try:
-        return M_resumen.resumir_pdf(tmp, n_frases=n_frases)
+        r = M_resumen.resumir_pdf(tmp, n_frases=n_frases)
+        try:
+            _log("resumen", {"filename": archivo.filename,
+                             "n_frases": n_frases}, r)
+        except Exception:
+            pass
+        return r
     except Exception as e:
         raise HTTPException(400, f"No se pudo leer el PDF: {e}") from e
     finally:
@@ -264,10 +325,28 @@ async def resumen_pdf(archivo: UploadFile = File(...),
 
 @app.post("/api/resumen/rouge")
 def resumen_rouge(d: RougeIn):
-    return M_resumen.rouge1_manual(d.referencia, d.candidato)
+    r = M_resumen.rouge1_manual(d.referencia, d.candidato)
+    try:
+        _log("resumen", d.model_dump(), r)
+    except Exception:
+        pass
+    return r
 
 
 @app.get("/api/resumen/ejemplo")
 def resumen_ejemplo():
     p = BASE / "data" / "boletin_midagri_ejemplo.txt"
     return {"texto": p.read_text(encoding="utf-8") if p.exists() else ""}
+
+
+# ---------- F7 historial (persistencia SQLite) ----------
+@app.get("/api/historial")
+def historial_listar(limite: int = Query(20, ge=1, le=100)):
+    registros = _db_ultimas(limite)
+    return {"total": _db_contar(), "limite": limite, "consultas": registros}
+
+
+@app.delete("/api/historial")
+def historial_borrar():
+    eliminadas = _db_limpiar()
+    return {"eliminadas": eliminadas, "total": _db_contar()}

@@ -17,8 +17,8 @@ no está seguro, deriva a un técnico en vez de inventar.
 ## Alcance v1 (rúbrica Semana 14–15)
 Predicción de cultivo (RF), pronóstico de precios (SARIMA), clasificación de hojas
 (sklearn real; MobileNetV2 opcional), clustering de riesgo (K-Means), resumen de
-boletines (TextRank). Datos demo sintéticos declarados; fuentes reales citadas.
+boletines (TextRank). v1 completo con datos reales + aumentación declarada;
+fuentes reales citadas.
 
 ## Fuera de alcance
-Cuentas de usuario, pagos, despliegue productivo, datos reales integrados
-(va en cronograma S15).
+Cuentas de usuario, pagos, despliegue productivo.

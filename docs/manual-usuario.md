@@ -14,6 +14,9 @@ y gráficos.
 1. Ve a la sección **Cultivo** (menú lateral).
 2. Ingresa los 7 valores de tu terreno: N, P, K, temperatura, humedad, pH y lluvia.
    Si no tienes análisis de suelo, usa los valores de ejemplo y ajústalos.
+   Si sabes la **altitud de tu chacra** y si tienes **riego**, ingrésalos: la app
+   te avisa si el cultivo recomendado no corresponde a tu piso o si le falta agua
+   (rangos de FAO EcoCrop).
 3. Pulsa **Recomendar cultivo**.
 4. Lee el resultado: cultivo recomendado + confianza + top-3 alternativas.
    - Si la confianza es **menor a 50%**, la app te avisa que lo tomes como
@@ -41,12 +44,22 @@ y gráficos.
 
 ### Paso 4 — Hojas: ¿mi planta está enferma? 🍃
 1. Ve a **Hojas** y sube una foto nítida de **una sola hoja** (JPG/PNG, con luz natural).
-2. Lee el resultado: enfermedad probable + confianza.
+2. Lee el resultado: enfermedad probable + confianza + top-3 alternativas.
+   El modelo activo es `sklearn_real` (color + textura, entrenado con fotos
+   reales de PlantVillage) y distingue **25 clases de 5 cultivos + rechazo de no cubiertas**: tomate
+   (9 enfermedades + sano), manzana, uva y maíz (3 + sano cada uno) y papa
+   (tizón temprano y tardío + sana). Arroz, café, cacao, palta y frijol
+   aparecen como **“próximamente”**: no se inventa diagnóstico para ellos.
 3. **Regla de oro:** si la confianza es menor a 70%, la app responde
-   *“no estoy seguro, consulta a un técnico”*. Nunca apliques agroquímicos solo
+   *“no estoy seguro, consulta a un técnico”*. El 95.2% de los casos de
+   prueba supera ese umbral: un resultado bajo no significa
+   planta sana, significa duda. Nunca apliques agroquímicos solo
    con este resultado.
-4. En el avance, esta sección funciona en **MODO DEMO** (etiquetado en pantalla)
-   hasta entrenar el modelo real — sirve para mostrar el flujo completo.
+4. **Limitación de laboratorio vs. campo:** el modelo se entrenó con fotos de
+   laboratorio (fondo liso, hoja centrada, accuracy 0.9263 en ese entorno).
+   Con fotos de campo (fondo, sombras, varias hojas) el acierto baja; los
+   errores típicos son entre los dos tizones (2 casos) y roya↔tizón temprano
+   (1 caso). Úsalo como orientación y confirma siempre con un técnico.
 
 ### Paso 5 — Resumen: ¿qué dice el boletín? 📝
 1. Ve a **Resumen** y elige: pegar texto, subir PDF o usar el ejemplo MIDAGRI.

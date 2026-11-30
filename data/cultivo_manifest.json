@@ -1,0 +1,48 @@
+{
+  "archivo": "cultivo_recomendacion.csv",
+  "md5": "6b60b1b7ee2f69745132f219bcd8f9f2",
+  "sha256": "bb3b94b6a33812b6fecc2c74e74b730d2ba81dd78c9a6bbd5a4ae716043bd729",
+  "filas": 1700,
+  "columnas": [
+    "N",
+    "P",
+    "K",
+    "temperature",
+    "humidity",
+    "ph",
+    "rainfall",
+    "label"
+  ],
+  "clases": [
+    "apple",
+    "banana",
+    "chickpea",
+    "coconut",
+    "coffee",
+    "cotton",
+    "grapes",
+    "kidneybeans",
+    "lentil",
+    "maize",
+    "mango",
+    "muskmelon",
+    "orange",
+    "papaya",
+    "pomegranate",
+    "rice",
+    "watermelon"
+  ],
+  "n_clases": 17,
+  "fuente": "Crop Recommendation Dataset (Kaggle), mirror gabbygab1233/Crop-Recommender",
+  "url": "https://raw.githubusercontent.com/gabbygab1233/Crop-Recommender/main/Crop_recommendation.csv",
+  "md5_original_2200": "5e743dd4cf49f84d23a904cd51c9b5b8",
+  "filtro_excluido": [
+    "jute",
+    "mothbeans",
+    "blackgram",
+    "mungbean",
+    "pigeonpeas"
+  ],
+  "motivo_filtro": "clases sin presencia agrícola relevante en Perú",
+  "fecha": "2026-11-30"
+}

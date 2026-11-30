@@ -1,0 +1,18 @@
+# Resúmenes humanos de referencia (3 frases por boletín)
+# Formato: === nombre_archivo === seguido de 3 frases. Usado por scripts/evaluar_resumen.py
+# Redactados a mano para evaluación ROUGE-1 (extractivo vs humano).
+
+=== boletin_midagri_ejemplo.txt ===
+El abastecimiento de papa al Gran Mercado Mayorista de Lima se incrementó por las cosechas de Huánuco y Junín, presionando los precios a la baja en 8%.
+La palta elevó su precio mayorista en 12% por la menor oferta estacional entre cosechas en la sierra.
+Las hortalizas perecibles como cebolla y tomate muestran alta volatilidad frente a eventos climáticos, por lo que se recomienda diversificar cultivos y consultar reportes semanales.
+
+=== boletin_02_palca.txt ===
+La producción nacional de palta se concentra entre abril y agosto, periodo en que el precio en chacra cae 15 a 20% por la alta oferta.
+Entre septiembre y diciembre la menor disponibilidad estacional eleva el precio mayorista hasta 12%, por lo que programar podas y riego ayuda a cosechar en esa ventana.
+La palta presenta alta volatilidad estacional predecible, de modo que asociarse y mantener el manejo fitosanitario permite negociar mejor el momento de venta.
+
+=== boletin_03_papa.txt ===
+El ingreso de papa blanca desde Huánuco y Junín creció 18% y presionó los precios mayoristas a la baja en 8%, con buena calidad del tubérculo.
+Las lluvias en Junín interrumpieron temporalmente el transporte y causaron un repunte puntual de 4% que luego se corrigió.
+El tizón tardío es la principal amenaza con alta humedad, por lo que se recomienda escalonar siembras, monitorear semanalmente y consultar reportes antes de vender.

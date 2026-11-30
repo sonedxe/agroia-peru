@@ -13,8 +13,8 @@ async function req(path, opts = {}) {
   } catch (e) {
     if (e.name === "AbortError")
       throw new Error("El servidor tardó demasiado. Revisa tu conexión e inténtalo de nuevo.");
-    if (e.message === "Failed to fetch")
-      throw new Error("No se pudo conectar con el backend. ¿Está corriendo uvicorn en el puerto 8000?");
+    if (e instanceof TypeError || e.message?.toLowerCase().includes("fetch") || e.message?.toLowerCase().includes("network") || e.message?.toLowerCase().includes("load failed"))
+      throw new Error("No se pudo conectar con el servidor. Revisa que el backend esté encendido e inténtalo de nuevo.");
     throw e;
   } finally {
     clearTimeout(t);
@@ -51,4 +51,6 @@ export const api = {
   rouge: (referencia, candidato) =>
     req("/api/resumen/rouge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ referencia, candidato }) }),
   ejemplo: () => req("/api/resumen/ejemplo"),
+  historial: (limite = 20) => req(`/api/historial?limite=${limite}`),
+  borrarHistorial: () => req("/api/historial", { method: "DELETE" }),
 };

@@ -376,3 +376,14 @@ html:active-view-transition-type(backward)::view-transition-new(root) { animatio
 @keyframes entrar-der { from { opacity: 0; transform: translateX(24px); } }
 @keyframes salir-der { to { opacity: 0; transform: translateX(24px); } }
 @keyframes entrar-izq { from { opacity: 0; transform: translateX(-24px); } }
+
+@media (max-width: 560px) {
+  .nav-historial { display: none; }
+  .barra-int { padding: 0.45rem 0.7rem; }
+  .pasos { gap: 0; }
+  .pasos a { font-size: 0; padding: 0.32rem 0.3rem; }
+  .pasos a[aria-current="step"] { font-size: 0.75rem; }
+  .pasos a .num { width: 16px; height: 16px; font-size: 0.62rem; }
+  .pasos li + li::before { width: 4px; }
+  .chip-cultivo { font-size: 0.72rem; padding: 0.2rem 0.5rem; }
+}
