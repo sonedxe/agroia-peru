@@ -1,0 +1,9 @@
+{
+  "fuente": "Crop Recommendation dataset (Figshare); datos atribuidos a ICFA (India)",
+  "url": "https://figshare.com/articles/dataset/Crop_Recommendation_dataset/26308696",
+  "descarga": "https://ndownloader.figshare.com/files/47707906",
+  "licencia": "CC BY 4.0",
+  "sha256": "54a5a6e5408668e668667efc50de2fc867c1b875e0431b4f54dd331b0a109a4e",
+  "descargado": "2026-11-29",
+  "limitacion": "Datos de India; rangos de lluvia (20-300 mm) no son lluvia anual"
+}
