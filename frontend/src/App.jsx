@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Sprout, ChartLine, FileText, Layers, Leaf, Wheat } from "lucide-react";
 import { api } from "./lib/api";
-import { useFlujo } from "./flujo";
+import { useFlujo } from "./flujoContexto";
 import { VLink, VNavLink } from "./lib/Nav";
 import Estado from "./lib/Estado";
 
@@ -75,7 +75,7 @@ export default function App() {
         )}
         <Outlet />
         <footer className="pie">
-          AgroIA Perú · Software Inteligente, avance Semana 14 · Precios reales de MIDAGRI
+          AgroIA Perú · Software Inteligente, trabajo final · Precios reales de MIDAGRI
           (SISAP), imágenes de PlantVillage; fuentes declaradas en el informe ·
           Los resultados orientan la decisión; no sustituyen a un técnico.
         </footer>

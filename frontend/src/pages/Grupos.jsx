@@ -1,14 +1,37 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Leaf, Layers } from "lucide-react";
+import { ArrowRight, Leaf } from "lucide-react";
 import {
   ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 import { api } from "../lib/api";
-import { productoDelFlujo, useFlujo } from "../flujo";
+import { productoDelFlujo, useFlujo } from "../flujoContexto";
 import { VLink } from "../lib/Nav";
 import Estado from "../lib/Estado";
 
-const COLORES = ["#2a5c46", "#8a5a33", "#8c9a4e"];
+// Semantic risk colours (green / amber / earthy red), assigned by label, not by position.
+const COLOR_RIESGO = { "Riesgo bajo": "#2f6b4f", "Riesgo medio": "#b07d16", "Riesgo alto": "#b4472f" };
+const colorDe = (etiqueta) => COLOR_RIESGO[etiqueta] || "#7a7a7a";
+
+// Labels of points that sit almost on top of a previous one go below the dot.
+function conEtiquetasSinChoque(puntos) {
+  const xs = puntos.map((p) => p.x), ys = puntos.map((p) => p.y);
+  const rx = Math.max(...xs) - Math.min(...xs) || 1, ry = Math.max(...ys) - Math.min(...ys) || 1;
+  return puntos.map((p, i) => {
+    const vecino = puntos.slice(0, i).find((q) => Math.abs(q.x - p.x) / rx < 0.08 && Math.abs(q.y - p.y) / ry < 0.08);
+    return { ...p, abajo: Boolean(vecino) };
+  });
+}
+
+function Punto({ cx, cy, payload }) {
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={7} fill={payload.color} stroke="#fffdf8" strokeWidth={2} />
+      <text x={cx} y={payload.abajo ? cy + 22 : cy - 12} textAnchor="middle" fontSize="12" fontWeight="600" fill="#17392b">
+        {payload.producto}
+      </text>
+    </g>
+  );
+}
 
 export default function Grupos() {
   const [g, setG] = useState(null);
@@ -39,20 +62,10 @@ export default function Grupos() {
     ? Object.entries(g.detalle).find(([, d]) => d.productos.includes(miProd))
     : null;
 
-  const puntos = Object.entries(g.pca).map(([producto, [x, y]]) => {
+  const puntos = conEtiquetasSinChoque(Object.entries(g.pca).map(([producto, [x, y]]) => {
     const gid = Object.entries(g.grupos).find(([, ps]) => ps.includes(producto))?.[0];
-    const idx = g.orden.indexOf(gid);
-    return { producto, x, y, color: COLORES[idx % COLORES.length] };
-  });
-
-  const Punto = ({ cx, cy, payload }) => (
-    <g>
-      <circle cx={cx} cy={cy} r={7} fill={payload.color} stroke="#fffdf8" strokeWidth={2} />
-      <text x={cx} y={cy - 12} textAnchor="middle" fontSize="12" fontWeight="600" fill="#17392b">
-        {payload.producto}
-      </text>
-    </g>
-  );
+    return { producto, x, y, color: colorDe(g.detalle[gid]?.etiqueta) };
+  }));
 
   return (
     <div className="pagina">
@@ -89,12 +102,12 @@ export default function Grupos() {
 
       <div className="tarjeta">
         <h3>Los {g.orden.length} grupos de comportamiento</h3>
-        {g.orden.map((gid, i) => {
+        {g.orden.map((gid) => {
           const d = g.detalle[gid];
           const esMio = miGrupo && miGrupo[0] === gid;
           return (
             <div className="grupo" key={gid}>
-              <span className="marca-color" style={{ background: COLORES[i % COLORES.length] }} aria-hidden="true" />
+              <span className="marca-color" style={{ background: colorDe(d.etiqueta) }} aria-hidden="true" />
               <div>
                 <h4>
                   {d.etiqueta}
@@ -130,9 +143,9 @@ export default function Grupos() {
           </ScatterChart>
         </ResponsiveContainer>
         <div style={{ display: "flex", gap: "1.2rem", flexWrap: "wrap", marginTop: "0.4rem" }}>
-          {g.orden.map((gid, i) => (
+          {g.orden.map((gid) => (
             <span key={gid} style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.82rem", color: "var(--tinta-2)" }}>
-              <span style={{ width: 11, height: 11, borderRadius: "50%", background: COLORES[i % COLORES.length], display: "inline-block" }} aria-hidden="true" />
+              <span style={{ width: 11, height: 11, borderRadius: "50%", background: colorDe(g.detalle[gid].etiqueta), display: "inline-block" }} aria-hidden="true" />
               {g.detalle[gid].etiqueta}
             </span>
           ))}

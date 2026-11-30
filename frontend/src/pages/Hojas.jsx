@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, FileText, Leaf, Upload } from "lucide-react";
+import { FileText, Upload } from "lucide-react";
 import { api } from "../lib/api";
 import { VLink } from "../lib/Nav";
 import Estado from "../lib/Estado";

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ChartLine, Wheat, TriangleAlert } from "lucide-react";
+import { ArrowRight, ChartLine, Wheat } from "lucide-react";
 import { api } from "../lib/api";
-import { useFlujo } from "../flujo";
+import { useFlujo } from "../flujoContexto";
 import { VLink } from "../lib/Nav";
 import Estado from "../lib/Estado";
 
@@ -119,7 +119,9 @@ export default function Cultivo() {
                 : "El modelo tiene confianza media: úsalo como orientación y confirma con tu técnico o con un análisis de suelo."}
           </p>
           <div className="cifras">
-            <div><span className="v">{Math.round(r.confianza * 100)}%</span><span className="k">Confianza del modelo</span></div>
+            {r.fuera_de_rango?.length
+              ? <div><span className="v">No fiable</span><span className="k">Confianza (hay valores fuera de rango)</span></div>
+              : <div><span className="v">{Math.round(r.confianza * 100)}%</span><span className="k">Confianza del modelo</span></div>}
             <div><span className="v">{r.top3[1] ? Math.round(r.top3[1].prob * 100) + "%" : "—"}</span><span className="k">Segunda opción: {r.top3[1]?.nombre || r.top3[1]?.cultivo || "—"}</span></div>
             <div><span className="v">{r.top3[2] ? Math.round(r.top3[2].prob * 100) + "%" : "—"}</span><span className="k">Tercera opción: {r.top3[2]?.nombre || r.top3[2]?.cultivo || "—"}</span></div>
           </div>

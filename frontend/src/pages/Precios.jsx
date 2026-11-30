@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ChartLine, Layers } from "lucide-react";
+import { ArrowRight, Layers } from "lucide-react";
 import {
   ComposedChart, Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 import { api } from "../lib/api";
-import { productoDelFlujo, useFlujo } from "../flujo";
+import { productoDelFlujo, useFlujo } from "../flujoContexto";
 import { VLink } from "../lib/Nav";
 import Estado from "../lib/Estado";
 
@@ -26,32 +26,36 @@ export default function Precios() {
   const delFlujo = productoDelFlujo(cultivo);
   const sugerido = delFlujo || "papa";
   const [prods, setProds] = useState(FALLBACK);
-  const [producto, setProducto] = useState(sugerido);
-  const [manual, setManual] = useState(false);
+  const [elegido, setElegido] = useState(null); // product picked by hand (null = follow the flow)
+  const producto = elegido ?? sugerido;
+  const manual = elegido !== null;
   const [pasos, setPasos] = useState(6);
-  const [datos, setDatos] = useState(null);
-  const [met, setMet] = useState(null);
-  const [err, setErr] = useState("");
-  const [cargando, setCargando] = useState(true);
+  // Result of the last request, tagged with the (producto, pasos) it belongs to.
+  const [res, setRes] = useState(null);
+  const clave = `${producto}|${pasos}`;
+  const actual = res?.clave === clave ? res : null;
+  const cargando = actual === null;
+  const datos = actual?.datos ?? null;
+  const met = actual?.met ?? null;
+  const err = actual?.err ?? "";
 
   useEffect(() => { api.salud().then((s) => setProds(s.productos_con_serie)).catch(() => {}); }, []);
-  useEffect(() => { if (!manual) setProducto(sugerido); }, [sugerido, manual]);
 
   useEffect(() => {
     let vivo = true;
-    setErr(""); setDatos(null); setMet(null); setCargando(true);
     Promise.all([api.serie(producto), api.pronosticar(producto, pasos), api.precioMetricas(producto)])
       .then(([s, p, mm]) => {
         if (!vivo) return;
         const hist = s.fechas.map((f, i) => ({ mes: f, historia: s.precios[i] }));
+        // Bridge: the forecast line starts at the last observed price (no visual gap).
+        const ultimo = hist[hist.length - 1];
+        if (ultimo) Object.assign(ultimo, { pronostico: ultimo.historia, puente: true });
         const pron = p.fechas.map((f, i) => ({
           mes: f, pronostico: p.pronostico[i], banda: [p.ic_inf[i], p.ic_sup[i]],
         }));
-        setDatos({ puntos: [...hist, ...pron], tabla: pron });
-        setMet(mm);
+        setRes({ clave: `${producto}|${pasos}`, datos: { puntos: [...hist, ...pron], tabla: pron }, met: mm, err: "" });
       })
-      .catch((e) => vivo && setErr(e.message))
-      .finally(() => vivo && setCargando(false));
+      .catch((e) => vivo && setRes({ clave: `${producto}|${pasos}`, datos: null, met: null, err: e.message }));
     return () => { vivo = false; };
   }, [producto, pasos]);
 
@@ -78,7 +82,7 @@ export default function Precios() {
         <div>
           <label className="campo" htmlFor="sel-producto">Producto</label>
           <select id="sel-producto" name="producto" value={producto}
-            onChange={(e) => { setProducto(e.target.value); setManual(true); }}>
+            onChange={(e) => setElegido(e.target.value)}>
             {prods.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
           {!manual && delFlujo && (
@@ -146,7 +150,7 @@ export default function Precios() {
                       <div className="tip">
                         <div className="t">{corto(label)}</div>
                         {p.historia != null && <div>Precio observado: S/ {p.historia}</div>}
-                        {p.pronostico != null && <div>Pronóstico: S/ {p.pronostico}</div>}
+                        {p.pronostico != null && !p.puente && <div>Pronóstico: S/ {p.pronostico}</div>}
                         {p.banda && <div>Rango probable: S/ {p.banda[0]} – {p.banda[1]}</div>}
                       </div>
                     );
@@ -160,6 +164,13 @@ export default function Precios() {
             <p className="silencio" style={{ marginBottom: 0 }}>
               Línea verde: precios ya ocurridos. Línea punteada: pronóstico. Franja: rango probable (95%).
             </p>
+            {met?.modelo === "baseline" && (
+              <p className="silencio" style={{ marginBottom: 0 }}>
+                En {producto} el método que menos se equivocó es repetir el precio del mismo mes del año
+                pasado. Por eso el pronóstico puede saltar respecto del último mes observado: sigue la
+                temporada, no la tendencia reciente.
+              </p>
+            )}
           </div>
 
           <details className="tecnico">
@@ -180,6 +191,7 @@ export default function Precios() {
                     <caption>
                       Error al pronosticar {met.evaluacion.horizonte} meses, repetido desde {met.evaluacion.origenes} fechas
                       entre {met.evaluacion.desde.slice(0, 7)} y {met.evaluacion.hasta.slice(0, 7)} (menor es mejor)
+                      {met.evaluacion.seleccion && `; el modelo se eligió con meses anteriores (${met.evaluacion.seleccion.desde.slice(0, 7)} a ${met.evaluacion.seleccion.hasta.slice(0, 7)}), así esta cifra no es optimista`}
                     </caption>
                     <thead><tr><th style={{ textAlign: "left" }}>Método</th><th>MAE</th><th>RMSE</th><th>MAPE</th></tr></thead>
                     <tbody>
