@@ -14,7 +14,8 @@ const PASOS = [
   ["/resumen", "Resumen", FileText],
 ];
 
-function Pasos({ actual }) {
+// A step shows a check only if the user visited it in this session.
+function Pasos({ actual, visitados }) {
   const idx = PASOS.findIndex(([to]) => to === actual);
   return (
     <nav aria-label="Recorrido">
@@ -23,12 +24,12 @@ function Pasos({ actual }) {
           <li key={to}>
             <VNavLink
               to={to.slice(1)}
-              className={i < idx ? "hecho" : ""}
+              className={i !== idx && visitados.has(to) ? "hecho" : ""}
               {...(i === idx ? { "aria-current": "step" } : {})}
               aria-label={`Paso ${i + 1}: ${label}`}
             >
-              <span className="num" aria-hidden="true">{i < idx ? "✓" : i + 1}</span>
-              {label}
+              <span className="num" aria-hidden="true">{i !== idx && visitados.has(to) ? "✓" : i + 1}</span>
+              <span className="etq">{label}</span>
             </VNavLink>
           </li>
         ))}
@@ -41,6 +42,8 @@ export default function App() {
   const { cultivo } = useFlujo();
   const loc = useLocation();
   const [backend, setBackend] = useState("cargando");
+  const [visitados, setVisitados] = useState(() => new Set([loc.pathname]));
+  if (!visitados.has(loc.pathname)) setVisitados(new Set(visitados).add(loc.pathname));
 
   useEffect(() => {
     api.salud().then(() => setBackend("ok")).catch(() => setBackend("caido"));
@@ -54,7 +57,7 @@ export default function App() {
             <span className="logo"><Sprout aria-hidden="true" size={20} /></span>
             <b>AgroIA Perú</b>
           </VLink>
-          <Pasos actual={loc.pathname} />
+          <Pasos actual={loc.pathname} visitados={visitados} />
           {cultivo ? (
             <VLink to="/precios" className="chip-cultivo" title="Ver el precio de este cultivo">
               <Wheat aria-hidden="true" size={14} />
@@ -75,8 +78,9 @@ export default function App() {
         )}
         <Outlet />
         <footer className="pie">
-          AgroIA Perú · Software Inteligente, trabajo final · Precios reales de MIDAGRI
-          (SISAP), imágenes de PlantVillage; fuentes declaradas en el informe ·
+          AgroIA Perú · Software Inteligente, trabajo final · Datos reales: precios de MIDAGRI (SISAP),
+          cultivos de la Encuesta Nacional Agropecuaria (INEI) y clima de WorldClim, El Niño de NOAA,
+          fotos de PlantVillage y PlantDoc, artículos de SciELO Perú; fuentes en el informe ·
           Los resultados orientan la decisión; no sustituyen a un técnico.
         </footer>
       </main>

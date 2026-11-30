@@ -157,8 +157,23 @@ try {
   for (const ruta of ["grupos", "hojas", "resumen", ""]) {
     await page.goto(`${WEB}/${ruta}`, { waitUntil: "networkidle" });
     const txt = await page.locator("body").innerText();
-    ok(`pantalla /${ruta} carga sin error de backend`, !/No se pudo conectar|Error/.test(txt));
+    ok(`pantalla /${ruta} carga sin error de backend`, !/No hay conexión con el servidor|No se pudo (conectar|cargar|calcular|analizar)/.test(txt));
   }
+
+  // 6. Home numbers come from the models' metrics (no stale hard-coded figures)
+  await page.goto(`${WEB}/`, { waitUntil: "networkidle" });
+  await page.waitForSelector(".registro .v:has-text('%')", { timeout: 15000 });
+  const cifras = await page.locator(".registro .v").allInnerTexts();
+  ok("inicio: cifras leídas de las métricas de los modelos", cifras.filter((c) => /^\d+%$/.test(c)).length === 3 && !cifras.includes("0.99"), cifras.join(" | "));
+
+  // 7. Phone width: no horizontal overflow on any screen
+  await page.setViewportSize({ width: 390, height: 844 });
+  const anchos = [];
+  for (const ruta of ["", "cultivo", "precios", "grupos", "hojas", "resumen"]) {
+    await page.goto(`${WEB}/${ruta}`, { waitUntil: "networkidle" });
+    anchos.push([ruta || "inicio", await page.evaluate(() => document.documentElement.scrollWidth)]);
+  }
+  ok("celular: ninguna pantalla se desborda a lo ancho", anchos.every(([, w]) => w <= 390), anchos.map(([r, w]) => `${r}=${w}`).join(" "));
   // 6. Grupos: three risk groups from real prices, technical details
   await page.goto(`${WEB}/grupos`, { waitUntil: "networkidle" });
   const cuerpo = await page.locator("body").innerText();

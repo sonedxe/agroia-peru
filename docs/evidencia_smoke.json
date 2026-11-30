@@ -1,6 +1,6 @@
 {
   "backend": "http://localhost:8000",
-  "fecha": "2026-11-30T12:12:12",
+  "fecha": "2026-11-30T14:02:20",
   "hechos": {
     "fuente_datos": "precios: reales MIDAGRI SISAP 2010-01..2026-10; imágenes: PlantVillage (lab) + PlantDoc (campo); cultivo: INEI ENA 2019/2022/2024 + WorldClim (distritos del Perú) (ver informe §4)",
     "precios": {
