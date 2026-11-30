@@ -8,7 +8,7 @@
 2. Ve el **pronóstico de precio** mayorista de ese cultivo (baseline estacional vs SARIMA vs Holt-Winters, gana el de menor error).
 3. Consulta **a qué grupo pertenece** el producto según comportamiento de su precio — riesgo y estacionalidad (K-Means vs jerárquico, k por silhouette, PCA).
 4. Sube una **foto de una hoja** para detectar enfermedades (MobileNetV2, transferencia de aprendizaje).
-5. Pega un informe técnico / PDF de MIDAGRI y obtiene su **resumen** (TextRank extractivo).
+5. Pega un informe técnico, boletín o PDF y obtiene su **resumen** (TextRank extractivo, evaluado con artículos reales).
 
 ## Estructura
 
@@ -23,10 +23,12 @@ agroia-peru/
 │   ├── precios.py          # Módulo 2: series temporales (baseline, SARIMA, Holt-Winters)
 │   ├── grupos.py           # Módulo 4: clustering (K-Means vs jerárquico sobre medidas de precio + PCA)
 │   ├── hojas.py            # Módulo 3: imágenes (MobileNetV2 ONNX + regresión logística, sin pickle)
-│   ├── resumen.py          # Módulo 5: resumen (TextRank extractivo + ROUGE-1)
+│   ├── resumen.py          # Módulo 5: resumen (primeras frases / TextRank / TextRank + MMR + ROUGE-1/2/L)
 │   └── utils.py
 ├── scripts/
 │   ├── make_demo_data.py   # Escribe el boletín de ejemplo (no toca datos reales)
+│   ├── descargar_resumenes.py # Corpus de artículos reales con resumen de autores (SciELO Perú)
+│   ├── evaluar_resumen.py  # ROUGE de los 3 métodos y elección del método
 │   ├── descargar_cultivo_peru.py # Arma la tabla de distritos (INEI ENA 2019/2022/2024 + WorldClim)
 │   ├── descargar_precios.py # Descarga precios reales de MIDAGRI (SISAP)
 │   ├── train_cultivo.py
@@ -81,7 +83,7 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 | Predicción | INEI Encuesta Nacional Agropecuaria 2019, 2022 y 2024 + WorldClim 2.1 + ubigeo | **Real (Perú)**: `data/cultivo_peru_distritos.csv`, 1679 distritos |
 | Series + Clustering | Precios mayoristas MIDAGRI (SISAP) | **Real**: `data/precios_midagri.csv`, 22 productos, 2010–2026 (hasta octubre) |
 | Imágenes | PlantVillage (laboratorio, CC0) + PlantDoc (campo, CC BY 4.0) | **Real**: 11 clases de papa, tomate y maíz; prueba de campo |
-| Resumen | Boletines MIDAGRI / INIA en PDF | Ejemplo en `data/boletin_midagri_ejemplo.txt` |
+| Resumen | Scientia Agropecuaria (SciELO Perú, CC BY-NC) | **Real**: `data/resumen_corpus.jsonl`, 40 artículos con resumen de autores |
 
 ## Métricas (resumen)
 
@@ -91,6 +93,6 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 | Series | Baseline vs SARIMA (orden por AIC) vs Holt-Winters | MAE, RMSE, MAPE walk-forward + intervalo de confianza |
 | Imágenes | MobileNetV2 congelada (ONNX) + regresión logística | F1 en CV y laboratorio, aciertos en campo, regla de confianza + foto atípica |
 | Clustering | K-Means vs jerárquico (Ward), k=2..6 por silhouette + PCA | Silhouette, método del codo, interpretación de grupos |
-| Resumen | TextRank extractivo (+ mT5 opcional) | ROUGE-1 en 3–5 documentos + revisión manual |
+| Resumen | Primeras frases vs TextRank vs TextRank + MMR | ROUGE-1/2/L contra el resumen de los autores (mitad de selección y mitad de reporte) |
 
 Detalle completo en `docs/informe-tecnico.md`.

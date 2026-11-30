@@ -238,13 +238,41 @@ frutas se mueven mucho pero en su mayor parte por temporada (se puede planificar
 hortalizas perecibles y limón tienen saltos bruscos frecuentes. Límite: con 22
 productos los grupos dependen de qué productos se incluyan.
 
-### 3.5 Resumen (`src/resumen.py`)
-TextRank extractivo sin dependencias pesadas (TF-IDF, similitud coseno, PageRank
-en numpy). Acepta texto pegado y PDF. Mejora opcional: mT5 multilingüe.
-En el boletín de ejemplo (16 frases), el sistema produce 3 (compresión 0.19).
-La evaluación formal con ROUGE-1 sobre 3 a 5 boletines y revisión manual queda en
-cronograma S15, con el endpoint `/api/resumen/rouge` ya disponible. Límite: solo
-extractivo; PDFs escaneados requieren OCR.
+### 3.5 Resumen (`src/resumen.py`, `scripts/evaluar_resumen.py`)
+**Problema:** quedarse con lo esencial de un informe técnico, boletín o artículo largo.
+Resumen **extractivo**: elige frases que ya están escritas, no inventa texto.
+
+**Datos reales para evaluar:** 40 artículos de *Scientia Agropecuaria*
+(Universidad Nacional de Trujillo, SciELO Perú, licencia CC BY-NC), descargados con
+`scripts/descargar_resumenes.py`. Se resume el cuerpo del artículo (de la Introducción a
+las Referencias) y se compara contra el **resumen escrito por los autores**, que no forma
+parte del texto resumido. Cada resumen tiene tantas frases como el de los autores (3 a 8).
+
+**Mejoras:** separador de frases que une los renglones de un PDF, las palabras cortadas con
+guion y respeta abreviaturas y números; tokenización en español (sin tildes ni palabras
+vacías); descarte de frases que son ruido (listas de citas, tablas, mayoría de números o
+más de 60 palabras); y **MMR** con un umbral de redundancia para no repetir frases.
+
+**Evaluación:** los artículos se dividen de forma fija (por hash del identificador) en una
+mitad para elegir el método (17) y otra solo para reportar (23). ROUGE-1, ROUGE-2 y
+ROUGE-L (F1) se implementaron a mano, sobre palabras de contenido. Resultados en la mitad de
+reporte:
+
+| Método | ROUGE-1 | ROUGE-2 | ROUGE-L |
+|---|---|---|---|
+| Primeras frases del texto | 0.151 | 0.0493 | 0.0939 |
+| TextRank (usado) | 0.3351 | 0.1416 | 0.211 |
+| TextRank + MMR | 0.3643 | 0.163 | 0.2339 |
+
+**Lectura:** las primeras frases rinden muy mal: en un artículo científico la introducción
+cuenta el contexto, mientras que el resumen de los autores cuenta qué se hizo y qué se
+encontró. TextRank y TextRank + MMR casi duplican ese puntaje. En la mitad de selección
+empataron (promedio 0.257 contra 0.255) y la regla eligió TextRank; en la de reporte
+MMR sale algo mejor, pero no se cambia la elección mirando el reporte. El filtro de frases
+ruidosas subió ROUGE-1 de 0.349 a 0.376 en la mitad de selección.
+
+**Límites:** solo extractivo (las frases pueden empezar con conectores sin contexto); el
+corpus es de una revista y de 2015–2017; los PDF escaneados requieren OCR.
 
 ## 4. Datos: verificación y licencias
 
@@ -253,7 +281,7 @@ extractivo; PDFs escaneados requieren OCR.
 | Predicción | INEI ENA 2019 (Stata), 2022 y 2024 (CSV, datos abiertos) + ubigeo-peru-aumentado + WorldClim 2.1 | Stata + CSV + GeoTIFF; tabla de 1679 distritos con `scripts/descargar_cultivo_peru.py` (SHA-256) | Datos abiertos INEI; MIT; WorldClim con cita (Fick & Hijmans 2017) | **Real (Perú)** |
 | Series y clustering | Precios mayoristas MIDAGRI, SISAP v2 | Consulta web (HTML), descarga con `scripts/descargar_precios.py` | Datos públicos del Estado | **Real**: 22 productos, 2010–2026 (hasta octubre) |
 | Imágenes | PlantVillage (Hugging Face) + PlantDoc (GitHub) | Imágenes; entrenamiento 11 clases + prueba de campo | CC0-1.0 / CC BY 4.0 | **Real**: laboratorio y campo |
-| Resumen | Boletines MIDAGRI e INIA (PDF) | PDF con texto | Documentos públicos | Ejemplo incluido |
+| Resumen | Scientia Agropecuaria (SciELO Perú) | API ArticleMeta + HTML; 40 artículos con resumen de autores (`scripts/descargar_resumenes.py`) | CC BY-NC (uso académico con atribución) | **Real** |
 
 Verificación pendiente antes del informe final: años disponibles y formato tabular
 de MIDAGRI (plan B: BCRP o Kaggle). Los datos demo son sintéticos y se presentan

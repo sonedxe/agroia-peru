@@ -1,6 +1,6 @@
 {
   "backend": "http://localhost:8000",
-  "fecha": "2026-11-30T01:20:32",
+  "fecha": "2026-11-30T09:45:13",
   "hechos": {
     "fuente_datos": "precios: reales MIDAGRI SISAP 2010-01..2026-10; imágenes: PlantVillage (lab) + PlantDoc (campo); cultivo: INEI ENA 2019/2022/2024 + WorldClim (distritos del Perú) (ver informe §4)",
     "precios": {
@@ -43,6 +43,15 @@
         "manual": 0.8949
       },
       "referencia_region_top3_prueba": 0.7051
+    },
+    "resumen": {
+      "metodo": "textrank",
+      "n_documentos": 40,
+      "reporte": {
+        "rouge1_f1": 0.3351,
+        "rouge2_f1": 0.1416,
+        "rougeL_f1": 0.211
+      }
     },
     "hojas": {
       "modo": "mobilenet_onnx",
@@ -137,6 +146,13 @@
     },
     {
       "prueba": "resumen.ejemplo",
+      "ok": true,
+      "detalle": {
+        "status": 200
+      }
+    },
+    {
+      "prueba": "resumen.metricas",
       "ok": true,
       "detalle": {
         "status": 200

@@ -59,12 +59,13 @@ y gráficos.
 4. El modelo se entrenó con fotos de laboratorio: con fotos de campo acierta mucho
    menos (alrededor de 3 de cada 10), por eso es una alerta temprana, no un diagnóstico.
 
-### Paso 5 — Resumen: ¿qué dice el boletín? 📝
-1. Ve a **Resumen** y elige: pegar texto, subir PDF o usar el ejemplo MIDAGRI.
-2. Elige el nº de frases (2–8) y pulsa **Resumir**.
-3. Obtienes el resumen + las frases seleccionadas + la tasa de compresión.
-4. Para evaluarlo (docentes): pega un resumen humano en *Evaluación ROUGE-1* y
-   obtén la puntuación F1.
+### Paso 5 — Resumen: ¿qué dice el informe? 📝
+1. Ve a **Resumen** y elige: pegar texto, subir PDF o **usar un artículo real de ejemplo**
+   (un artículo de Scientia Agropecuaria, con su cita y enlace al original).
+2. Elige cuántas frases quieres (2 a 8) y pulsa **Resumir**.
+3. Obtienes las frases más importantes, en el orden del texto, y cuánto se conservó.
+4. Con el ejemplo, pulsa **Comparar con el resumen de los autores** para ver ROUGE-1,
+   ROUGE-2 y ROUGE-L. También puedes calcular ROUGE con tu propio resumen.
 
 ## 3. Consejos para una buena experiencia
 

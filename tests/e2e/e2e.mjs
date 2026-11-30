@@ -123,6 +123,19 @@ try {
   const tecH = await page.locator("details.tecnico").innerText();
   ok("hojas: métricas muestran laboratorio y campo", /Aciertos campo/i.test(tecH) && /MobileNetV2/.test(tecH));
 
+  // 4d. Resumen: real article example, summary and comparison with the authors' abstract
+  await page.goto(`${WEB}/resumen`, { waitUntil: "networkidle" });
+  await page.click("text=Usar un artículo real de ejemplo");
+  await page.waitForSelector("text=/Ver artículo original/", { timeout: 15000 });
+  await page.click("button:has-text('Resumir')");
+  await page.waitForSelector(".respuesta", { timeout: 20000 });
+  await page.click("text=Comparar con el resumen de los autores");
+  await page.waitForSelector("text=/ROUGE-1 0\\.\\d+/", { timeout: 15000 });
+  const res = (await page.locator(".respuesta").innerText()).replace(/\s+/g, " ");
+  ok("resumen: artículo real resumido y comparado con el resumen de los autores", /ROUGE-L 0\.\d+/.test(res) && /textrank/i.test(res), res.slice(0, 160));
+  await page.click("summary:has-text('evaluación con artículos reales')");
+  ok("resumen: muestra la evaluación de los 3 métodos", (await page.locator("details.tecnico").first().innerText()).includes("Primeras frases"));
+
   // 5. Other screens still load (regression)
   for (const ruta of ["grupos", "hojas", "resumen", ""]) {
     await page.goto(`${WEB}/${ruta}`, { waitUntil: "networkidle" });

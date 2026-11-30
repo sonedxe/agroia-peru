@@ -76,6 +76,7 @@ class PronosticoIn(BaseModel):
 class ResumenIn(BaseModel):
     texto: str
     n_frases: int = Field(3, ge=2, le=8)
+    metodo: Literal["primeras", "textrank", "textrank_mmr"] | None = None
 
 
 class RougeIn(BaseModel):
@@ -279,7 +280,7 @@ def hojas_metricas():
 def resumen_texto(d: ResumenIn):
     if not d.texto.strip():
         raise HTTPException(400, "Texto vacío")
-    return M_resumen.resumir_texto(d.texto, n_frases=d.n_frases)
+    return M_resumen.resumir_texto(d.texto, n_frases=d.n_frases, metodo=d.metodo)
 
 
 @app.post("/api/resumen/pdf")
@@ -287,9 +288,12 @@ async def resumen_pdf(archivo: UploadFile = File(...),
                       n_frases: int = Query(5, ge=2, le=8)):
     if not (archivo.filename or "").lower().endswith(".pdf"):
         raise HTTPException(400, "Sube un PDF")
+    import tempfile
     data = await _leer_upload(archivo, max_mb=15)
-    tmp = Path("/tmp") / f"agroia_{(archivo.filename or 'doc.pdf').replace('/', '_')}"
-    tmp.write_bytes(data)
+    # Random name in the system temp dir: concurrent uploads never collide or overwrite.
+    with tempfile.NamedTemporaryFile(prefix="agroia_", suffix=".pdf", delete=False) as f:
+        f.write(data)
+        tmp = Path(f.name)
     try:
         return M_resumen.resumir_pdf(tmp, n_frases=n_frases)
     except Exception as e:
@@ -305,5 +309,18 @@ def resumen_rouge(d: RougeIn):
 
 @app.get("/api/resumen/ejemplo")
 def resumen_ejemplo():
+    """A real article from the evaluation corpus, with citation and the authors' abstract."""
+    corpus = BASE / "data" / "resumen_corpus.jsonl"
+    if corpus.exists():
+        docs = [json.loads(x) for x in corpus.read_text(encoding="utf-8").splitlines() if x.strip()]
+        if docs:
+            d = min(docs, key=lambda x: len(x["texto"]))  # the shortest article reads best in the demo
+            return {"texto": d["texto"], "resumen_autores": d["resumen_autores"],
+                    "fuente": {k: d.get(k) for k in ("titulo", "revista", "anio", "url", "doi", "licencia")}}
     p = BASE / "data" / "boletin_midagri_ejemplo.txt"
-    return {"texto": p.read_text(encoding="utf-8") if p.exists() else ""}
+    return {"texto": p.read_text(encoding="utf-8") if p.exists() else "", "resumen_autores": None, "fuente": None}
+
+
+@app.get("/api/resumen/metricas")
+def resumen_metricas():
+    return _json(M_resumen.METRICAS.name)

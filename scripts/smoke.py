@@ -69,7 +69,9 @@ if __name__ == "__main__":
     check("resumen.texto", "POST", "/api/resumen/texto",
           {"texto": "La papa bajó por mayor oferta. El arroz siguió estable. "
                     "La palta subió por estacionalidad.", "n_frases": 2})
-    check("resumen.ejemplo", "GET", "/api/resumen/ejemplo")
+    ej = check("resumen.ejemplo", "GET", "/api/resumen/ejemplo")
+    assert ej.get("fuente") and ej.get("resumen_autores"), "el ejemplo debe ser un artículo real citado"
+    rm = check("resumen.metricas", "GET", "/api/resumen/metricas")
     check("resumen.rouge", "POST", "/api/resumen/rouge",
           {"referencia": "La papa bajó por mayor oferta.",
            "candidato": "La papa bajó por mayor oferta de Huánuco."})
@@ -84,6 +86,8 @@ if __name__ == "__main__":
                                             for k, v in (cm.get("modelos") or {}).items()},
                     "referencia_region_top3_prueba": cm.get("prueba", {}).get("frecuencia_region", {})
                     .get("acierto_top3")},
+        "resumen": {"metodo": rm.get("metodo"), "n_documentos": rm.get("n_documentos"),
+                    "reporte": (rm.get("reporte") or {}).get(rm.get("metodo", ""))},
         "hojas": {"modo": e.get("modo"), "modelo": hm.get("modelo"), "f1_laboratorio": hm.get("f1_macro"),
                   "campo": hm.get("campo", {}).get(hm.get("modelo", ""))},
     }

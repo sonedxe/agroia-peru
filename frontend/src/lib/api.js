@@ -52,4 +52,5 @@ export const api = {
   rouge: (referencia, candidato) =>
     req("/api/resumen/rouge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ referencia, candidato }) }),
   ejemplo: () => req("/api/resumen/ejemplo"),
+  resumenMetricas: () => req("/api/resumen/metricas"),
 };
