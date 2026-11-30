@@ -273,6 +273,9 @@ table.datos tbody tr:hover { background: var(--verde-050); }
 .estado.fallo { background: var(--error-bg); border-color: var(--error-bd); }
 .estado.fallo > svg { color: #9d0208; }
 .estado b { display: block; margin-bottom: 0.15rem; }
+/* Status blocks keep dark text even inside the dark answer card. */
+.estado, .respuesta .estado { color: var(--tinta); }
+.respuesta .estado { margin-top: 1rem; }
 
 .badge {
   display: inline-flex; align-items: center; gap: 0.3rem;

@@ -69,11 +69,11 @@ try {
   await page.goBack();
   await page.waitForSelector("text=/Pronóstico ·/", { timeout: 30000 });
 
-  // 3. Technical metrics: three models, one marked as used
+  // 3. Technical metrics: four models (incl. El Niño), one marked as used
   await page.click("summary:has-text('Para el informe')");
   const filas = await page.locator("table.datos tbody tr").allInnerTexts();
   const tablaMet = filas.filter((f) => /Regla simple|SARIMA|Holt-Winters/.test(f));
-  ok("métricas: tabla con los 3 modelos", tablaMet.length === 3, tablaMet.map((f) => f.replace(/\s+/g, " ")).join(" | "));
+  ok("métricas: tabla con los 4 modelos (incluye El Niño)", tablaMet.length === 4 && /El Niño/.test(tablaMet.join(" ")), tablaMet.map((f) => f.replace(/\s+/g, " ")).join(" | "));
   ok("métricas: exactamente un modelo marcado como usado", tablaMet.filter((f) => f.includes("(usado)")).length === 1);
   const caption = await page.locator("table.datos caption").last().innerText();
   ok("métricas: describe la validación walk-forward", /repetido desde \d+ fechas/.test(caption), caption.replace(/\s+/g, " "));
@@ -131,6 +131,14 @@ try {
   await page.click("summary:has-text('métricas del modelo')");
   const tecH = await page.locator("details.tecnico").innerText();
   ok("hojas: métricas muestran laboratorio y campo", /Aciertos campo/i.test(tecH) && /PlantVillage \+ PlantDoc/.test(tecH));
+
+  // 4c2. Precios with the El Niño model: mango forecast warns about extrapolation
+  await page.goto(`${WEB}/precios`, { waitUntil: "networkidle" });
+  await page.selectOption("#sel-producto", "mango");
+  await page.waitForSelector("text=/Pronóstico · mango/", { timeout: 30000 });
+  await page.waitForSelector("text=/El Niño fuera de lo conocido/", { timeout: 30000 });
+  ok("precios: mango usa El Niño y avisa que la anomalía supera lo visto al entrenar", true);
+  await page.screenshot({ path: `${OUT}/3b-precios-nino.png`, fullPage: false });
 
   // 4d. Resumen: real article example, summary and comparison with the authors' abstract
   await page.goto(`${WEB}/resumen`, { waitUntil: "networkidle" });

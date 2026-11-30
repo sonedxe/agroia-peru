@@ -17,6 +17,11 @@
       "rmse": 0.7016,
       "mape": 24.13
     },
+    "sarimax_nino": {
+      "mae": 0.4603,
+      "rmse": 0.5499,
+      "mape": 19.11
+    },
     "seleccion": {
       "baseline": {
         "mae": 1.0643,
@@ -32,6 +37,11 @@
         "mae": 0.8963,
         "rmse": 1.0051,
         "mape": 33.48
+      },
+      "sarimax_nino": {
+        "mae": 0.6717,
+        "rmse": 0.8212,
+        "mape": 23.52
       }
     },
     "evaluacion": {
@@ -88,6 +98,11 @@
       "rmse": 0.4872,
       "mape": 27.64
     },
+    "sarimax_nino": {
+      "mae": 0.4057,
+      "rmse": 0.5079,
+      "mape": 27.14
+    },
     "seleccion": {
       "baseline": {
         "mae": 1.2607,
@@ -103,6 +118,11 @@
         "mae": 1.0753,
         "rmse": 1.4573,
         "mape": 62.98
+      },
+      "sarimax_nino": {
+        "mae": 1.1504,
+        "rmse": 1.5584,
+        "mape": 69.28
       }
     },
     "evaluacion": {
@@ -159,6 +179,11 @@
       "rmse": 0.9015,
       "mape": 28.18
     },
+    "sarimax_nino": {
+      "mae": 0.5324,
+      "rmse": 0.6729,
+      "mape": 20.53
+    },
     "seleccion": {
       "baseline": {
         "mae": 1.0074,
@@ -174,6 +199,11 @@
         "mae": 1.0187,
         "rmse": 1.1671,
         "mape": 41.1
+      },
+      "sarimax_nino": {
+        "mae": 0.6397,
+        "rmse": 0.7548,
+        "mape": 25.57
       }
     },
     "evaluacion": {
@@ -230,6 +260,11 @@
       "rmse": 0.3668,
       "mape": 27.84
     },
+    "sarimax_nino": {
+      "mae": 0.2653,
+      "rmse": 0.3514,
+      "mape": 23.87
+    },
     "seleccion": {
       "baseline": {
         "mae": 0.3136,
@@ -245,6 +280,11 @@
         "mae": 0.3921,
         "rmse": 0.5069,
         "mape": 56.63
+      },
+      "sarimax_nino": {
+        "mae": 0.2532,
+        "rmse": 0.3141,
+        "mape": 32.53
       }
     },
     "evaluacion": {
@@ -301,6 +341,11 @@
       "rmse": 1.8037,
       "mape": 24.36
     },
+    "sarimax_nino": {
+      "mae": 1.3302,
+      "rmse": 1.879,
+      "mape": 24.51
+    },
     "seleccion": {
       "baseline": {
         "mae": 3.2017,
@@ -316,6 +361,11 @@
         "mae": 1.7962,
         "rmse": 2.5102,
         "mape": 31.86
+      },
+      "sarimax_nino": {
+        "mae": 1.9998,
+        "rmse": 2.6759,
+        "mape": 35.36
       }
     },
     "evaluacion": {
@@ -372,6 +422,11 @@
       "rmse": 0.4947,
       "mape": 17.84
     },
+    "sarimax_nino": {
+      "mae": 0.435,
+      "rmse": 0.5096,
+      "mape": 18.22
+    },
     "seleccion": {
       "baseline": {
         "mae": 0.8076,
@@ -387,6 +442,11 @@
         "mae": 0.3272,
         "rmse": 0.4131,
         "mape": 27.1
+      },
+      "sarimax_nino": {
+        "mae": 0.3508,
+        "rmse": 0.4467,
+        "mape": 29.47
       }
     },
     "evaluacion": {
@@ -443,6 +503,11 @@
       "rmse": 0.8541,
       "mape": 56.65
     },
+    "sarimax_nino": {
+      "mae": 0.5712,
+      "rmse": 0.7423,
+      "mape": 48.89
+    },
     "seleccion": {
       "baseline": {
         "mae": 0.7088,
@@ -458,6 +523,11 @@
         "mae": 0.5174,
         "rmse": 0.6508,
         "mape": 55.37
+      },
+      "sarimax_nino": {
+        "mae": 0.5184,
+        "rmse": 0.6488,
+        "mape": 52.65
       }
     },
     "evaluacion": {
@@ -514,6 +584,11 @@
       "rmse": 0.7149,
       "mape": 27.21
     },
+    "sarimax_nino": {
+      "mae": 0.3359,
+      "rmse": 0.507,
+      "mape": 20.73
+    },
     "seleccion": {
       "baseline": {
         "mae": 1.7864,
@@ -529,6 +604,11 @@
         "mae": 1.0013,
         "rmse": 1.7436,
         "mape": 44.44
+      },
+      "sarimax_nino": {
+        "mae": 1.2204,
+        "rmse": 1.7201,
+        "mape": 58.93
       }
     },
     "evaluacion": {
@@ -585,6 +665,11 @@
       "rmse": 0.2655,
       "mape": 8.32
     },
+    "sarimax_nino": {
+      "mae": 0.2353,
+      "rmse": 0.306,
+      "mape": 9.68
+    },
     "seleccion": {
       "baseline": {
         "mae": 0.2088,
@@ -600,6 +685,11 @@
         "mae": 0.1008,
         "rmse": 0.1307,
         "mape": 3.54
+      },
+      "sarimax_nino": {
+        "mae": 0.118,
+        "rmse": 0.1656,
+        "mape": 4.05
       }
     },
     "evaluacion": {
@@ -656,6 +746,11 @@
       "rmse": 0.1276,
       "mape": 6.47
     },
+    "sarimax_nino": {
+      "mae": 0.1064,
+      "rmse": 0.1325,
+      "mape": 6.66
+    },
     "seleccion": {
       "baseline": {
         "mae": 0.16,
@@ -671,6 +766,11 @@
         "mae": 0.1295,
         "rmse": 0.1689,
         "mape": 8.2
+      },
+      "sarimax_nino": {
+        "mae": 0.1469,
+        "rmse": 0.1904,
+        "mape": 9.35
       }
     },
     "evaluacion": {
@@ -711,7 +811,7 @@
   },
   "frijol": {
     "producto": "frijol",
-    "modelo": "sarima",
+    "modelo": "sarimax_nino",
     "baseline": {
       "mae": 1.6448,
       "rmse": 1.9474,
@@ -726,6 +826,11 @@
       "mae": 0.7336,
       "rmse": 0.948,
       "mape": 10.55
+    },
+    "sarimax_nino": {
+      "mae": 0.7431,
+      "rmse": 0.9959,
+      "mape": 10.65
     },
     "seleccion": {
       "baseline": {
@@ -742,6 +847,11 @@
         "mae": 0.7424,
         "rmse": 0.9175,
         "mape": 7.96
+      },
+      "sarimax_nino": {
+        "mae": 0.7003,
+        "rmse": 0.8607,
+        "mape": 7.58
       }
     },
     "evaluacion": {
@@ -798,6 +908,11 @@
       "rmse": 0.2226,
       "mape": 2.51
     },
+    "sarimax_nino": {
+      "mae": 0.1775,
+      "rmse": 0.2452,
+      "mape": 2.79
+    },
     "seleccion": {
       "baseline": {
         "mae": 0.2426,
@@ -813,6 +928,11 @@
         "mae": 0.2062,
         "rmse": 0.2736,
         "mape": 2.84
+      },
+      "sarimax_nino": {
+        "mae": 0.2102,
+        "rmse": 0.266,
+        "mape": 2.9
       }
     },
     "evaluacion": {
@@ -869,6 +989,11 @@
       "rmse": 0.3912,
       "mape": 4.85
     },
+    "sarimax_nino": {
+      "mae": 0.3493,
+      "rmse": 0.4234,
+      "mape": 5.65
+    },
     "seleccion": {
       "baseline": {
         "mae": 1.6412,
@@ -884,6 +1009,11 @@
         "mae": 0.5739,
         "rmse": 0.8857,
         "mape": 7.44
+      },
+      "sarimax_nino": {
+        "mae": 0.976,
+        "rmse": 1.5005,
+        "mape": 12.74
       }
     },
     "evaluacion": {
@@ -940,6 +1070,11 @@
       "rmse": 0.6079,
       "mape": 9.74
     },
+    "sarimax_nino": {
+      "mae": 0.3597,
+      "rmse": 0.4734,
+      "mape": 7.82
+    },
     "seleccion": {
       "baseline": {
         "mae": 1.3488,
@@ -955,6 +1090,11 @@
         "mae": 0.6897,
         "rmse": 0.8484,
         "mape": 13.66
+      },
+      "sarimax_nino": {
+        "mae": 0.5901,
+        "rmse": 0.8072,
+        "mape": 12.29
       }
     },
     "evaluacion": {
@@ -995,7 +1135,7 @@
   },
   "mango": {
     "producto": "mango",
-    "modelo": "sarima",
+    "modelo": "sarimax_nino",
     "baseline": {
       "mae": 1.9443,
       "rmse": 2.3569,
@@ -1010,6 +1150,11 @@
       "mae": 0.5879,
       "rmse": 0.776,
       "mape": 16.05
+    },
+    "sarimax_nino": {
+      "mae": 0.3717,
+      "rmse": 0.451,
+      "mape": 11.66
     },
     "seleccion": {
       "baseline": {
@@ -1026,6 +1171,11 @@
         "mae": 0.9443,
         "rmse": 1.3683,
         "mape": 24.78
+      },
+      "sarimax_nino": {
+        "mae": 0.6802,
+        "rmse": 0.8841,
+        "mape": 16.42
       }
     },
     "evaluacion": {
@@ -1082,6 +1232,11 @@
       "rmse": 0.3549,
       "mape": 10.17
     },
+    "sarimax_nino": {
+      "mae": 0.2367,
+      "rmse": 0.3196,
+      "mape": 8.56
+    },
     "seleccion": {
       "baseline": {
         "mae": 0.3045,
@@ -1097,6 +1252,11 @@
         "mae": 0.2503,
         "rmse": 0.3049,
         "mape": 8.99
+      },
+      "sarimax_nino": {
+        "mae": 0.2385,
+        "rmse": 0.2907,
+        "mape": 8.59
       }
     },
     "evaluacion": {
@@ -1153,6 +1313,11 @@
       "rmse": 0.2352,
       "mape": 12.9
     },
+    "sarimax_nino": {
+      "mae": 0.1548,
+      "rmse": 0.2534,
+      "mape": 10.91
+    },
     "seleccion": {
       "baseline": {
         "mae": 0.1705,
@@ -1168,6 +1333,11 @@
         "mae": 0.1036,
         "rmse": 0.129,
         "mape": 11.37
+      },
+      "sarimax_nino": {
+        "mae": 0.0759,
+        "rmse": 0.1,
+        "mape": 8.06
       }
     },
     "evaluacion": {
@@ -1224,6 +1394,11 @@
       "rmse": 0.4561,
       "mape": 16.71
     },
+    "sarimax_nino": {
+      "mae": 0.3621,
+      "rmse": 0.4546,
+      "mape": 16.78
+    },
     "seleccion": {
       "baseline": {
         "mae": 0.4155,
@@ -1239,6 +1414,11 @@
         "mae": 0.2855,
         "rmse": 0.3504,
         "mape": 17.92
+      },
+      "sarimax_nino": {
+        "mae": 0.2926,
+        "rmse": 0.352,
+        "mape": 18.59
       }
     },
     "evaluacion": {
@@ -1279,7 +1459,7 @@
   },
   "platano": {
     "producto": "platano",
-    "modelo": "sarima",
+    "modelo": "sarimax_nino",
     "baseline": {
       "mae": 0.2621,
       "rmse": 0.3063,
@@ -1294,6 +1474,11 @@
       "mae": 0.216,
       "rmse": 0.2673,
       "mape": 10.63
+    },
+    "sarimax_nino": {
+      "mae": 0.2342,
+      "rmse": 0.2858,
+      "mape": 11.56
     },
     "seleccion": {
       "baseline": {
@@ -1310,6 +1495,11 @@
         "mae": 0.224,
         "rmse": 0.2811,
         "mape": 13.35
+      },
+      "sarimax_nino": {
+        "mae": 0.2202,
+        "rmse": 0.2791,
+        "mape": 13.29
       }
     },
     "evaluacion": {
@@ -1366,6 +1556,11 @@
       "rmse": 0.103,
       "mape": 7.33
     },
+    "sarimax_nino": {
+      "mae": 0.0662,
+      "rmse": 0.0911,
+      "mape": 6.69
+    },
     "seleccion": {
       "baseline": {
         "mae": 0.3188,
@@ -1381,6 +1576,11 @@
         "mae": 0.2453,
         "rmse": 0.3341,
         "mape": 22.56
+      },
+      "sarimax_nino": {
+        "mae": 0.1621,
+        "rmse": 0.2374,
+        "mape": 14.56
       }
     },
     "evaluacion": {
@@ -1421,7 +1621,7 @@
   },
   "melon": {
     "producto": "melon",
-    "modelo": "sarima",
+    "modelo": "sarimax_nino",
     "baseline": {
       "mae": 0.3429,
       "rmse": 0.4398,
@@ -1436,6 +1636,11 @@
       "mae": 0.2389,
       "rmse": 0.2861,
       "mape": 18.68
+    },
+    "sarimax_nino": {
+      "mae": 0.1732,
+      "rmse": 0.2178,
+      "mape": 12.73
     },
     "seleccion": {
       "baseline": {
@@ -1452,6 +1657,11 @@
         "mae": 0.3798,
         "rmse": 0.5121,
         "mape": 27.99
+      },
+      "sarimax_nino": {
+        "mae": 0.3568,
+        "rmse": 0.453,
+        "mape": 25.34
       }
     },
     "evaluacion": {
@@ -1508,6 +1718,11 @@
       "rmse": 0.6299,
       "mape": 14.57
     },
+    "sarimax_nino": {
+      "mae": 0.3866,
+      "rmse": 0.4824,
+      "mape": 12.29
+    },
     "seleccion": {
       "baseline": {
         "mae": 0.6388,
@@ -1523,6 +1738,11 @@
         "mae": 0.7659,
         "rmse": 0.9708,
         "mape": 25.0
+      },
+      "sarimax_nino": {
+        "mae": 0.5269,
+        "rmse": 0.7107,
+        "mape": 17.13
       }
     },
     "evaluacion": {

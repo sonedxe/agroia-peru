@@ -16,6 +16,11 @@
     "rmse": 0.3549,
     "mape": 10.17
   },
+  "sarimax_nino": {
+    "mae": 0.2367,
+    "rmse": 0.3196,
+    "mape": 8.56
+  },
   "seleccion": {
     "baseline": {
       "mae": 0.3045,
@@ -31,6 +36,11 @@
       "mae": 0.2503,
       "rmse": 0.3049,
       "mape": 8.99
+    },
+    "sarimax_nino": {
+      "mae": 0.2385,
+      "rmse": 0.2907,
+      "mape": 8.59
     }
   },
   "evaluacion": {

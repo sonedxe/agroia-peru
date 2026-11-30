@@ -1,6 +1,6 @@
 {
   "producto": "mango",
-  "modelo": "sarima",
+  "modelo": "sarimax_nino",
   "baseline": {
     "mae": 1.9443,
     "rmse": 2.3569,
@@ -15,6 +15,11 @@
     "mae": 0.5879,
     "rmse": 0.776,
     "mape": 16.05
+  },
+  "sarimax_nino": {
+    "mae": 0.3717,
+    "rmse": 0.451,
+    "mape": 11.66
   },
   "seleccion": {
     "baseline": {
@@ -31,6 +36,11 @@
       "mae": 0.9443,
       "rmse": 1.3683,
       "mape": 24.78
+    },
+    "sarimax_nino": {
+      "mae": 0.6802,
+      "rmse": 0.8841,
+      "mape": 16.42
     }
   },
   "evaluacion": {

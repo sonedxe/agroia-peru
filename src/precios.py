@@ -2,10 +2,13 @@
 
 Datos reales: MIDAGRI SISAP (ver scripts/descargar_precios.py).
 
-Se comparan tres modelos por producto y se usa el mejor:
+Se comparan cuatro modelos por producto y se usa el mejor:
   - baseline: ingenuo estacional (mismo mes del año anterior)
   - sarima: SARIMA sobre log(precio), orden elegido por AIC
   - holt_winters: ETS aditivo amortiguado sobre log(precio)
+  - sarimax_nino: el mismo SARIMA + la anomalía de temperatura del mar Niño 1+2
+    (NOAA, ver scripts/descargar_enso.py) con LAG_ENSO meses de retraso: al pronosticar
+    solo usa valores ya publicados en el punto de corte.
 La comparación es walk-forward (varios puntos de corte, pronosticando `horizonte`
 meses desde cada uno, sin mirar el futuro) en dos ventanas que no se solapan:
   - selección (meses -48 a -30): se elige el modelo con menor MAE;
@@ -25,7 +28,7 @@ import pandas as pd
 
 warnings.filterwarnings("ignore")
 
-MODELOS = ("baseline", "sarima", "holt_winters")
+MODELOS = ("baseline", "sarima", "holt_winters", "sarimax_nino")
 # (p,d,q)(P,D,Q,12): d=D=1 fijos; se busca p, q, P, Q por AIC.
 GRID = [((p, 1, q), (P, 1, Q, 12))
         for p in (0, 1, 2) for q in (0, 1) for P in (0, 1) for Q in (0, 1)]
@@ -34,6 +37,8 @@ VENTANA_MESES = 48      # selection + report windows
 VENTANA_REPORTE = 24
 PASO_ORIGEN = 3
 MIN_MESES = 84          # 36 months to choose the SARIMA order + 48 of evaluation
+LAG_ENSO = HORIZONTE    # month t uses the El Niño index of t-6: known at every origin
+ENSO_CSV = Path(__file__).resolve().parent.parent / "data" / "enso_nino12.csv"
 
 
 def cargar_serie(csv_path: str | Path, producto: str, freq: str = "MS") -> pd.Series:
@@ -57,10 +62,24 @@ def baseline_estacional(train: pd.Series, pasos: int, periodo: int = 12) -> np.n
     return np.array(out, dtype=float)
 
 
-def _ajustar_sarima(y_log: pd.Series, order, seasonal_order):
+def _ajustar_sarima(y_log: pd.Series, order, seasonal_order, exog=None):
     from statsmodels.tsa.statespace.sarimax import SARIMAX
-    return SARIMAX(y_log, order=order, seasonal_order=seasonal_order,
+    return SARIMAX(y_log, exog=exog, order=order, seasonal_order=seasonal_order,
                    enforce_stationarity=False, enforce_invertibility=False).fit(disp=False)
+
+
+def cargar_enso(path: str | Path | None = None) -> pd.Series:
+    """Monthly Niño 1+2 anomaly (°C) indexed by month start."""
+    d = pd.read_csv(path or ENSO_CSV, parse_dates=["fecha"])
+    return d.set_index("fecha")["nino12_anom"].asfreq("MS")
+
+
+def exog_enso(fechas: pd.DatetimeIndex, indice: pd.Series) -> np.ndarray:
+    """Index value LAG_ENSO months before each date (fails if any value is missing)."""
+    valores = indice.reindex(fechas - pd.DateOffset(months=LAG_ENSO))
+    if valores.isna().any():
+        raise ValueError("Falta el índice El Niño para alguna fecha")
+    return valores.to_numpy(dtype=float)
 
 
 def elegir_orden(y_log: pd.Series, grid=GRID) -> tuple[tuple, tuple]:
@@ -91,6 +110,14 @@ def _predecir(modelo: str, train: pd.Series, pasos: int, config: dict,
     if modelo == "sarima":
         fc = _ajustar_sarima(y_log, tuple(config["order"]),
                              tuple(config["seasonal_order"])).get_forecast(steps=pasos)
+        media, ic = np.asarray(fc.predicted_mean), np.asarray(fc.conf_int(alpha=alpha))
+        return np.exp(media), np.exp(ic[:, 0]), np.exp(ic[:, 1])
+    if modelo == "sarimax_nino":
+        indice = cargar_enso()
+        futuras = pd.date_range(train.index[-1] + pd.offsets.MonthBegin(1), periods=pasos, freq="MS")
+        res = _ajustar_sarima(y_log, tuple(config["order"]), tuple(config["seasonal_order"]),
+                              exog=exog_enso(train.index, indice).reshape(-1, 1))
+        fc = res.get_forecast(steps=pasos, exog=exog_enso(futuras, indice).reshape(-1, 1))
         media, ic = np.asarray(fc.predicted_mean), np.asarray(fc.conf_int(alpha=alpha))
         return np.exp(media), np.exp(ic[:, 0]), np.exp(ic[:, 1])
     if modelo == "holt_winters":
@@ -187,6 +214,14 @@ def pronosticar(config_path: str | Path, csv_path: str | Path, pasos: int = 6) -
     serie = cargar_serie(csv_path, cfg["producto"])
     media, inf, sup = _predecir(cfg["modelo"], serie, pasos, cfg["config"])
     fechas = pd.date_range(serie.index[-1] + pd.offsets.MonthBegin(1), periods=pasos, freq="MS")
+    enso = None
+    if cfg["modelo"] == "sarimax_nino":
+        indice = cargar_enso()
+        x_train, x_fut = exog_enso(serie.index, indice), exog_enso(fechas, indice)
+        tope = float(np.abs(x_train).max())
+        # Index beyond anything seen in training: the model is extrapolating.
+        enso = {"anomalia": [round(float(v), 2) for v in x_fut], "lag_meses": LAG_ENSO,
+                "max_entrenamiento": round(tope, 2), "fuera_de_rango": bool(np.abs(x_fut).max() > tope)}
     return {
         "producto": cfg["producto"],
         "modelo": cfg["modelo"],
@@ -196,4 +231,5 @@ def pronosticar(config_path: str | Path, csv_path: str | Path, pasos: int = 6) -
         "ic_sup": [round(float(v), 2) for v in sup],
         "historia_fechas": [d.strftime("%Y-%m") for d in serie.index[-24:]],
         "historia": [round(float(v), 2) for v in serie.values[-24:]],
+        "enso": enso,
     }

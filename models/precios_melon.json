@@ -1,6 +1,6 @@
 {
   "producto": "melon",
-  "modelo": "sarima",
+  "modelo": "sarimax_nino",
   "baseline": {
     "mae": 0.3429,
     "rmse": 0.4398,
@@ -15,6 +15,11 @@
     "mae": 0.2389,
     "rmse": 0.2861,
     "mape": 18.68
+  },
+  "sarimax_nino": {
+    "mae": 0.1732,
+    "rmse": 0.2178,
+    "mape": 12.73
   },
   "seleccion": {
     "baseline": {
@@ -31,6 +36,11 @@
       "mae": 0.3798,
       "rmse": 0.5121,
       "mape": 27.99
+    },
+    "sarimax_nino": {
+      "mae": 0.3568,
+      "rmse": 0.453,
+      "mape": 25.34
     }
   },
   "evaluacion": {

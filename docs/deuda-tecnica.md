@@ -10,19 +10,20 @@ Media = se nota en la demo o en la exposición · Baja = calidad interna.
 
 | ID | Prioridad | Área | Problema | Sugerencia | Origen |
 |---|---|---|---|---|---|
-| DT-08 | Media | Precios | El pronóstico no considera eventos externos. El limón tuvo sus picos en los Niños costeros de 2017 y 2023 (S/ 10.33 en sep-2023). | SARIMAX con el índice ICEN (ENFEN) con rezago de 3–6 meses; usarlo solo donde mejore en walk-forward. | Conversación, parte 1 |
 | DT-14 | Baja | Grupos | Con 22 productos, los grupos dependen de qué productos se incluyan; sumar productos puede moverlos. | Reportar la estabilidad de los grupos (p. ej. remuestreo) si se amplía el catálogo. | Parte 2 |
 | DT-22 | Baja | Hojas | Hojas cubre papa, tomate y maíz; de los 16 cultivos del recomendador coinciden papa y maíz (PlantVillage no tiene enfermedades de quinua, café, cacao, arroz, etc.). | Declararlo; sumar clases si aparecen datasets abiertos de esos cultivos. | Parte 4 |
 | DT-23 | Baja | Hojas | PlantDoc no tiene papa sana ni maíz sano, y sus etiquetas son de imágenes de internet (pueden tener ruido); PlantVillage tiene 152 fotos de papa sana frente a 200 en las demás clases. | Sumar fotos de campo propias de hojas sanas y revisar etiquetas dudosas. | Parte 4 |
 | DT-25 | Baja | Cultivo | Las etiquetas combinan tres campañas de la ENA (2019, 2022 y 2024; la de 2023 no está en datos abiertos y el portal de microdatos no permite descarga automática). 399 de 1679 distritos aparecen en un solo año. | Sumar la ENA 2023 si se publica, o el CENAGRO 2012 (censo completo) para los distritos con un solo año. | Parte 3 (Perú) |
 | DT-26 | Baja | Cultivo | No se usan variables de suelo: no hay análisis públicos por parcela y SoilGrids (ISRIC) devolvía errores al descargar nitrógeno, carbono y arcilla. | Reintentar SoilGrids con caché y comparar el modelo con y sin suelo. | Parte 3 (Perú) |
 | DT-32 | Media | Hojas | En fotos de campo nuevas el modelo acierta 49% y, aun con confianza alta, ~57%: ningún umbral supera ~60% (está sobreconfiado). La prueba de campo tiene solo 80 fotos. Además, una foto de laboratorio de rancha bajó a 66% de confianza (antes la daba como segura). | Ajuste fino de la red con aumento de datos (fondos, luz), calibrar probabilidades (escalado de temperatura) y juntar fotos de campo peruanas propias. | Deuda técnica |
+| DT-33 | Media | Precios | El Niño con 6 meses de retraso no anticipa los picos del limón (los Niños costeros crecen en pocos meses), y la anomalía de 2026 (+5.3 °C) supera lo visto al entrenar (+3.3 °C): los pronósticos con El Niño hasta abril de 2027 extrapolan. | Usar los pronósticos oficiales del ENFEN/NOAA como variable futura (con su propia incertidumbre) y entrenar desde 1997 para incluir el Niño 1997–98. | Deuda técnica |
 | DT-24 | Baja | Proceso | Al separar los artefactos binarios (modelos) en un commit previo al código, la revisión automática no los ve y puede concluir que faltan (pasó en la parte 4: revisión escalada por un falso positivo verificado). | Incluir los artefactos en el mismo tramo revisado cuando el tamaño lo permita, o citarlos en el motivo de la revisión. | Parte 4 |
 
 ## Resueltos
 
 | ID | Problema | Resolución |
 |---|---|---|
+| DT-08 | El pronóstico no consideraba El Niño. | Nuevo candidato SARIMAX con la anomalía Niño 1+2 (NOAA) con 6 meses de retraso, sin mirar el futuro; la regla lo elige en 4 productos (frijol, mango, platano, melon); mediana del MAPE 12.4% → 11.9%. En el limón no ayuda (ver DT-33). La pantalla avisa cuando la anomalía supera lo visto al entrenar. |
 | DT-10 | El portal SISAP solo responde por HTTP, sin verificación de integridad. | SISAP sigue sin HTTPS; el descargador registra el SHA-256 del CSV versionado y una prueba falla si el archivo cambia sin actualizarlo. |
 | DT-27 | La licencia de WorldClim no estaba verificada. | Verificada en worldclim.org/about.html: «libre para uso académico y otros usos no comerciales; la redistribución o el uso comercial no se permiten sin permiso previo». El raster no se versiona; solo 7 valores por distrito para uso académico. Citado en el informe. Para un uso comercial hay que pedir permiso. |
 | DT-28 | Las tipografías se cargaban desde Google Fonts. | Fraunces e Inter (SIL OFL 1.1, licencias incluidas) se sirven desde la app; la prueba E2E falla si hay pedidos a servidores externos. |

@@ -36,8 +36,11 @@ y gráficos.
 2. Elige cuántos meses pronosticar (3–12).
 3. Interpreta el gráfico: línea de historia + línea de pronóstico y la tabla con
    el **intervalo de confianza 95%** (el precio real suele caer dentro de esa banda).
-4. En *Métricas* compara los tres métodos (regla simple, SARIMA y Holt-Winters):
-   la app usa el que menos se equivocó en ese producto y lo marca como "usado".
+4. En *Métricas* compara los cuatro métodos (regla simple, SARIMA, Holt-Winters y
+   SARIMAX con El Niño costero): la app usa el que menos se equivocó en ese producto
+   y lo marca como "usado".
+5. Si aparece el aviso **"El Niño fuera de lo conocido"**, la temperatura del mar está
+   más alta que en todos los años de entrenamiento: toma ese pronóstico con más cautela.
 
 ### Paso 3 — Grupos: ¿qué riesgo tiene mi producto? 🗂️
 1. Ve a **Grupos**: verás 3 grupos con su etiqueta de riesgo (calculados con precios reales).

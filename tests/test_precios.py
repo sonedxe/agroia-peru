@@ -28,6 +28,59 @@ def _csv_estacional(tmp: Path, meses: int = 96) -> Path:
     return p
 
 
+class ElNinoTest(unittest.TestCase):
+    def test_noaa_index_file_is_parsed(self):
+        from scripts.descargar_enso import parsear
+        texto = ("YR MON  NINO1+2   ANOM   NINO3    ANOM   NINO4    ANOM NINO3.4    ANOM\n"
+                 "2023   3   27.80    1.95   27.00   -0.10   28.20    0.00   27.10   -0.30\n"
+                 "2023   4   27.10    2.40   27.90    0.50   28.50    0.20   27.90    0.10\n")
+        d = parsear(texto)
+        self.assertEqual(list(d.columns), ["fecha", "nino12_anom", "nino34_anom"])
+        self.assertEqual(str(d.fecha.iloc[1].date()), "2023-04-01")
+        self.assertAlmostEqual(d.nino12_anom.iloc[1], 2.40)
+
+    def test_exogenous_values_are_already_known_at_the_forecast_origin(self):
+        indice = pd.Series(np.arange(24, dtype=float), index=pd.date_range("2020-01-01", periods=24, freq="MS"))
+        ultimo_conocido = pd.Timestamp("2021-06-01")
+        futuras = pd.date_range(ultimo_conocido + pd.offsets.MonthBegin(1), periods=precios.HORIZONTE, freq="MS")
+        x = precios.exog_enso(futuras, indice)
+        fuentes = futuras - pd.DateOffset(months=precios.LAG_ENSO)
+        self.assertTrue((fuentes <= ultimo_conocido).all())
+        self.assertEqual(list(x), list(indice.loc[fuentes]))
+
+    def test_missing_index_discards_the_model_instead_of_failing(self):
+        tmp = Path(tempfile.mkdtemp())
+        with unittest.mock.patch.object(precios, "ENSO_CSV", tmp / "no_existe.csv"):
+            m = precios.entrenar(_csv_estacional(tmp), "papa", tmp / "models", grid=GRID_PEQUENO)
+        self.assertIsNone(m["sarimax_nino"])
+        self.assertNotEqual(m["modelo"], "sarimax_nino")
+
+
+class AvisoElNinoTest(unittest.TestCase):
+    def test_forecast_warns_when_the_index_is_outside_the_training_range(self):
+        tmp = Path(tempfile.mkdtemp())
+        csv = _csv_estacional(tmp)  # prices 2015-01 .. 2022-12
+        fechas = pd.date_range("2010-01-01", "2022-12-01", freq="MS")
+        anom = np.where(fechas >= pd.Timestamp("2022-07-01"), 4.5, np.sin(np.arange(len(fechas)) / 6))
+        enso = tmp / "enso.csv"
+        pd.DataFrame({"fecha": fechas, "nino12_anom": anom, "nino34_anom": 0.0}).to_csv(enso, index=False)
+        cfg = tmp / "precios_papa.json"
+        cfg.write_text(json.dumps({"producto": "papa", "modelo": "sarimax_nino",
+                                   "config": {"order": [1, 1, 0], "seasonal_order": [0, 1, 1, 12]}}))
+        with unittest.mock.patch.object(precios, "ENSO_CSV", enso):
+            r = precios.pronosticar(cfg, csv)
+        self.assertTrue(r["enso"]["fuera_de_rango"])
+        self.assertEqual(len(r["enso"]["anomalia"]), 6)
+        self.assertAlmostEqual(r["enso"]["max_entrenamiento"], 1.0, places=2)
+
+    def test_models_without_the_index_report_no_enso_block(self):
+        tmp = Path(tempfile.mkdtemp())
+        cfg = tmp / "precios_papa.json"
+        cfg.write_text(json.dumps({"producto": "papa", "modelo": "sarima",
+                                   "config": {"order": [1, 1, 0], "seasonal_order": [0, 1, 1, 12]}}))
+        self.assertIsNone(precios.pronosticar(cfg, _csv_estacional(tmp))["enso"])
+
+
 class EntrenarTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -35,13 +88,14 @@ class EntrenarTest(unittest.TestCase):
         cls.csv = _csv_estacional(cls.tmp)
         cls.m = precios.entrenar(cls.csv, "papa", cls.tmp / "models", grid=GRID_PEQUENO)
 
-    def test_reports_three_candidate_models_with_error_metrics(self):
-        for modelo in ("baseline", "sarima", "holt_winters"):
+    def test_reports_every_candidate_model_with_error_metrics(self):
+        self.assertIn("sarimax_nino", precios.MODELOS)
+        for modelo in precios.MODELOS:
             self.assertEqual(set(self.m[modelo]), {"mae", "rmse", "mape"})
 
     def test_chosen_model_has_lowest_mae_in_the_selection_window(self):
         sel = self.m["seleccion"]
-        mejor = min(("baseline", "sarima", "holt_winters"), key=lambda k: sel[k]["mae"])
+        mejor = min((k for k in precios.MODELOS if sel[k]), key=lambda k: sel[k]["mae"])
         self.assertEqual(self.m["modelo"], mejor)
 
     def test_selection_and_report_windows_do_not_overlap(self):

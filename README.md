@@ -5,7 +5,7 @@
 ## Hilo conductor: el cultivo
 
 1. El usuario ingresa condiciones de su terreno → el sistema **recomienda cultivos** según su distrito o sus condiciones (datos reales del Perú: INEI ENA 2019, 2022 y 2024 + WorldClim).
-2. Ve el **pronóstico de precio** mayorista de ese cultivo (baseline estacional vs SARIMA vs Holt-Winters, gana el de menor error).
+2. Ve el **pronóstico de precio** mayorista de ese cultivo (baseline estacional vs SARIMA vs Holt-Winters vs SARIMAX con El Niño costero, gana el de menor error).
 3. Consulta **a qué grupo pertenece** el producto según comportamiento de su precio — riesgo y estacionalidad (K-Means vs jerárquico, k por silhouette, PCA).
 4. Sube una **foto de una hoja** para detectar enfermedades (MobileNetV2, transferencia de aprendizaje).
 5. Pega un informe técnico, boletín o PDF y obtiene su **resumen** (TextRank extractivo, evaluado con artículos reales).
@@ -20,7 +20,7 @@ agroia-peru/
 ├── requirements.txt            # backend + entrenamiento (versiones fijadas)
 ├── src/
 │   ├── cultivo.py          # Módulo 1: predicción (cultivos principales por distrito, Random Forest multi-etiqueta)
-│   ├── precios.py          # Módulo 2: series temporales (baseline, SARIMA, Holt-Winters)
+│   ├── precios.py          # Módulo 2: series temporales (baseline, SARIMA, Holt-Winters, SARIMAX + El Niño)
 │   ├── grupos.py           # Módulo 4: clustering (K-Means vs jerárquico sobre medidas de precio + PCA)
 │   ├── hojas.py            # Módulo 3: imágenes (MobileNetV2 ONNX + regresión logística, sin pickle)
 │   ├── resumen.py          # Módulo 5: resumen (primeras frases / TextRank / TextRank + MMR + ROUGE-1/2/L)
@@ -90,7 +90,7 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 | Módulo | Técnica | Evaluación |
 |---|---|---|
 | Predicción | Random Forest multi-etiqueta vs logística vs referencias | Acierto top-3 y PR-AUC con validación agrupada por departamento + departamentos de prueba |
-| Series | Baseline vs SARIMA (orden por AIC) vs Holt-Winters | MAE, RMSE, MAPE walk-forward + intervalo de confianza |
+| Series | Baseline vs SARIMA (orden por AIC) vs Holt-Winters vs SARIMAX + El Niño (NOAA Niño 1+2, 6 meses de retraso) | MAE, RMSE, MAPE walk-forward + intervalo de confianza; aviso si El Niño está fuera del rango de entrenamiento |
 | Imágenes | MobileNetV2 congelada (ONNX) + regresión logística, con fotos de campo | F1 en CV (laboratorio y campo), aciertos en fotos de campo nuevas, regla de confianza + foto atípica |
 | Clustering | K-Means vs jerárquico (Ward), k=2..6 por silhouette + PCA | Silhouette, método del codo, interpretación de grupos |
 | Resumen | Primeras frases vs TextRank vs TextRank + MMR | ROUGE-1/2/L contra el resumen de los autores (mitad de selección y mitad de reporte) |

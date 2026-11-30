@@ -1,6 +1,6 @@
 {
   "producto": "platano",
-  "modelo": "sarima",
+  "modelo": "sarimax_nino",
   "baseline": {
     "mae": 0.2621,
     "rmse": 0.3063,
@@ -15,6 +15,11 @@
     "mae": 0.216,
     "rmse": 0.2673,
     "mape": 10.63
+  },
+  "sarimax_nino": {
+    "mae": 0.2342,
+    "rmse": 0.2858,
+    "mape": 11.56
   },
   "seleccion": {
     "baseline": {
@@ -31,6 +36,11 @@
       "mae": 0.224,
       "rmse": 0.2811,
       "mape": 13.35
+    },
+    "sarimax_nino": {
+      "mae": 0.2202,
+      "rmse": 0.2791,
+      "mape": 13.29
     }
   },
   "evaluacion": {

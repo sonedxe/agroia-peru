@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from src.precios import entrenar  # noqa: E402
+from src.precios import MODELOS, entrenar  # noqa: E402
 from src.utils import PRODUCTOS_CON_SERIE  # noqa: E402
 
 BASE = Path(__file__).resolve().parent.parent
@@ -20,7 +20,7 @@ if __name__ == "__main__":
             continue
         todo[prod] = m
         maes = " ".join(f"{k}={m[k]['mae']:.3f}" if m[k] else f"{k}=falló"
-                        for k in ("baseline", "sarima", "holt_winters"))
+                        for k in MODELOS)
         print(f"{prod:10s} usa {m['modelo']:12s} | MAE {maes}", flush=True)
     with open(BASE / "models" / "precios_metricas.json", "w", encoding="utf-8") as f:
         json.dump(todo, f, ensure_ascii=False, indent=2)

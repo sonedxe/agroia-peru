@@ -13,6 +13,7 @@ const NOMBRE_MODELO = {
   baseline: "Regla simple (mismo mes del año pasado)",
   sarima: "SARIMA",
   holt_winters: "Holt-Winters",
+  sarimax_nino: "SARIMAX + El Niño costero",
 };
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic"];
 
@@ -53,7 +54,7 @@ export default function Precios() {
         const pron = p.fechas.map((f, i) => ({
           mes: f, pronostico: p.pronostico[i], banda: [p.ic_inf[i], p.ic_sup[i]],
         }));
-        setRes({ clave: `${producto}|${pasos}`, datos: { puntos: [...hist, ...pron], tabla: pron }, met: mm, err: "" });
+        setRes({ clave: `${producto}|${pasos}`, datos: { puntos: [...hist, ...pron], tabla: pron, enso: p.enso }, met: mm, err: "" });
       })
       .catch((e) => vivo && setRes({ clave: `${producto}|${pasos}`, datos: null, met: null, err: e.message }));
     return () => { vivo = false; };
@@ -126,6 +127,13 @@ export default function Precios() {
                 <span className="k">Error promedio del modelo en la prueba</span>
               </div>
             </div>
+            {datos.enso?.fuera_de_rango && (
+              <Estado tipo="aviso" titulo="El Niño fuera de lo conocido">
+                Este pronóstico usa la temperatura del mar frente a la costa de {datos.enso.lag_meses} meses antes. Ahora su
+                anomalía llega a +{Math.max(...datos.enso.anomalia).toFixed(1)} °C, más que todo lo visto al entrenar
+                (hasta {datos.enso.max_entrenamiento.toFixed(1)} °C): el modelo está extrapolando y la cifra es menos fiable.
+              </Estado>
+            )}
             <div className="acciones">
               <VLink to="/grupos">Ver el riesgo de {producto} <ArrowRight aria-hidden="true" /></VLink>
             </div>
@@ -209,6 +217,8 @@ export default function Precios() {
                     {usado === "baseline"
                       ? "En este producto la regla simple gana: la serie es estable o tuvo eventos externos. Se reporta tal cual."
                       : `${NOMBRE_MODELO[usado]} es el que menos se equivocó en este producto, por eso se usa.`}
+                    {" "}El modelo con El Niño suma la temperatura del mar frente a la costa (índice Niño 1+2 de NOAA)
+                    de seis meses antes, que ya se conoce al momento de pronosticar.
                   </p>
                 </>
               )}
