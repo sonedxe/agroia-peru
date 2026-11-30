@@ -30,13 +30,19 @@ FEATURE_COLS = ["volatilidad_mensual", "fuerza_estacional", "tendencia_anual_pct
 K_CANDIDATOS = range(2, 7)
 ALGORITMOS = ("kmeans", "jerarquico")
 UMBRAL_SALTO = np.log(1.2)
+MIN_MESES = 24  # STL con period=12 necesita al menos dos ciclos
 TOLERANCIA_SIL = 0.01  # empate técnico: se prefiere el k más chico (parsimonia)
 
 
 def features_de_serie(serie: pd.Series) -> dict:
     from statsmodels.tsa.seasonal import STL
 
-    y = np.log(np.asarray(serie.values, dtype=float))
+    valores = np.asarray(serie.values, dtype=float)
+    if len(valores) < MIN_MESES:
+        raise ValueError(f"Se requieren al menos {MIN_MESES} meses de precios")
+    if not np.all(np.isfinite(valores)) or np.any(valores <= 0):
+        raise ValueError("Los precios deben ser positivos y numéricos")
+    y = np.log(valores)
     r = np.diff(y)
     stl = STL(pd.Series(y, index=serie.index), period=12, robust=True).fit()
     var_resto = np.var(stl.resid)
@@ -53,7 +59,10 @@ def tabla_features(csv_path: str | Path) -> pd.DataFrame:
     filas = []
     for prod, g in df.groupby("producto"):
         g = g.sort_values("fecha").set_index("fecha")["precio"].asfreq("MS")
-        f = features_de_serie(g.interpolate(limit_direction="both"))
+        try:
+            f = features_de_serie(g.interpolate(limit_direction="both"))
+        except ValueError as e:
+            raise ValueError(f"{prod}: {e}") from e
         f["producto"] = prod
         filas.append(f)
     return pd.DataFrame(filas).set_index("producto")[FEATURE_COLS]

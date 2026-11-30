@@ -62,6 +62,19 @@ class FeaturesTest(unittest.TestCase):
         self.assertAlmostEqual(f["tendencia_anual_pct"], 12.7, delta=1.5)  # exp(0.12) - 1
 
 
+class ValidacionTest(unittest.TestCase):
+    def test_non_positive_price_is_rejected_with_clear_error(self):
+        v = _estable(np.random.default_rng(3))
+        v[5] = 0
+        with self.assertRaisesRegex(ValueError, "positivos"):
+            grupos.features_de_serie(_serie(v))
+
+    def test_short_series_is_rejected_with_clear_error(self):
+        corta = pd.Series(np.full(20, 2.0), index=FECHAS[:20])
+        with self.assertRaisesRegex(ValueError, "24 meses"):
+            grupos.features_de_serie(corta)
+
+
 class EntrenarTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -115,6 +128,15 @@ class EntrenarTest(unittest.TestCase):
         self.assertIn("volatil0", self.m["grupos"][str(r["grupo"])])
 
 
+class ModeloVersionadoTest(unittest.TestCase):
+    def test_predecir_reproduces_stored_group_for_every_product(self):
+        from src.utils import GRUPOS_MODEL
+        m = json.loads(GRUPOS_MODEL.read_text())
+        for g, prods in m["grupos"].items():
+            for p in prods:
+                self.assertEqual(str(grupos.predecir(m["tabla"][p], GRUPOS_MODEL)["grupo"]), g, p)
+
+
 class EndpointTest(unittest.TestCase):
     def test_grupos_endpoint_labels_risk_levels(self):
         from backend import main
@@ -123,7 +145,9 @@ class EndpointTest(unittest.TestCase):
         self.assertEqual(g["detalle"][g["orden"][-1]]["etiqueta"], "Riesgo alto")
         todos = sorted(p for d in g["detalle"].values() for p in d["productos"])
         self.assertEqual(len(todos), 22)
-        self.assertIsNotNone(main.salud()["grupos_tabla"])
+        tabla = main.salud()["grupos_tabla"]
+        self.assertEqual(set(tabla), set(grupos.FEATURE_COLS))  # feature -> product -> value
+        self.assertEqual(len(tabla["volatilidad_mensual"]), 22)
 
 
 if __name__ == "__main__":

@@ -86,7 +86,10 @@ class RougeIn(BaseModel):
 def salud():
     grupos_tabla = None
     if GRUPOS_MODEL.exists():
-        grupos_tabla = json.loads(GRUPOS_MODEL.read_text(encoding="utf-8"))["tabla"]
+        por_producto = json.loads(GRUPOS_MODEL.read_text(encoding="utf-8"))["tabla"]
+        # Same orientation as before: feature -> product -> value.
+        grupos_tabla = {c: {p: round(f[c], 3) for p, f in por_producto.items()}
+                        for c in M_grupos.FEATURE_COLS}
     return {
         "modelos": {
             "cultivo": CULTIVO_MODEL.exists(),
