@@ -1,5 +1,36 @@
 {
   "backend": "http://localhost:8000",
+  "fecha": "2026-11-29T19:56:09",
+  "hechos": {
+    "fuente_datos": "precios: reales MIDAGRI SISAP 2010-01..2026-10; imágenes: PlantVillage; cultivo: demo sintética (ver informe §4)",
+    "precios": {
+      "productos": 22,
+      "modelo_usado": {
+        "baseline": 1,
+        "holt_winters": 9,
+        "sarima": 12
+      },
+      "evaluacion": {
+        "tipo": "walk-forward",
+        "origenes": 11,
+        "horizonte": 6,
+        "desde": "2023-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "grupos": {
+      "algoritmo": "jerarquico",
+      "k": 3,
+      "silhouette": 0.4283
+    },
+    "cultivo": {
+      "accuracy_rf": 0.8705
+    },
+    "hojas": {
+      "modo": "sklearn_real",
+      "accuracy": 0.99
+    }
+  },
   "pruebas": [
     {
       "prueba": "salud",

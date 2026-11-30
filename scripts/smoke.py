@@ -1,10 +1,15 @@
-"""Smoke test: verifica los 12 endpoints y genera docs/evidencia_smoke.json.
+"""Smoke test: verifica los endpoints y genera docs/evidencia_smoke.json.
+
+La evidencia incluye la fecha, la fuente de datos y las cifras clave de cada
+modelo (bloque "hechos"), no solo los códigos HTTP.
 
 Uso: ./.venv/bin/python scripts/smoke.py  (con el backend en :8000)
 La rúbrica (docs/rubrica.md) cita este archivo como evidencia reproducible.
 """
 import json
 import sys
+from collections import Counter
+from datetime import datetime
 import urllib.request
 from pathlib import Path
 
@@ -50,18 +55,19 @@ if __name__ == "__main__":
               {"N": 90, "P": 45, "K": 45, "temperature": 24,
                "humidity": 82, "ph": 6.5, "rainfall": 220})
     assert c.get("cultivo") == "rice", c
-    check("cultivo.metricas", "GET", "/api/cultivo/metricas")
+    assert c.get("producto_serie") or c.get("alternativa"), c
+    cm = check("cultivo.metricas", "GET", "/api/cultivo/metricas")
     check("precios.serie", "GET", "/api/precios/serie?producto=papa&meses=12")
     p = check("precios.pronosticar", "POST", "/api/precios/pronosticar",
               {"producto": "papa", "pasos": 3})
     assert len(p.get("pronostico", [])) == 3, p
     check("precios.metricas", "GET", "/api/precios/metricas?producto=papa")
-    check("precios.todas", "GET", "/api/precios/todas-metricas")
+    pt = check("precios.todas", "GET", "/api/precios/todas-metricas")
     g = check("grupos", "GET", "/api/grupos")
     assert g.get("silhouette", 0) > 0, g
     e = check("hojas.estado", "GET", "/api/hojas/estado")
     assert e.get("modo") == "sklearn_real", e
-    check("hojas.metricas", "GET", "/api/hojas/metricas")
+    hm = check("hojas.metricas", "GET", "/api/hojas/metricas")
     check("resumen.texto", "POST", "/api/resumen/texto",
           {"texto": "La papa bajó por mayor oferta. El arroz siguió estable. "
                     "La palta subió por estacionalidad.", "n_frases": 2})
@@ -69,7 +75,17 @@ if __name__ == "__main__":
     check("resumen.rouge", "POST", "/api/resumen/rouge",
           {"referencia": "La papa bajó por mayor oferta.",
            "candidato": "La papa bajó por mayor oferta de Huánuco."})
-    OUT.write_text(json.dumps({"backend": BASE, "pruebas": resultados},
+    hechos = {
+        "fuente_datos": s.get("fuente_datos"),
+        "precios": {"productos": len(pt),
+                    "modelo_usado": dict(Counter(v["modelo"] for v in pt.values())),
+                    "evaluacion": next(iter(pt.values()), {}).get("evaluacion")},
+        "grupos": {k: g.get(k) for k in ("algoritmo", "k", "silhouette")},
+        "cultivo": {"accuracy_rf": cm.get("random_forest", {}).get("accuracy")},
+        "hojas": {"modo": e.get("modo"), "accuracy": hm.get("accuracy")},
+    }
+    OUT.write_text(json.dumps({"backend": BASE, "fecha": datetime.now().isoformat(timespec="seconds"),
+                               "hechos": hechos, "pruebas": resultados},
                               ensure_ascii=False, indent=2), encoding="utf-8")
     fallos = [r for r in resultados if not r["ok"]]
     print(f"{len(resultados) - len(fallos)}/{len(resultados)} en verde -> {OUT}")

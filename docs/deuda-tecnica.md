@@ -10,9 +10,6 @@ Media = se nota en la demo o en la exposición · Baja = calidad interna.
 
 | ID | Prioridad | Área | Problema | Sugerencia | Origen |
 |---|---|---|---|---|---|
-| DT-01 | Alta | Modelos | `models/rf_cultivo.pkl` y `models/hojas_sklearn.pkl` siguen versionados como *pickle*, que puede ejecutar código al cargarse. | Reemplazar por formatos sin ejecución de código (JSON/skops) o entrenarlos en la instalación. Se aborda en las partes 3 y 4. | Análisis inicial |
-| DT-02 | Alta | Cultivo | Con los valores por defecto, el recomendador sugiere "jute", que no tiene precio en Lima, y el flujo Cultivo→Precios se corta en la demo. | Entrenar con el dataset real (parte 3) y ajustar los valores por defecto del formulario. | Prueba E2E, parte 1 |
-| DT-03 | Alta | Entrega | `docs/evidencia_smoke.json` es la evidencia del avance anterior (5 productos sintéticos). | Regenerarlo con `scripts/smoke.py` al cerrar todas las partes. | Parte 1 |
 | DT-04 | Media | UI · Grupos | En el mapa de productos, las etiquetas de **arroz** y **garbanzo** (y de **maíz** y **manzana**) se superponen porque los puntos están casi en el mismo lugar. | Desplazar etiquetas que choquen o mostrarlas al pasar el cursor. | Prueba E2E, parte 2 |
 | DT-05 | Media | UI · Grupos | "Riesgo alto" usa un verde oliva; el color no comunica riesgo y se confunde con "Riesgo bajo" (verde oscuro). | Paleta semántica (p. ej. verde / ámbar / rojo terroso) con contraste accesible. | Prueba E2E, parte 2 |
 | DT-06 | Media | UI · Precios | En el gráfico queda un hueco entre el último precio real y el primer mes pronosticado. | Unir la línea de pronóstico con el último punto real. | Prueba E2E, parte 1 |
@@ -21,15 +18,21 @@ Media = se nota en la demo o en la exposición · Baja = calidad interna.
 | DT-09 | Media | Precios | El modelo se elige en la misma ventana donde se mide el error, así que la cifra es levemente optimista. | Separar una ventana final solo para reportar, distinta de la de selección. | Parte 1 |
 | DT-10 | Media | Datos | El portal SISAP solo responde por HTTP, sin cifrado ni verificación de integridad. | Mantener el CSV versionado; si MIDAGRI habilita HTTPS, cambiar la URL. | Revisión, parte 1 |
 | DT-11 | Baja | Datos | `scripts/make_demo_data.py` ya no reproduce el `data/cultivo_recomendacion.csv` versionado con las versiones actuales de las librerías. | Desaparece al usar el dataset real de cultivo (parte 3). | Parte 1 |
-| DT-12 | Baja | Frontend | Advertencias de `oxlint` previas: imports sin usar (`ChartLine` en Precios, `Layers` en Grupos), `setState` dentro de efectos (Precios) y un componente creado durante el render (Grupos). | Limpiar imports y mover la lógica fuera de los efectos y del render. | Parte 1 y 2 |
+| DT-12 | Baja | Frontend | Advertencias de `oxlint`: imports sin usar (`ChartLine` en Precios, `Layers` en Grupos, `TriangleAlert` en Cultivo, `ArrowRight` y `Leaf` en Hojas, `href` en Nav), `setState` dentro de efectos (Precios), un componente creado durante el render (Grupos) y archivos que exportan funciones junto a componentes (`flujo.jsx`, `Nav.jsx`). | Limpiar imports y mover la lógica fuera de los efectos y del render. | Parte 1 y 2 |
 | DT-13 | Baja | Tests | La prueba E2E con navegador (Playwright) vive fuera del repo y las pruebas de endpoints llaman a las funciones directamente porque no está `httpx` para `TestClient`. | Versionar la prueba E2E en `tests/e2e/` y sumar `httpx` como dependencia de desarrollo. | Partes 1 y 2 |
 | DT-14 | Baja | Grupos | Con 22 productos, los grupos dependen de qué productos se incluyan; sumar productos puede moverlos. | Reportar la estabilidad de los grupos (p. ej. remuestreo) si se amplía el catálogo. | Parte 2 |
 | DT-15 | Baja | UI | El pie de página dice "avance Semana 14". | Actualizarlo para la entrega final (Semana 15). | Parte 2 |
+| DT-16 | Media | UI · Cultivo | Los nombres de cultivo del recomendador se muestran en inglés ("jute", "rice", "papaya"). | Mostrar el nombre en español con el mapa de cultivos (parte 3). | Prueba E2E, altas |
+| DT-17 | Media | Instalación | Como los `.pkl` ya no se versionan, una instalación nueva necesita internet para entrenar el modelo de hojas (baja un subset de PlantVillage de Hugging Face, ~5 min); sin él, Hojas queda en modo demo. | Documentado en el manual; evaluar un formato sin pickle (parte 4) para poder versionar el modelo. | Altas |
+| DT-18 | Baja | Tests | La prueba del flujo de Cultivo se salta si no se entrenó el modelo (instalación nueva). | Correr `scripts/train_cultivo.py` antes de las pruebas, o entrenar un modelo mínimo en la propia prueba. | Altas |
 
 ## Resueltos
 
 | ID | Problema | Resolución |
 |---|---|---|
+| DT-01 | `rf_cultivo.pkl` y `hojas_sklearn.pkl` versionados como *pickle* (pueden ejecutar código al cargarse). | Ya no se versionan: se entrenan localmente (`start.sh` lo hace si faltan) y una prueba impide volver a commitearlos; commit `934a6da`. |
+| DT-02 | Con los valores por defecto el recomendador sugería "jute" (sin precio en Lima) y el flujo se cortaba. | La API devuelve `alternativa`: el mejor cultivo del ranking que sí tiene precio; Cultivo, Precios y Grupos la siguen. Probado con clics en el navegador; commit `5ae572f`. |
+| DT-03 | `docs/evidencia_smoke.json` solo guardaba códigos HTTP: no demostraba con qué datos ni modelos se probó. | El smoke ahora registra fecha, fuente de datos y cifras clave de cada modelo (bloque `hechos`). |
 | — | Pronóstico desde un mes ya pasado (datos hasta 2025-12). | Descarga hasta el último mes completo; commit `4fd3582`. |
 | — | Rango de la regla simple llegaba a "S/ 0.01". | Banda multiplicativa en escala log; commit `4fd3582`. |
 | — | `make_demo_data.py` podía pisar los precios reales con datos sintéticos. | Ya no genera precios; commit `39900bf`. |

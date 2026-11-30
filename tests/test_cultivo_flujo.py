@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from src.utils import PRODUCTOS_CON_SERIE, mejor_alternativa_con_precio  # noqa: E402
+from src.utils import CULTIVO_MODEL, PRODUCTOS_CON_SERIE, mejor_alternativa_con_precio  # noqa: E402
 
 # Form defaults in frontend/src/pages/Cultivo.jsx (DEF).
 DEFAULTS_FORM = {"N": 80, "P": 45, "K": 45, "temperature": 24, "humidity": 75, "ph": 6.5, "rainfall": 180}
@@ -21,6 +21,7 @@ class AlternativaTest(unittest.TestCase):
         self.assertIsNone(mejor_alternativa_con_precio([{"cultivo": "jute", "prob": 1.0}]))
 
 
+@unittest.skipUnless(CULTIVO_MODEL.exists(), "train the model first: python scripts/train_cultivo.py")
 class EndpointCultivoTest(unittest.TestCase):
     def test_default_form_always_leads_to_a_product_with_prices(self):
         from backend import main
