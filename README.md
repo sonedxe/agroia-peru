@@ -4,7 +4,7 @@
 
 ## Hilo conductor: el cultivo
 
-1. El usuario ingresa condiciones de su terreno → el sistema **recomienda cultivos** según su distrito o sus condiciones (datos reales del Perú: INEI ENA 2019 + WorldClim).
+1. El usuario ingresa condiciones de su terreno → el sistema **recomienda cultivos** según su distrito o sus condiciones (datos reales del Perú: INEI ENA 2019, 2022 y 2024 + WorldClim).
 2. Ve el **pronóstico de precio** mayorista de ese cultivo (baseline estacional vs SARIMA vs Holt-Winters, gana el de menor error).
 3. Consulta **a qué grupo pertenece** el producto según comportamiento de su precio — riesgo y estacionalidad (K-Means vs jerárquico, k por silhouette, PCA).
 4. Sube una **foto de una hoja** para detectar enfermedades (MobileNetV2, transferencia de aprendizaje).
@@ -34,7 +34,7 @@ agroia-peru/
 │   ├── train_cultivo.py
 │   ├── train_precios.py
 │   ├── train_grupos.py
-│   ├── train_hojas.py       # entrena con PlantVillage y mide en campo con PlantDoc
+│   ├── train_hojas.py       # entrena con PlantVillage + PlantDoc (train) y mide en PlantDoc (test)
 │   ├── preparar_mobilenet.py # prepara el extractor MobileNetV2 (ONNX, SHA-256 verificado)
 │   └── smoke.py             # 13 pruebas API → docs/evidencia_smoke.json
 ├── data/                   # CSVs, PDFs, imágenes (no versionar datasets grandes)
@@ -91,7 +91,7 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 |---|---|---|
 | Predicción | Random Forest multi-etiqueta vs logística vs referencias | Acierto top-3 y PR-AUC con validación agrupada por departamento + departamentos de prueba |
 | Series | Baseline vs SARIMA (orden por AIC) vs Holt-Winters | MAE, RMSE, MAPE walk-forward + intervalo de confianza |
-| Imágenes | MobileNetV2 congelada (ONNX) + regresión logística | F1 en CV y laboratorio, aciertos en campo, regla de confianza + foto atípica |
+| Imágenes | MobileNetV2 congelada (ONNX) + regresión logística, con fotos de campo | F1 en CV (laboratorio y campo), aciertos en fotos de campo nuevas, regla de confianza + foto atípica |
 | Clustering | K-Means vs jerárquico (Ward), k=2..6 por silhouette + PCA | Silhouette, método del codo, interpretación de grupos |
 | Resumen | Primeras frases vs TextRank vs TextRank + MMR | ROUGE-1/2/L contra el resumen de los autores (mitad de selección y mitad de reporte) |
 

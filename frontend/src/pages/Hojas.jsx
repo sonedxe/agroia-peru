@@ -19,7 +19,8 @@ const QUE_HACER = {
 };
 
 const NOMBRE_MODELO = {
-  logreg_mobilenet: "MobileNetV2 + regresión logística",
+  logreg_mobilenet_mixto: "MobileNetV2 + regresión logística, con fotos de campo",
+  logreg_mobilenet: "MobileNetV2 + regresión logística, solo laboratorio",
   logreg_color_textura: "Color y textura + regresión logística",
   rf_color_textura: "Color y textura + Random Forest (referencia, no desplegable)",
 };
@@ -52,6 +53,10 @@ export default function Hojas() {
   };
 
   const sinModelo = estado?.modo === "sin_modelo";
+
+  // Measured on PlantDoc test photos (never used to train): accuracy among "probable" answers.
+  const aciertoCampo = metricas?.campo_regla_final?.accuracy_confiables == null
+    ? null : Math.round(metricas.campo_regla_final.accuracy_confiables * 100);
 
   return (
     <div className="pagina">
@@ -100,12 +105,12 @@ export default function Hojas() {
                 <p style={{ color: "var(--tinta-2)", marginTop: "0.4rem" }}>
                   Confianza {Math.round(r.confianza * 100)}%.
                   {r.es_confiable
-                    ? " El modelo está seguro de esta categoría."
+                    ? ` Es la categoría más probable${aciertoCampo === null ? "." : `: en fotos de campo nuevas, cuando el modelo está así de seguro acierta ${aciertoCampo}% de las veces.`}`
                     : r.foto_atipica
                       ? " Esta foto es muy distinta a las de entrenamiento (laboratorio), así que no la tomamos como diagnóstico: consulta a un técnico."
                       : " Por debajo del 70% no lo tomamos como diagnóstico: consulta a un técnico."}
                 </p>
-                <p style={{ marginTop: "0.7rem" }}>{(r.es_confiable && QUE_HACER[r.clase]) || "Como el resultado no es confiable, no sigas ningún tratamiento por esta foto: lleva una muestra de la hoja a tu agencia agraria o consulta a un técnico."}</p>
+                <p style={{ marginTop: "0.7rem" }}>{(r.es_confiable && QUE_HACER[r.clase] && `Confírmalo con un técnico antes de aplicar productos. ${QUE_HACER[r.clase]}`) || "Como el resultado no es confiable, no sigas ningún tratamiento por esta foto: lleva una muestra de la hoja a tu agencia agraria o consulta a un técnico."}</p>
                 <p className="silencio" style={{ marginTop: "0.6rem" }}>
                   Otras posibilidades: {r.top3.slice(1).map((t) => `${t.clase} (${Math.round(t.prob * 100)}%)`).join(" · ")}
                 </p>
@@ -120,7 +125,7 @@ export default function Hojas() {
         <ul style={{ margin: 0, paddingLeft: "1.1rem", color: "var(--tinta-2)" }}>
           <li><b>Confianza alta (70% o más):</b> la imagen se parece mucho a esa categoría en las fotos de entrenamiento.</li>
           <li><b>Confianza baja:</b> la foto no se parece lo suficiente a ninguna; puede ser otra enfermedad, una plaga o una foto con poca luz.</li>
-          <li>Las fotos de entrenamiento son de laboratorio. En campo, con fondo y luz reales, el acierto baja mucho{metricas?.campo ? ` (medido con fotos de campo: ${Math.round(metricas.campo[metricas.modelo].accuracy * 100)}% de aciertos)` : ""}.</li>
+          <li>El modelo aprendió con fotos de laboratorio y de campo. En fotos de campo nuevas, con fondo y luz reales, acierta mucho menos que en laboratorio{metricas?.campo ? ` (${Math.round(metricas.campo[metricas.modelo].accuracy * 100)}% de aciertos, contra ${Math.round(metricas.prueba_laboratorio[metricas.modelo].accuracy * 100)}% en laboratorio)` : ""}.</li>
         </ul>
       </div>
 
@@ -131,16 +136,19 @@ export default function Hojas() {
             <p style={{ color: "var(--tinta-2)" }}>
               Transferencia de aprendizaje: MobileNetV2 (ImageNet, ONNX) congelada + regresión logística,
               comparada con medidas de color y textura. Entrenamiento con PlantVillage (laboratorio,
-              {" "}{metricas.n_train} fotos); el modelo se elige por validación cruzada. La prueba de laboratorio
-              ({metricas.n_test} fotos) y la de campo con PlantDoc ({metricas.n_campo} fotos reales) solo se reportan.
+              {" "}{metricas.n_train} fotos){metricas.n_campo_entrenamiento ? <> y, en el modelo mixto, PlantVillage + PlantDoc (parte de entrenamiento, {metricas.n_campo_entrenamiento} fotos de campo)</> : null}.
+              Regla fija: entre los modelos con F1 de laboratorio de al menos {metricas.piso_lab ?? 0.85} en validación cruzada,
+              el de mejor F1 de campo en validación cruzada. La prueba de laboratorio ({metricas.n_test} fotos) y la
+              parte de prueba de PlantDoc ({metricas.n_campo} fotos de campo que nunca se usan para entrenar ni elegir) solo se reportan.
             </p>
             <table className="datos">
-              <thead><tr><th style={{ textAlign: "left" }}>Modelo</th><th>F1 validación cruzada</th><th>F1 laboratorio</th><th>Aciertos campo</th></tr></thead>
+              <thead><tr><th style={{ textAlign: "left" }}>Modelo</th><th>F1 val. cruzada lab</th><th>F1 val. cruzada campo</th><th>F1 laboratorio</th><th>Aciertos campo</th></tr></thead>
               <tbody>
                 {Object.entries(NOMBRE_MODELO).map(([k, nombre]) => metricas.validacion_cruzada[k] && (
                   <tr key={k} style={k === metricas.modelo ? { fontWeight: 600 } : undefined}>
                     <td style={{ textAlign: "left" }}>{nombre}{k === metricas.modelo ? " (usado)" : ""}</td>
                     <td>{metricas.validacion_cruzada[k].f1_media}</td>
+                    <td>{metricas.validacion_cruzada[k].f1_campo_cv ?? "—"}</td>
                     <td>{metricas.prueba_laboratorio[k].f1_macro}</td>
                     <td>{metricas.campo[k].accuracy}</td>
                   </tr>
@@ -150,8 +158,9 @@ export default function Hojas() {
             <p style={{ fontSize: "0.85rem", color: "var(--tinta-3)", marginBottom: 0 }}>
               En campo, con el modelo usado: {Math.round(metricas.campo[metricas.modelo].cobertura_umbral * 100)}% de las fotos
               superan el umbral de 70%, y entre esas acierta {metricas.campo[metricas.modelo].accuracy_confiables === null ? "—" : `${Math.round(metricas.campo[metricas.modelo].accuracy_confiables * 100)}%`}.
-              Con la regla final (confianza ≥ 70% y foto no atípica) en campo solo
-              {" "}{Math.round(metricas.campo_regla_final.confiables * 100)}% de las fotos se dan como confiables
+              Con la regla final (confianza ≥ 70% y foto no atípica) en campo
+              {" "}{Math.round(metricas.campo_regla_final.confiables * 100)}% de las fotos se dan como diagnóstico probable y
+              {" "}{metricas.campo_regla_final.accuracy_confiables === null ? "—" : `${Math.round(metricas.campo_regla_final.accuracy_confiables * 100)}%`} de ellas acierta
               (en laboratorio, {Math.round(metricas.laboratorio_regla_final.confiables * 100)}%, con
               {" "}{Math.round(metricas.laboratorio_regla_final.accuracy_confiables * 100)}% de aciertos).
               PlantDoc no tiene papa sana ni maíz sano. Detalle en <span className="mono">models/hojas.json</span>.

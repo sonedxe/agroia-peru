@@ -176,35 +176,46 @@ temprano, tizón tardío o rancha), tomate (sano, tizón temprano, tizón tardí
 septoriosis) y maíz (sana, roya común, tizón foliar, mancha gris).
 
 **Datos reales:** PlantVillage (Hugging Face `DScomp380/plant_village`, CC0; fotos de
-laboratorio) para entrenar, con 200 fotos por clase (papa sana tiene 152); y
-**PlantDoc** (GitHub, CC BY 4.0; 1011 fotos de campo de 9 de las 11 clases, sin
-papa sana ni maíz sano) solo para medir el rendimiento fuera del laboratorio.
+laboratorio), con 200 fotos por clase (papa sana tiene 152); y **PlantDoc** (GitHub,
+CC BY 4.0; 1011 fotos de campo de 9 de las 11 clases, sin papa sana ni maíz sano). De
+PlantDoc se respeta su partición oficial: la parte de entrenamiento (931 fotos) puede
+usarse para entrenar y elegir; la parte de prueba (80 fotos) **nunca** se usa para entrenar
+ni elegir, solo para reportar.
 
 **Modelo — transferencia de aprendizaje:** MobileNetV2 preentrenada en ImageNet
 (exportación ONNX de timm, Apache-2.0, preparada con `scripts/preparar_mobilenet.py`)
 se usa congelada para convertir cada foto en 1280 características; encima, una
 regresión logística decide la clase. Se compara con las medidas de color y textura
-del enfoque anterior. El modelo se elige por F1 en validación cruzada sobre el
-entrenamiento; las pruebas de laboratorio (431 fotos) y de campo solo se reportan.
+del enfoque anterior, y con la misma red entrenada **también con fotos de campo**.
+Cada candidato tiene dos validaciones cruzadas: F1 de laboratorio (sobre PlantVillage)
+y F1 de campo (sobre la parte de entrenamiento de PlantDoc). **Regla fija:** entre los
+modelos con F1 de laboratorio ≥ 0.85, el de mejor F1 de campo.
 
-| Modelo | F1 validación cruzada | F1 laboratorio | Aciertos en campo |
-|---|---|---|---|
-| MobileNetV2 + regresión logística (usado) | 0.9338 | 0.9345 | 0.3106 |
-| Color y textura + regresión logística | 0.8881 | 0.9155 | 0.1187 |
-| Color y textura + Random Forest (referencia) | 0.9194 | 0.9265 | 0.1227 |
+| Modelo | F1 val. cruzada lab | F1 val. cruzada campo | F1 laboratorio | Aciertos campo (prueba) |
+|---|---|---|---|---|
+| MobileNetV2 + regresión logística, con fotos de campo (usado) | 0.921 | 0.5766 | 0.9162 | 0.4875 |
+| MobileNetV2 + regresión logística, solo laboratorio | 0.9338 | 0.276 | 0.9345 | 0.2875 |
+| Color y textura + regresión logística | 0.8881 | 0.098 | 0.9155 | 0.15 |
+| Color y textura + Random Forest (referencia) | 0.9194 | 0.1056 | 0.9265 | 0.1125 |
 
 **Lectura:** en laboratorio todos superan 0.88, pero en campo el enfoque de color y
-textura cae a ~12% (con 11 clases, el azar da 9%) y la transferencia de aprendizaje
-llega a 31%. Es el **cambio de dominio**: el modelo aprende fotos de una hoja
-sobre fondo liso y en campo hay tierra, sombras y otras hojas.
+textura apenas supera el azar (9% con 11 clases). Es el **cambio de dominio**: una hoja
+sobre fondo liso no se parece a una foto con tierra, sombras y otras hojas. Sumar fotos
+de campo al entrenamiento sube el acierto en fotos de campo nuevas de
+29% a **49%** y baja poco el laboratorio
+(F1 0.9345 → 0.9162). La prueba de campo tiene solo 80 fotos, así que
+la cifra es aproximada (la validación cruzada de campo, con 931 fotos, da
+0.5766 de F1).
 
-**Regla de confianza:** en campo el 78% de las fotos superaba el 70% de confianza
-pero solo acertaba el 32% de esas: el modelo estaba seguro y equivocado. Por eso
-un resultado es confiable solo si la confianza es ≥ 0.70 **y** la foto no es atípica
-(distancia de sus características al centroide de clase más cercano menor al
-percentil 95 del entrenamiento). Con esta regla, en laboratorio se dan como
-confiables el 90% de las fotos (96% de aciertos) y en campo solo el 17%.
-La regla hace honesto al modelo, no más preciso.
+**Regla de confianza:** un resultado se da como diagnóstico probable solo si la
+confianza es ≥ 0.70 **y** la foto no es atípica (distancia de sus características al
+centroide de clase más cercano menor al percentil 95 del entrenamiento). En
+laboratorio pasan la regla el 91% de las fotos, con 96% de aciertos; en
+fotos de campo nuevas pasan el 70%, con **57%** de aciertos (antes: 17%
+de las fotos, con 36%). Ningún umbral de confianza lleva el acierto en campo
+por encima de ~60%: el modelo sigue sobreconfiado fuera del laboratorio. Por eso la
+pantalla muestra esa cifra junto a cada resultado y pide confirmar con un técnico
+antes de aplicar productos.
 
 **Sin pickle:** la cabeza lineal y el detector de fotos atípicas se guardan en
 `models/hojas_cabeza.npz` y el extractor en `models/mobilenetv2_features.onnx`
@@ -278,7 +289,7 @@ corpus es de una revista y de 2015–2017; los PDF escaneados requieren OCR.
 
 | Módulo | Fuente real | Acceso y formato | Licencia y uso | Estado |
 |---|---|---|---|---|
-| Predicción | INEI ENA 2019 (Stata), 2022 y 2024 (CSV, datos abiertos) + ubigeo-peru-aumentado + WorldClim 2.1 | Stata + CSV + GeoTIFF; tabla de 1679 distritos con `scripts/descargar_cultivo_peru.py` (SHA-256) | Datos abiertos INEI; MIT; WorldClim con cita (Fick & Hijmans 2017) | **Real (Perú)** |
+| Predicción | INEI ENA 2019 (Stata), 2022 y 2024 (CSV, datos abiertos) + ubigeo-peru-aumentado + WorldClim 2.1 | Stata + CSV + GeoTIFF; tabla de 1679 distritos con `scripts/descargar_cultivo_peru.py` (SHA-256) | Datos abiertos INEI; MIT; WorldClim: «libre para uso académico y otros usos no comerciales; la redistribución o el uso comercial no se permiten sin permiso previo» (worldclim.org/about.html), con cita Fick & Hijmans (2017). El raster no se versiona: solo se guardan 7 valores climáticos por distrito, para este uso académico | **Real (Perú)** |
 | Series y clustering | Precios mayoristas MIDAGRI, SISAP v2 | Consulta web (HTML), descarga con `scripts/descargar_precios.py` | Datos públicos del Estado | **Real**: 22 productos, 2010–2026 (hasta octubre) |
 | Imágenes | PlantVillage (Hugging Face) + PlantDoc (GitHub) | Imágenes; entrenamiento 11 clases + prueba de campo | CC0-1.0 / CC BY 4.0 | **Real**: laboratorio y campo |
 | Resumen | Scientia Agropecuaria (SciELO Perú) | API ArticleMeta + HTML; 40 artículos con resumen de autores (`scripts/descargar_resumenes.py`) | CC BY-NC (uso académico con atribución) | **Real** |
@@ -343,7 +354,7 @@ bash start.sh
 python scripts/train_cultivo.py     # Random Forest, F1 prueba 0.9932 (§3.1)
 python scripts/train_precios.py     # tabla de §3.2
 python scripts/train_grupos.py      # silhouette 0.4283 (§3.4)
-python scripts/train_hojas.py       # RF 0.99 / F1 0.99 (5 clases reales, §3.3)
+python scripts/train_hojas.py       # laboratorio F1 0.9162, campo 49% (§3.3)
 ./.venv/bin/python scripts/smoke.py # 13/13 endpoints en verde
 ```
 

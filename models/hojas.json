@@ -12,32 +12,48 @@
     "Tomate tizón tardío",
     "Tomate tizón temprano"
   ],
-  "modelo": "logreg_mobilenet",
+  "modelo": "logreg_mobilenet_mixto",
   "features": "emb",
-  "accuracy": 0.935,
-  "f1_macro": 0.9345,
-  "cobertura_umbral_070": 0.9327,
+  "accuracy": 0.9165,
+  "f1_macro": 0.9162,
+  "cobertura_umbral_070": 0.9211,
   "n_train": 1721,
   "n_test": 431,
-  "n_campo": 1011,
+  "n_campo": 80,
+  "n_campo_entrenamiento": 931,
+  "piso_lab": 0.85,
   "validacion_cruzada": {
     "rf_color_textura": {
       "f1_media": 0.9194,
       "f1_std": 0.0195,
+      "f1_campo_cv": 0.1056,
       "desplegable": false,
-      "features": "hand"
+      "features": "hand",
+      "entrena_con_campo": false
     },
     "logreg_color_textura": {
       "f1_media": 0.8881,
       "f1_std": 0.02,
+      "f1_campo_cv": 0.098,
       "desplegable": true,
-      "features": "hand"
+      "features": "hand",
+      "entrena_con_campo": false
     },
     "logreg_mobilenet": {
       "f1_media": 0.9338,
       "f1_std": 0.0147,
+      "f1_campo_cv": 0.276,
       "desplegable": true,
-      "features": "emb"
+      "features": "emb",
+      "entrena_con_campo": false
+    },
+    "logreg_mobilenet_mixto": {
+      "f1_media": 0.921,
+      "f1_std": 0.0121,
+      "f1_campo_cv": 0.5766,
+      "desplegable": true,
+      "features": "emb",
+      "entrena_con_campo": true
     }
   },
   "prueba_laboratorio": {
@@ -52,29 +68,40 @@
     "logreg_mobilenet": {
       "accuracy": 0.935,
       "f1_macro": 0.9345
+    },
+    "logreg_mobilenet_mixto": {
+      "accuracy": 0.9165,
+      "f1_macro": 0.9162
     }
   },
   "campo": {
     "rf_color_textura": {
-      "n": 1011,
-      "accuracy": 0.1227,
-      "f1_macro": 0.1087,
-      "cobertura_umbral": 0.0495,
+      "n": 80,
+      "accuracy": 0.1125,
+      "f1_macro": 0.1144,
+      "cobertura_umbral": 0.0625,
       "accuracy_confiables": 0.0
     },
     "logreg_color_textura": {
-      "n": 1011,
-      "accuracy": 0.1187,
-      "f1_macro": 0.1012,
-      "cobertura_umbral": 0.9021,
-      "accuracy_confiables": 0.1217
+      "n": 80,
+      "accuracy": 0.15,
+      "f1_macro": 0.1234,
+      "cobertura_umbral": 0.9,
+      "accuracy_confiables": 0.1667
     },
     "logreg_mobilenet": {
-      "n": 1011,
-      "accuracy": 0.3106,
-      "f1_macro": 0.2752,
-      "cobertura_umbral": 0.7814,
-      "accuracy_confiables": 0.319
+      "n": 80,
+      "accuracy": 0.2875,
+      "f1_macro": 0.2448,
+      "cobertura_umbral": 0.775,
+      "accuracy_confiables": 0.2742
+    },
+    "logreg_mobilenet_mixto": {
+      "n": 80,
+      "accuracy": 0.4875,
+      "f1_macro": 0.4855,
+      "cobertura_umbral": 0.7625,
+      "accuracy_confiables": 0.541
     }
   },
   "campo_clases_cubiertas": [
@@ -88,16 +115,16 @@
     "Tomate tizón tardío",
     "Tomate tizón temprano"
   ],
-  "umbral_distancia_p95": 47.459,
+  "umbral_distancia_p95": 49.746,
   "laboratorio_regla_final": {
-    "atipicas": 0.0394,
-    "confiables": 0.8979,
-    "accuracy_confiables": 0.9561
+    "atipicas": 0.0093,
+    "confiables": 0.9142,
+    "accuracy_confiables": 0.9569
   },
   "campo_regla_final": {
-    "atipicas": 0.7735,
-    "confiables": 0.1662,
-    "accuracy_confiables": 0.3631
+    "atipicas": 0.1,
+    "confiables": 0.7,
+    "accuracy_confiables": 0.5714
   },
   "n_por_clase": {
     "Maíz mancha gris": 200,
@@ -114,10 +141,10 @@
   },
   "matriz_confusion": [
     [
-      38,
+      37,
       0,
       0,
-      2,
+      3,
       0,
       0,
       0,
@@ -153,10 +180,10 @@
       0
     ],
     [
-      5,
+      6,
       0,
       0,
-      35,
+      34,
       0,
       0,
       0,
@@ -171,8 +198,8 @@
       0,
       0,
       29,
-      2,
-      0,
+      1,
+      1,
       0,
       0,
       0,
@@ -188,8 +215,8 @@
       0,
       0,
       0,
-      2,
-      0
+      1,
+      1
     ],
     [
       0,
@@ -197,8 +224,8 @@
       0,
       0,
       0,
-      1,
-      39,
+      3,
+      37,
       0,
       0,
       0,
@@ -225,9 +252,22 @@
       0,
       0,
       0,
-      0,
+      1,
       36,
       1,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      36,
       3
     ],
     [
@@ -236,30 +276,17 @@
       0,
       0,
       0,
+      0,
+      4,
       1,
-      0,
-      0,
-      0,
-      38,
-      1
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      2,
       3,
-      1,
-      3,
-      1,
-      32
+      30
     ]
   ],
   "fuentes": {
     "entrenamiento": "PlantVillage (Hugging Face DScomp380/plant_village, CC0)",
-    "campo": "PlantDoc (github.com/pratikkayal/PlantDoc-Dataset, CC BY 4.0)",
+    "campo": "PlantDoc (github.com/pratikkayal/PlantDoc-Dataset, CC BY 4.0); split train para entrenar/elegir, split test solo para reportar",
     "extractor": "MobileNetV2 timm/ImageNet, ONNX (Apache-2.0)"
   }
 }

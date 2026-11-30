@@ -122,11 +122,15 @@ try {
   await page.waitForFunction(() => document.querySelector(".tarjeta img.vista") && !document.body.innerText.includes("Analizando"), null, { timeout: 30000 });
   await page.waitForTimeout(500);
   const campo = (await page.locator(".tarjeta:has(img.vista)").innerText()).replace(/\s+/g, " ");
-  ok("hojas: foto de campo atípica no se da como diagnóstico", /no la tomamos como diagnóstico/.test(campo), campo.slice(0, 220));
+  ok("hojas: foto de campo nueva clasificada como rancha, con el acierto real en campo",
+     /rancha/i.test(campo) && /en fotos de campo/.test(campo) && /Confírmalo con un técnico/.test(campo), campo.slice(0, 260));
   await page.screenshot({ path: `${OUT}/6-hojas-campo.png`, fullPage: false });
+  await page.setInputFiles("#foto-hoja", `${FOTOS}/plantdoc_papa_atipica.jpg`);
+  await page.waitForSelector("text=/no la tomamos como diagnóstico/", { timeout: 30000 });
+  ok("hojas: foto de campo atípica no se da como diagnóstico", true);
   await page.click("summary:has-text('métricas del modelo')");
   const tecH = await page.locator("details.tecnico").innerText();
-  ok("hojas: métricas muestran laboratorio y campo", /Aciertos campo/i.test(tecH) && /MobileNetV2/.test(tecH));
+  ok("hojas: métricas muestran laboratorio y campo", /Aciertos campo/i.test(tecH) && /PlantVillage \+ PlantDoc/.test(tecH));
 
   // 4d. Resumen: real article example, summary and comparison with the authors' abstract
   await page.goto(`${WEB}/resumen`, { waitUntil: "networkidle" });

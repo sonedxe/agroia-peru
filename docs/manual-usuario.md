@@ -56,8 +56,8 @@ y gráficos.
    o más **y** la foto se parece a las de entrenamiento. Si no, la app responde
    *“no estoy seguro, consulta a un técnico”*. Nunca apliques agroquímicos solo
    con este resultado.
-4. El modelo se entrenó con fotos de laboratorio: con fotos de campo acierta mucho
-   menos (alrededor de 3 de cada 10), por eso es una alerta temprana, no un diagnóstico.
+4. El modelo aprendió con fotos de laboratorio y de campo, pero con fotos de campo
+   nuevas acierta mucho menos (alrededor de 5 de cada 10): es una alerta temprana, no un diagnóstico.
 
 ### Paso 5 — Resumen: ¿qué dice el informe? 📝
 1. Ve a **Resumen** y elige: pegar texto, subir PDF o **usar un artículo real de ejemplo**
@@ -77,8 +77,8 @@ y gráficos.
 
 ## 4. Limitaciones que debes conocer
 
-1. Las fotos de entrenamiento son de **laboratorio**: con fotos de campo el
-   acierto puede bajar.
+1. En fotos de **campo** el clasificador de hojas acierta bastante menos que en
+   laboratorio: confirma siempre con un técnico.
 2. El recomendador aprende de **lo que se cultiva en cada distrito** (ENA 2019, 2022 y 2024), no de
    un análisis de suelo: dice qué se da en zonas como la tuya, no el óptimo agronómico.
 3. Los precios pueden alterarse por **eventos externos** (clima, paros, plagas).

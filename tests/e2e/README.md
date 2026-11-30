@@ -22,3 +22,7 @@ Chromium/Chrome/Brave instalado) y `OUT` (carpeta de capturas).
 - `plantdoc_papa_rancha.jpg`: PlantDoc (Singh et al., 2020,
   https://github.com/pratikkayal/PlantDoc-Dataset), licencia CC BY 4.0,
   archivo `test/Potato leaf late blight/LateBlight04.jpg`.
+- `plantdoc_papa_atipica.jpg`: PlantDoc, misma licencia, archivo
+  `test/Potato leaf late blight/potato-late-blight.jpg` (foto que el modelo marca como atípica).
+
+Las dos fotos de PlantDoc son de su parte *test*, que nunca se usa para entrenar.
