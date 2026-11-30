@@ -1,0 +1,116 @@
+{
+  "descargado": "2026-11-29",
+  "n_distritos": 1076,
+  "fuentes": {
+    "etiquetas": "INEI, Encuesta Nacional Agropecuaria 2019, módulo 1530 (capítulo 200)",
+    "coordenadas": "jmcastagnetto/ubigeo-peru-aumentado (MIT): capital de cada distrito",
+    "clima": "WorldClim 2.1 bioclim 10' (1970-2000), Fick & Hijmans 2017"
+  },
+  "urls": {
+    "ena": "https://proyectos.inei.gob.pe/iinei/srienaho/descarga/STATA/701-Modulo1530.zip",
+    "ubigeo": "https://raw.githubusercontent.com/jmcastagnetto/ubigeo-peru-aumentado/main/ubigeo_distrito.csv",
+    "worldclim": "https://geodata.ucdavis.edu/climate/worldclim/2_1/base/wc2.1_10m_bio.zip"
+  },
+  "sha256": {
+    "ena": "409ae70982cccfaad89f811d806e3ec5d4d446665606a54532ebc797d4bc5dd7",
+    "ubigeo": "6a2cde8fb82e336285da4d684241450e8a36630e42799652c8d72b596ec252e4",
+    "worldclim": "00513224583665ec0f2f955a4ec252730c4deb2004cce9e793492a3f26df4dcf"
+  },
+  "clases": {
+    "papa": [
+      "PAPA AMARGA",
+      "PAPA AMARILLA",
+      "PAPA BLANCA",
+      "PAPA COLOR",
+      "PAPA HUAYRO",
+      "PAPA NATIVA"
+    ],
+    "maiz_amilaceo": [
+      "MAIZ AMILACEO",
+      "MAIZ CHOCLO"
+    ],
+    "maiz_amarillo_duro": [
+      "MAIZ AMARILLO DURO"
+    ],
+    "arroz": [
+      "ARROZ CASCARA"
+    ],
+    "cafe": [
+      "CAFE PERGAMINO"
+    ],
+    "cacao": [
+      "CACAO"
+    ],
+    "platano": [
+      "PLATANO"
+    ],
+    "yuca": [
+      "YUCA"
+    ],
+    "palta": [
+      "PALTO"
+    ],
+    "quinua": [
+      "QUINUA"
+    ],
+    "trigo": [
+      "TRIGO"
+    ],
+    "cebada": [
+      "CEBADA GRANO"
+    ],
+    "haba": [
+      "HABA GRANO SECO",
+      "HABA GRANO VERDE"
+    ],
+    "arveja": [
+      "ARVEJA GRANO SECO",
+      "ARVEJA GRANO VERDE"
+    ],
+    "olluco": [
+      "OLLUCO"
+    ],
+    "vid": [
+      "VID"
+    ],
+    "citricos": [
+      "NARANJO",
+      "MANDARINA",
+      "LIMON ACIDO",
+      "LIMON DULCE",
+      "LIMON MANDARINA"
+    ],
+    "mango": [
+      "MANGO"
+    ],
+    "cana_azucar": [
+      "CAÑA DE AZUCAR PARA AZUCAR",
+      "CAÑA DE AZUCAR PARA ALCOHOL",
+      "CAÑA DE AZUCAR PARA CHANCACA",
+      "CAÑA DE AZUCAR PARA ETANOL"
+    ],
+    "cebolla": [
+      "CEBOLLA",
+      "CEBOLLA CHINA"
+    ],
+    "papaya": [
+      "PAPAYA"
+    ],
+    "camote": [
+      "CAMOTE"
+    ]
+  },
+  "excluidos_mayor_area": {
+    "PASTO BRIZANTA": 289436,
+    "PASTO BRAQUEARIA": 267851,
+    "PASTO NATURAL MANEJADO": 237069,
+    "ALFALFA": 126247,
+    "RYE GRASS": 89859,
+    "AVENA FORRAJERA": 78360,
+    "PALMA ACEITERA": 74078,
+    "MAIZ CHALA": 64871,
+    "ESPARRAGO": 48568,
+    "PASTO ANGLETON": 43953
+  },
+  "nota": "share_<cultivo> = proporción del área cosechada (expandida con FACTOR) entre cultivos alimenticios y comerciales; pastos, forrajes y coca no cuentan."
+}
