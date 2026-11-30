@@ -1,190 +1,194 @@
-"""Módulo 3 — Imágenes: clasifica enfermedades en hojas (fotos reales).
+"""Módulo 3 — Imágenes: detecta enfermedades en hojas de papa, tomate y maíz.
 
-Cadena de modelos (prioridad explícita):
-  1. `models/mobilenet_hojas.h5` (MobileNetV2, solo si tensorflow es importable)
-  2. `models/hojas_sklearn.pkl` (sklearn sobre HSV+LBP entrenado con subset
-     PlantVillage real — scripts/train_hojas.py). ES EL MODELO PRINCIPAL LOCAL.
-  3. Demo heurístico (etiquetado; no es diagnóstico).
+Transferencia de aprendizaje: MobileNetV2 preentrenada en ImageNet (ONNX, congelada)
+convierte cada foto en 1280 características; una cabeza lineal (regresión logística)
+decide la clase. La cabeza se guarda como arreglos .npz (sin pickle), así el modelo
+completo se versiona y funciona sin internet.
 
-Umbral de confianza: 0.70 — por debajo se responde
-"no estoy seguro, consulta a un técnico".
+Datos: PlantVillage (laboratorio, CC0) para entrenar; PlantDoc (fotos de campo,
+CC BY 4.0) solo para medir cómo rinde fuera del laboratorio.
+Un resultado es confiable solo si la confianza es >= 0.70 Y la foto no es atípica:
+una foto es atípica si sus características quedan lejos de todas las clases de
+entrenamiento (distancia al centroide más cercano mayor al percentil 95 de las
+fotos de entrenamiento). Así el modelo no responde "seguro" ante fotos de campo
+muy distintas a las de laboratorio.
+Interfaz: predecir() / evaluar(); el entrenamiento está en scripts/train_hojas.py.
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-# Español UI -> etiqueta PlantVillage real. Nota honesta: PlantVillage no incluye
-# mildiu de uva; se usa podredumbre negra (Black_rot), documentado en el informe.
-CLASES_HF = {
+MODELS = Path(__file__).resolve().parent.parent / "models"
+MODELO_ONNX = MODELS / "mobilenetv2_features.onnx"
+CABEZA = MODELS / "hojas_cabeza.npz"
+METRICAS = MODELS / "hojas.json"
+
+# Clase (español, UI) -> etiqueta de PlantVillage.
+CLASES_PLANTVILLAGE = {
+    "Papa sana": "Potato___healthy",
+    "Papa tizón temprano": "Potato___Early_blight",
+    "Papa tizón tardío (rancha)": "Potato___Late_blight",
     "Tomate sano": "Tomato___healthy",
-    "Tomate tizon temprano": "Tomato___Early_blight",
-    "Papa tizon tardio": "Potato___Late_blight",
-    "Maiz roya comun": "Corn___Common_rust",
-    "Uva podredumbre negra": "Grape___Black_rot",
+    "Tomate tizón temprano": "Tomato___Early_blight",
+    "Tomate tizón tardío": "Tomato___Late_blight",
+    "Tomate septoriosis": "Tomato___Septoria_leaf_spot",
+    "Maíz sana": "Corn___healthy",
+    "Maíz roya común": "Corn___Common_rust",
+    "Maíz tizón foliar": "Corn___Northern_Leaf_Blight",
+    "Maíz mancha gris": "Corn___Cercospora_leaf_spot Gray_leaf_spot",
 }
-CLASES = list(CLASES_HF.keys())
+CLASES = list(CLASES_PLANTVILLAGE)
+# Carpeta de PlantDoc (fotos de campo) -> clase. No hay papa sana ni maíz sano en PlantDoc.
+CLASES_PLANTDOC = {
+    "Potato leaf early blight": "Papa tizón temprano",
+    "Potato leaf late blight": "Papa tizón tardío (rancha)",
+    "Tomato leaf": "Tomate sano",
+    "Tomato Early blight leaf": "Tomate tizón temprano",
+    "Tomato leaf late blight": "Tomate tizón tardío",
+    "Tomato Septoria leaf spot": "Tomate septoriosis",
+    "Corn rust leaf": "Maíz roya común",
+    "Corn leaf blight": "Maíz tizón foliar",
+    "Corn Gray leaf spot": "Maíz mancha gris",
+}
 UMBRAL_CONFIANZA = 0.70
-MODELO_H5 = Path(__file__).resolve().parent.parent / "models" / "mobilenet_hojas.h5"
-MODELO_SK = Path(__file__).resolve().parent.parent / "models" / "hojas_sklearn.pkl"
+MEDIA = (0.485, 0.456, 0.406)
+DESV = (0.229, 0.224, 0.225)
 
-_tf_model = None
-_sk_model = None
-
-
-def extraer_features(imagen: Image.Image, lado: int = 128) -> np.ndarray:
-    """HSV hist 8x8x8 + LBP uniforme + momentos RGB. Compartida train/inferencia."""
-    from skimage.feature import local_binary_pattern
-    img = imagen.convert("RGB").resize((lado, lado))
-    arr = np.asarray(img)
-    hsv = np.asarray(img.convert("HSV"))
-    hist, _ = np.histogramdd(
-        hsv.reshape(-1, 3), bins=(8, 8, 8),
-        range=((0, 255), (0, 255), (0, 255)))
-    hist = hist.ravel() / max(hist.sum(), 1e-9)
-    gris = np.asarray(img.convert("L"))
-    lbp = local_binary_pattern(gris, P=8, R=1, method="uniform")
-    lbp_hist, _ = np.histogram(lbp.ravel(), bins=59, range=(0, 59))
-    lbp_hist = lbp_hist / max(lbp_hist.sum(), 1e-9)
-    momentos = np.concatenate([arr[:, :, c].mean().reshape(1) / 255.0
-                               for c in range(3)] +
-                              [arr[:, :, c].std().reshape(1) / 255.0
-                               for c in range(3)])
-    return np.concatenate([hist, lbp_hist, momentos]).astype(np.float64)
+_sesion = None
+_cabeza = None
 
 
-def _tf_disponible() -> bool:
-    try:
-        import tensorflow  # noqa: F401
-        return True
-    except ImportError:
-        return False
+def preprocesar(imagen: Image.Image, lado: int = 224, crop_pct: float = 0.875) -> np.ndarray:
+    """timm/ImageNet: lado corto a 256 (bicúbico), recorte central 224, normalizar, NCHW."""
+    img = imagen.convert("RGB")
+    escala = (lado / crop_pct) / min(img.size)
+    img = img.resize((max(lado, round(img.width * escala)), max(lado, round(img.height * escala))),
+                     Image.BICUBIC)
+    izq, arr = (img.width - lado) // 2, (img.height - lado) // 2
+    img = img.crop((izq, arr, izq + lado, arr + lado))
+    x = (np.asarray(img, dtype=np.float32) / 255.0 - np.array(MEDIA, np.float32)) / np.array(DESV, np.float32)
+    return x.transpose(2, 0, 1)[None, ...]
+
+
+def _session():
+    global _sesion
+    if _sesion is None:
+        import onnxruntime as ort
+        _sesion = ort.InferenceSession(str(MODELO_ONNX), providers=["CPUExecutionProvider"])
+    return _sesion
+
+
+def embeddings(imagenes: list[Image.Image], lote: int = 32) -> np.ndarray:
+    """1280 características por imagen (MobileNetV2 congelada)."""
+    sesion = _session()
+    salida = []
+    for i in range(0, len(imagenes), lote):
+        x = np.concatenate([preprocesar(im) for im in imagenes[i:i + lote]])
+        salida.append(sesion.run(None, {"x": x})[0])
+    return np.concatenate(salida)
+
+
+def guardar_cabeza(ruta: Path, W, b, media, escala, centroides, umbral_distancia) -> None:
+    np.savez(ruta, W=np.asarray(W, float), b=np.asarray(b, float),
+             media=np.asarray(media, float), escala=np.asarray(escala, float),
+             centroides=np.asarray(centroides, float), umbral_distancia=np.asarray(umbral_distancia, float))
+
+
+def cargar_cabeza(ruta: Path) -> dict:
+    with np.load(ruta, allow_pickle=False) as z:
+        return {k: z[k] for k in z.files}
+
+
+def distancia_minima(X: np.ndarray, cab: dict) -> np.ndarray:
+    """Distance (standardized space) from each row to the nearest class centroid."""
+    Xs = (X - cab["media"]) / cab["escala"]
+    return np.min(np.linalg.norm(Xs[:, None, :] - cab["centroides"][None, :, :], axis=2), axis=1)
+
+
+def es_atipica(distancias: np.ndarray, cab: dict) -> np.ndarray:
+    return distancias > float(cab["umbral_distancia"])
+
+
+def regla_confiable(confianza: float, atipica: bool) -> bool:
+    return bool(confianza >= UMBRAL_CONFIANZA and not atipica)
+
+
+def proba_lineal(X: np.ndarray, cab: dict) -> np.ndarray:
+    """Softmax de una regresión logística multinomial sobre X estandarizado."""
+    z = ((X - cab["media"]) / cab["escala"]) @ cab["W"].T + cab["b"]
+    z -= z.max(axis=1, keepdims=True)
+    e = np.exp(z)
+    return e / e.sum(axis=1, keepdims=True)
 
 
 def hay_modelo_real() -> bool:
-    return (MODELO_H5.exists() and _tf_disponible()) or MODELO_SK.exists()
+    return MODELO_ONNX.exists() and CABEZA.exists()
 
 
 def modo_activo() -> str:
-    if MODELO_H5.exists() and _tf_disponible():
-        return "modelo_mobilenetv2"
-    if MODELO_SK.exists():
-        return "sklearn_real"
-    return "demo_heuristico"
+    return "mobilenet_onnx" if hay_modelo_real() else "sin_modelo"
 
 
-def _cargar_tf():
-    global _tf_model
-    if _tf_model is None:
-        import tensorflow as tf
-        _tf_model = tf.keras.models.load_model(str(MODELO_H5))
-    return _tf_model
-
-
-def _cargar_sk():
-    global _sk_model
-    if _sk_model is None:
-        import joblib
-        _sk_model = joblib.load(MODELO_SK)
-    return _sk_model
-
-
-def _preprocesar_tf(imagen: Image.Image, tamaño=(224, 224)) -> np.ndarray:
-    img = imagen.convert("RGB").resize(tamaño)
-    arr = np.asarray(img, dtype=np.float32) / 255.0
-    return np.expand_dims(arr, 0)
-
-
-def _demo_heuristica(imagen: Image.Image) -> dict:
-    """Fallback sin modelo: proporción de verde/amarronado. SOLO DEMO."""
-    arr = np.asarray(imagen.convert("RGB").resize((128, 128)), dtype=float)
-    r, g, b = arr[:, :, 0].mean(), arr[:, :, 1].mean(), arr[:, :, 2].mean()
-    verdor = g / (r + b + 1e-9)
-    if verdor > 0.62:
-        return {"clase": "Tomate sano", "confianza": 0.55}
-    if r > g and r > 110:
-        return {"clase": "Tomate tizon temprano", "confianza": 0.52}
-    if b > 90 and g < 120:
-        return {"clase": "Papa tizon tardio", "confianza": 0.51}
-    return {"clase": "Maiz roya comun", "confianza": 0.50}
-
-
-def _con_top3(clases: list[str], proba: list[float], modo: str) -> dict:
-    i = int(np.argmax(proba))
-    conf = float(proba[i])
-    es_ok = conf >= UMBRAL_CONFIANZA
-    top = sorted([{"clase": c, "prob": round(float(p), 4)}
-                  for c, p in zip(clases, proba)],
-                 key=lambda d: d["prob"], reverse=True)[:3]
-    return {"clase": clases[i], "confianza": round(conf, 4),
-            "es_confiable": bool(es_ok), "modo": modo, "top3": top,
-            "advertencia": "" if es_ok else (
-                "Confianza bajo el umbral 0.70: no estoy seguro, "
-                "consulta a un técnico agrícola.")}
+def _info_entrenamiento() -> tuple[list[str], str]:
+    """Classes and feature type ("emb" = MobileNet, "hand" = colour/texture) of the saved head."""
+    if METRICAS.exists():
+        m = json.loads(METRICAS.read_text(encoding="utf-8"))
+        return m.get("clases", CLASES), m.get("features", "emb")
+    return CLASES, "emb"
 
 
 def predecir(imagen: Image.Image) -> dict:
-    """Retorna clase, confianza, es_confiable, modo y top3."""
-    if MODELO_H5.exists() and _tf_disponible():
-        modelo = _cargar_tf()
-        proba = list(map(float, modelo.predict(
-            _preprocesar_tf(imagen), verbose=0)[0]))
-        return _con_top3(CLASES, proba, "modelo_mobilenetv2")
-    if MODELO_SK.exists():
-        bundle = _cargar_sk()
-        proba = list(map(float, bundle["pipeline"].predict_proba(
-            extraer_features(imagen).reshape(1, -1))[0]))
-        return _con_top3(bundle["clases"], proba, "sklearn_real")
-    d = _demo_heuristica(imagen)
-    return {"clase": d["clase"], "confianza": d["confianza"],
-            "es_confiable": False, "modo": "demo_heuristico",
-            "advertencia": ("MODO DEMO: aún no existe models/hojas_sklearn.pkl "
-                            "(ejecuta scripts/train_hojas.py). No es un diagnóstico.")}
-
-
-def entrenar(data_dir: str | Path, destino: str | Path = str(MODELO_H5),
-             img_size=(160, 160), epochs: int = 10,
-             batch: int = 32) -> dict:
-    """Entrena MobileNetV2 (requiere tensorflow + PlantVillage subset en Colab).
-
-    Estructura: data_dir/train/<clase>/*.jpg , data_dir/val/<clase>/*.jpg
-    """
-    import tensorflow as tf
-    from tensorflow.keras import layers, models
-
-    train_ds = tf.keras.utils.image_dataset_from_directory(
-        f"{data_dir}/train", image_size=img_size, batch_size=batch)
-    val_ds = tf.keras.utils.image_dataset_from_directory(
-        f"{data_dir}/val", image_size=img_size, batch_size=batch)
-    base = tf.keras.applications.MobileNetV2(
-        input_shape=img_size + (3,), include_top=False, weights="imagenet")
-    base.trainable = False
-    model = models.Sequential([
-        tf.keras.layers.Rescaling(1. / 127.5, offset=-1, input_shape=img_size + (3,)),
-        base,
-        layers.GlobalAveragePooling2D(),
-        layers.Dropout(0.2),
-        layers.Dense(len(train_ds.class_names), activation="softmax"),
-    ])
-    model.compile(optimizer="adam", loss="sparse_categorical_crossentropy",
-                  metrics=["accuracy"])
-    model.fit(train_ds, validation_data=val_ds, epochs=epochs)
-    base.trainable = True
-    for layer in base.layers[:-30]:
-        layer.trainable = False
-    model.compile(optimizer=tf.keras.optimizers.Adam(1e-5),
-                  loss="sparse_categorical_crossentropy", metrics=["accuracy"])
-    hist = model.fit(train_ds, validation_data=val_ds, epochs=max(2, epochs // 2))
-    Path(destino).parent.mkdir(parents=True, exist_ok=True)
-    model.save(destino)
-    return {"val_accuracy": round(float(hist.history["val_accuracy"][-1]), 4),
-            "clases": train_ds.class_names,
-            "nota": "Evaluar matriz de confusión en test antes del informe final."}
+    """Retorna clase, confianza, es_confiable, modo, top3 y advertencia."""
+    global _cabeza
+    if not hay_modelo_real():
+        return {"clase": None, "confianza": 0.0, "es_confiable": False, "modo": "sin_modelo",
+                "top3": [], "advertencia": ("No hay modelo de hojas en este equipo: ejecuta "
+                                            "scripts/train_hojas.py. No es un diagnóstico.")}
+    if _cabeza is None:
+        _cabeza = cargar_cabeza(CABEZA)
+    clases, feat = _info_entrenamiento()
+    X = embeddings([imagen]) if feat == "emb" else extraer_features(imagen)[None, :]
+    proba = proba_lineal(X, _cabeza)[0]
+    atipica = bool(es_atipica(distancia_minima(X, _cabeza), _cabeza)[0])
+    i = int(np.argmax(proba))
+    conf = float(proba[i])
+    es_ok = regla_confiable(conf, atipica)
+    top = sorted(({"clase": c, "prob": round(float(p), 4)} for c, p in zip(clases, proba)),
+                 key=lambda d: d["prob"], reverse=True)[:3]
+    if atipica:
+        aviso = ("La foto es muy distinta a las fotos de entrenamiento (laboratorio): el "
+                 "resultado es poco fiable. Consulta a un técnico agrícola.")
+    elif not es_ok:
+        aviso = "Confianza bajo el umbral 0.70: no estoy seguro, consulta a un técnico agrícola."
+    else:
+        aviso = ""
+    return {"clase": clases[i], "confianza": round(conf, 4), "es_confiable": es_ok,
+            "foto_atipica": atipica, "modo": "mobilenet_onnx", "top3": top, "advertencia": aviso}
 
 
 def evaluar(y_true, y_pred) -> dict:
     from sklearn.metrics import accuracy_score, confusion_matrix
     return {"accuracy": round(float(accuracy_score(y_true, y_pred)), 4),
             "matriz_confusion": confusion_matrix(y_true, y_pred).tolist()}
+
+
+def extraer_features(imagen: Image.Image, lado: int = 128) -> np.ndarray:
+    """Medidas hechas a mano (HSV + LBP + momentos de color): solo para comparar."""
+    from skimage.feature import local_binary_pattern
+    img = imagen.convert("RGB").resize((lado, lado))
+    arr = np.asarray(img)
+    hsv = np.asarray(img.convert("HSV"))
+    hist, _ = np.histogramdd(hsv.reshape(-1, 3), bins=(8, 8, 8),
+                             range=((0, 255), (0, 255), (0, 255)))
+    hist = hist.ravel() / max(hist.sum(), 1e-9)
+    gris = np.asarray(img.convert("L"))
+    lbp = local_binary_pattern(gris, P=8, R=1, method="uniform")
+    lbp_hist, _ = np.histogram(lbp.ravel(), bins=59, range=(0, 59))
+    lbp_hist = lbp_hist / max(lbp_hist.sum(), 1e-9)
+    momentos = np.concatenate([arr[:, :, c].mean().reshape(1) / 255.0 for c in range(3)] +
+                              [arr[:, :, c].std().reshape(1) / 255.0 for c in range(3)])
+    return np.concatenate([hist, lbp_hist, momentos]).astype(np.float64)

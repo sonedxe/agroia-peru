@@ -9,3 +9,5 @@ models/*.joblib
 data/plantvillage/
 .DS_Store
 .streamlit/secrets.toml
+data/plantdoc/
+data/hojas_cache/

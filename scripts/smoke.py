@@ -66,7 +66,7 @@ if __name__ == "__main__":
     g = check("grupos", "GET", "/api/grupos")
     assert g.get("silhouette", 0) > 0, g
     e = check("hojas.estado", "GET", "/api/hojas/estado")
-    assert e.get("modo") == "sklearn_real", e
+    assert e.get("modo") == "mobilenet_onnx", e
     hm = check("hojas.metricas", "GET", "/api/hojas/metricas")
     check("resumen.texto", "POST", "/api/resumen/texto",
           {"texto": "La papa bajó por mayor oferta. El arroz siguió estable. "
@@ -84,7 +84,8 @@ if __name__ == "__main__":
         "cultivo": {"modelo": cm.get("modelo"), "accuracy_rf": cm.get("random_forest", {}).get("accuracy"),
                     "f1_prueba": cm.get(cm.get("modelo", ""), {}).get("f1_macro"),
                     "calibracion": cm.get("calibracion")},
-        "hojas": {"modo": e.get("modo"), "accuracy": hm.get("accuracy")},
+        "hojas": {"modo": e.get("modo"), "modelo": hm.get("modelo"), "f1_laboratorio": hm.get("f1_macro"),
+                  "campo": hm.get("campo", {}).get(hm.get("modelo", ""))},
     }
     OUT.write_text(json.dumps({"backend": BASE, "fecha": datetime.now().isoformat(timespec="seconds"),
                                "hechos": hechos, "pruebas": resultados},

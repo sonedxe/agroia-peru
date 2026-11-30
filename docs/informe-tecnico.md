@@ -52,9 +52,9 @@ Presentación (React + Vite):  Inicio | Cultivo | Precios | Grupos | Hojas | Res
 API (FastAPI):                13 endpoints /api/* + validación + Swagger en /docs
   predecir / pronosticar / resumir + métricas + estado de modelos
 Módulos de IA (src/, interfaz entrenar/predecir/evaluar):
-  rf_cultivo.pkl | sarima_<prod>.pkl | hojas_sklearn.pkl (+h5 opcional)
+  rf_cultivo.pkl (local) | precios_<prod>.json | mobilenetv2_features.onnx + hojas_cabeza.npz
   grupos.json | textrank (sin modelo, algorítmico)
-Datos y artefactos:           /data (CSV, TXT, PDFs) + /models (.pkl/.json)
+Datos y artefactos:           /data (CSV reales, TXT, PDFs) + /models (.json/.onnx/.npz; .pkl local)
 ```
 
 Cada módulo vive en un archivo independiente con la misma interfaz, de modo que
@@ -145,25 +145,45 @@ SISAP solo responde por HTTP (sin cifrado); por eso el CSV descargado se version
 en el repositorio y la app no lo vuelve a descargar al arrancar.
 
 ### 3.3 Imágenes (`src/hojas.py`, `scripts/train_hojas.py`)
-Clasificador sklearn sobre fotos reales: histograma HSV (512) y patrón binario
-local uniforme (59) más momentos de color (6). Pipeline StandardScaler con el mejor
-de tres candidatos (LogReg, RandomForest, HistGradientBoosting) por accuracy de
-validación. Subset PlantVillage real (licencia CC0, vía Hugging Face), 300
-imágenes por clase, partición estratificada 1200/300.
+**Problema:** detectar a tiempo enfermedades de hoja en papa, tomate y maíz a
+partir de una foto. **11 clases**, cada cultivo con su clase sana: papa (sana, tizón
+temprano, tizón tardío o rancha), tomate (sano, tizón temprano, tizón tardío,
+septoriosis) y maíz (sana, roya común, tizón foliar, mancha gris).
 
-Clases (español en UI y etiqueta real): Tomate sano (Tomato___healthy), Tomate
-tizón temprano (Tomato___Early_blight), Papa tizón tardío (Potato___Late_blight),
-Maíz roya común (Corn___Common_rust), Uva podredumbre negra (Grape___Black_rot).
-Nota: PlantVillage no incluye mildiu de uva, por lo que se adoptó podredumbre
-negra y se declara aquí.
+**Datos reales:** PlantVillage (Hugging Face `DScomp380/plant_village`, CC0; fotos de
+laboratorio) para entrenar, con 200 fotos por clase (papa sana tiene 152); y
+**PlantDoc** (GitHub, CC BY 4.0; 1011 fotos de campo de 9 de las 11 clases, sin
+papa sana ni maíz sano) solo para medir el rendimiento fuera del laboratorio.
 
-Resultados en prueba: RandomForest, **accuracy 0.99 y F1 macro 0.99**, con
-cobertura del umbral 0.70 en 81% de los casos. Los errores se concentran entre
-tizones (paleta marrón compartida), lo esperable con features de color. La cadena
-de servicio prioriza MobileNetV2 (.h5, solo si hay tensorflow), luego este modelo
-(`modo: sklearn_real`) y solo en última instancia el demo heurístico etiquetado.
-Límite: fotos de laboratorio; en campo el rendimiento baja. MobileNetV2 con
-fine-tuning queda como mejora en Colab con GPU.
+**Modelo — transferencia de aprendizaje:** MobileNetV2 preentrenada en ImageNet
+(exportación ONNX de timm, Apache-2.0, preparada con `scripts/preparar_mobilenet.py`)
+se usa congelada para convertir cada foto en 1280 características; encima, una
+regresión logística decide la clase. Se compara con las medidas de color y textura
+del enfoque anterior. El modelo se elige por F1 en validación cruzada sobre el
+entrenamiento; las pruebas de laboratorio (431 fotos) y de campo solo se reportan.
+
+| Modelo | F1 validación cruzada | F1 laboratorio | Aciertos en campo |
+|---|---|---|---|
+| MobileNetV2 + regresión logística (usado) | 0.9338 | 0.9345 | 0.3106 |
+| Color y textura + regresión logística | 0.8881 | 0.9155 | 0.1187 |
+| Color y textura + Random Forest (referencia) | 0.9194 | 0.9265 | 0.1227 |
+
+**Lectura:** en laboratorio todos superan 0.88, pero en campo el enfoque de color y
+textura cae a ~12% (con 11 clases, el azar da 9%) y la transferencia de aprendizaje
+llega a 31%. Es el **cambio de dominio**: el modelo aprende fotos de una hoja
+sobre fondo liso y en campo hay tierra, sombras y otras hojas.
+
+**Regla de confianza:** en campo el 78% de las fotos superaba el 70% de confianza
+pero solo acertaba el 32% de esas: el modelo estaba seguro y equivocado. Por eso
+un resultado es confiable solo si la confianza es ≥ 0.70 **y** la foto no es atípica
+(distancia de sus características al centroide de clase más cercano menor al
+percentil 95 del entrenamiento). Con esta regla, en laboratorio se dan como
+confiables el 90% de las fotos (96% de aciertos) y en campo solo el 17%.
+La regla hace honesto al modelo, no más preciso.
+
+**Sin pickle:** la cabeza lineal y el detector de fotos atípicas se guardan en
+`models/hojas_cabeza.npz` y el extractor en `models/mobilenetv2_features.onnx`
+(formatos de datos, versionados): la app funciona sin internet ni reentrenar.
 
 ### 3.4 Clustering (`src/grupos.py`, `scripts/train_grupos.py`)
 Problema propio, distinto de pronosticar: agrupar productos por **comportamiento
@@ -207,7 +227,7 @@ extractivo; PDFs escaneados requieren OCR.
 |---|---|---|---|---|
 | Predicción | Crop Recommendation dataset (Figshare/Kaggle, ICFA) | CSV, 2200 filas, descarga con `scripts/descargar_cultivo.py` (SHA-256 verificado) | CC BY 4.0; origen India, se declara | **Real** |
 | Series y clustering | Precios mayoristas MIDAGRI, SISAP v2 | Consulta web (HTML), descarga con `scripts/descargar_precios.py` | Datos públicos del Estado | **Real**: 22 productos, 2010–2026 (hasta octubre) |
-| Imágenes | PlantVillage vía `DScomp380/plant_village` (Hugging Face) | Parquet con imágenes, 39 clases | CC0-1.0 | Subset real de 5 clases integrado |
+| Imágenes | PlantVillage (Hugging Face) + PlantDoc (GitHub) | Imágenes; entrenamiento 11 clases + prueba de campo | CC0-1.0 / CC BY 4.0 | **Real**: laboratorio y campo |
 | Resumen | Boletines MIDAGRI e INIA (PDF) | PDF con texto | Documentos públicos | Ejemplo incluido |
 
 Verificación pendiente antes del informe final: años disponibles y formato tabular
@@ -247,9 +267,9 @@ de riesgo calculados sobre 22 productos.
 | Plazo | Hito | Responsable |
 |---|---|---|
 | S14 | F2, F3, F4, F6 con métricas; F5 con modelo real sklearn; docs base | Equipo |
-| S14+2d | Descarga MIDAGRI real (1–2 productos) y ROUGE en 3–5 boletines | B, D |
-| S14+5d | `mobilenet_hojas.h5` en Colab con matriz de confusión | C |
-| S15-3d | Reentrenamiento con datos reales y auto-SARIMA por AIC | A, B |
+| S14+2d | Descarga MIDAGRI real (22 productos) **(hecho)** y ROUGE en 3–5 boletines | B, D |
+| S14+5d | Transferencia de aprendizaje (MobileNetV2 ONNX) con prueba de campo **(hecho)** | C |
+| S15-3d | Reentrenamiento con datos reales y SARIMA por AIC **(hecho)** | A, B |
 | S15-1d | PDF de manuales e informe, capturas, ensayo de exposición | E |
 
 A: predicción y clustering. B: series. C: imágenes. D: resumen e integración.
@@ -257,9 +277,9 @@ E: manuales, informe y pruebas.
 
 ## 9. Riesgos y mitigación
 
-MIDAGRI difícil de procesar: empezar con 1–2 productos (plan B: BCRP o Kaggle).
-CNN lenta de entrenar: subset de 5 clases y Colab con GPU, con sklearn real
-mientras tanto. Integración tardía: API con contratos desde el inicio (aplicado).
+MIDAGRI difícil de procesar: resuelto con el portal SISAP (22 productos).
+CNN lenta de entrenar: resuelto con MobileNetV2 congelada en ONNX (CPU) y una
+cabeza lineal; el riesgo que queda es el cambio de dominio laboratorio→campo. Integración tardía: API con contratos desde el inicio (aplicado).
 Resumen neuronal pesado: TextRank como base y mT5 opcional.
 
 ## 10. Reproducción y evidencia

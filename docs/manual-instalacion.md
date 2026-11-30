@@ -7,11 +7,11 @@
 | SO | Windows 10/11, macOS 12+, o Linux (Ubuntu 20.04+) |
 | Python | 3.10, 3.11 o 3.12 (recomendado 3.11) |
 | RAM / disco | 4 GB RAM, 2 GB libres (datasets demo + modelos < 50 MB) |
-| GPU | **No necesaria**, salvo para entrenar el módulo de imágenes (usar Google Colab) |
-| Internet | Solo para instalar dependencias y descargar PlantVillage (módulo de imágenes) |
+| GPU | **No necesaria** (el módulo de imágenes corre en CPU con ONNX Runtime) |
+| Internet | Solo para instalar dependencias (y para reentrenar el módulo de imágenes) |
 
 > ⚠️ El proyecto se desarrolló y verificó con Python 3.14 en macOS. Si usas 3.14 y algún
-> paquete falla al compilar, preferí Python 3.11 (más compatible con `tensorflow`).
+> paquete falla al compilar, preferí Python 3.11.
 
 ## 2. Instalación paso a paso
 
@@ -33,7 +33,8 @@ pip install -r requirements.txt
 # 5. Entrenar los modelos (sin GPU). Los .pkl no vienen en el repositorio por
 #    seguridad (un pickle puede ejecutar código al cargarse): se generan aquí.
 python scripts/train_cultivo.py    # → models/rf_cultivo.pkl + .json (segundos)
-python scripts/train_hojas.py      # → models/hojas_sklearn.pkl + .json (baja un subset de PlantVillage, ~5 min)
+# El modelo de hojas ya viene en models/ (ONNX + .npz). Para reentrenarlo:
+# python scripts/train_hojas.py   # baja PlantVillage y PlantDoc, ~10 min
 python scripts/train_precios.py    # → models/precios_<producto>.json (varios minutos)
 python scripts/train_grupos.py     # → models/grupos.json
 
@@ -53,33 +54,24 @@ Abren: frontend `http://localhost:5173` · API y docs Swagger `http://localhost:
 ## 3. Verificación de la instalación
 
 - Al abrir la app, la sección **Inicio** muestra el estado de los modelos:
-  `rf_cultivo.pkl ✅`, `precios_*.json ✅`, `grupos.json ✅`, `hojas_sklearn.pkl ✅`,
-  `mobilenet_hojas.h5 ⏳ pendiente` (esperado en el avance).
+  `rf_cultivo.pkl ✅`, `precios_*.json ✅`, `grupos.json ✅`, hojas `mobilenet_onnx ✅`.
 - Prueba rápida: en **Cultivo**, acepta los valores por defecto y pulsa
   *Recomendar cultivo* → debe responder un cultivo con su confianza.
 - Prueba rápida: en **Resumen → Ejemplo MIDAGRI → Resumir** → debe devolver
   3 frases.
 
-## 4. Módulo de imágenes (entrenamiento en Colab)
+## 4. Módulo de imágenes
 
-La app **funciona sin este modelo** (modo DEMO heurístico, etiquetado).
-Para el modelo real:
+El modelo viene en el repositorio y no necesita GPU ni internet:
+`models/mobilenetv2_features.onnx` (MobileNetV2 congelada, ONNX) y
+`models/hojas_cabeza.npz` (clasificador lineal y detector de fotos atípicas, sin pickle).
 
-1. Descarga PlantVillage (Kaggle: `plantvillage-dataset`, ~1 GB) y quédate con
-   5 clases (ej.: `Tomato___healthy`, `Tomato___Early_blight`,
-   `Potato___Late_blight`, `Corn___Common_rust`, `Grape___Esca`).
-2. Organiza en `data/plantvillage/train/<clase>/` y `data/plantvillage/val/<clase>/`
-   (80/20).
-3. En Google Colab con GPU (Entorno de ejecución → GPU), instala
-   `tensorflow` (`requirements.txt` trae la línea comentada), sube `src/hojas.py` y ejecuta:
+Para reentrenarlo (unos 10 minutos, con internet):
 
-```python
-from src.hojas import entrenar
-entrenar("data/plantvillage", "models/mobilenet_hojas.h5",
-         img_size=(160, 160), epochs=10)
+```bash
+python scripts/preparar_mobilenet.py  # solo si falta el .onnx (requiere el paquete onnx)
+python scripts/train_hojas.py         # PlantVillage (entrenamiento) + PlantDoc (prueba de campo)
 ```
-
-4. Descarga el `.h5` resultante a `models/mobilenet_hojas.h5` y reinicia la app.
 
 ## 5. Solución de problemas
 
@@ -97,6 +89,6 @@ entrenar("data/plantvillage", "models/mobilenet_hojas.h5",
 
 ```
 data/    cultivo_recomendacion.csv (real, 2200×8) · precios_midagri.csv (real, 22 productos 2010–2026 (hasta octubre)) · boletin_*.txt
-models/  rf_cultivo.pkl/.json · hojas_sklearn.pkl/.json · precios_<prod>.json · grupos.json  (los .pkl se generan localmente)
-         mobilenet_hojas.h5 (pendiente, Colab)
+models/  rf_cultivo.pkl/.json (el .pkl se genera localmente) · precios_<prod>.json · grupos.json
+         mobilenetv2_features.onnx · hojas_cabeza.npz · hojas.json
 ```

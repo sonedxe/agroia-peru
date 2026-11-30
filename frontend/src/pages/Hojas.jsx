@@ -5,11 +5,23 @@ import { VLink } from "../lib/Nav";
 import Estado from "../lib/Estado";
 
 const QUE_HACER = {
-  "Tomate sano": "No se ve enfermedad en la foto. Mantén el riego y la ventilación, y revisa las hojas nuevas cada semana.",
-  "Tomate tizon temprano": "Coincide con tizón temprano. Lleva una muestra a tu agencia agraria antes de aplicar nada: el tratamiento depende de la etapa del cultivo.",
-  "Papa tizon tardio": "Coincide con tizón tardío, que avanza rápido con humedad alta. Separa las plantas afectadas y consulta a un técnico el mismo día.",
-  "Maiz roya comun": "Coincide con roya común. Revisa si hay pústulas en las hojas bajas y consulta el umbral de daño antes de fumigar.",
-  "Uva podredumbre negra": "Coincide con podredumbre negra. Retira los racimos afectados y consulta el manejo permitido en tu zona.",
+  "Papa sana": "No se ve enfermedad en la foto. Revisa las hojas bajas cada semana, sobre todo después de lluvias.",
+  "Papa tizón temprano": "Coincide con tizón temprano (manchas con anillos). Retira las hojas más afectadas y consulta a tu agencia agraria antes de aplicar nada.",
+  "Papa tizón tardío (rancha)": "Coincide con rancha, que avanza muy rápido con humedad alta. Separa las plantas afectadas y consulta a un técnico el mismo día.",
+  "Tomate sano": "No se ve enfermedad en la foto. Mantén el riego al pie de la planta y la buena ventilación.",
+  "Tomate tizón temprano": "Coincide con tizón temprano. Lleva una muestra a tu agencia agraria: el tratamiento depende de la etapa del cultivo.",
+  "Tomate tizón tardío": "Coincide con tizón tardío, que se propaga rápido con humedad. Separa las plantas afectadas y consulta a un técnico pronto.",
+  "Tomate septoriosis": "Coincide con septoriosis (manchas pequeñas con centro claro). Retira las hojas bajas afectadas y evita mojar el follaje.",
+  "Maíz sana": "No se ve enfermedad en la foto. Sigue revisando las hojas bajas durante la campaña.",
+  "Maíz roya común": "Coincide con roya común. Revisa si hay pústulas en las hojas bajas y consulta el umbral de daño antes de fumigar.",
+  "Maíz tizón foliar": "Coincide con tizón foliar (lesiones alargadas). Consulta a un técnico sobre variedades resistentes y manejo de rastrojo.",
+  "Maíz mancha gris": "Coincide con mancha gris. Favorecen la humedad y el rastrojo; consulta a un técnico antes de decidir un tratamiento.",
+};
+
+const NOMBRE_MODELO = {
+  logreg_mobilenet: "MobileNetV2 + regresión logística",
+  logreg_color_textura: "Color y textura + regresión logística",
+  rf_color_textura: "Color y textura + Random Forest (referencia, no desplegable)",
 };
 
 export default function Hojas() {
@@ -39,23 +51,22 @@ export default function Hojas() {
     finally { setCargando(false); }
   };
 
-  const esDemo = estado?.modo === "demo_heuristico";
+  const sinModelo = estado?.modo === "sin_modelo";
 
   return (
     <div className="pagina">
       <header className="cabeza">
         <h1>¿Qué le pasa a mi planta?</h1>
         <p className="proposito">
-          Sube una foto clara de una sola hoja. El sistema compara lo que ve con
-          5 enfermedades conocidas y te dice cuánto confía en el resultado.
+          Sube una foto clara de una sola hoja de papa, tomate o maíz. El sistema la
+          compara con 11 casos (hoja sana y enfermedades comunes) y te dice cuánto confía.
         </p>
       </header>
 
-      {esDemo && (
-        <Estado tipo="aviso" titulo="Modo demostración">
-          Todavía no hay modelo entrenado en este equipo (se genera con{" "}
-          <span className="mono">scripts/train_hojas.py</span>). El resultado es
-          orientativo y no debe usarse como diagnóstico.
+      {sinModelo && (
+        <Estado tipo="aviso" titulo="Falta el modelo">
+          Este equipo no tiene el modelo de hojas (se genera con{" "}
+          <span className="mono">scripts/train_hojas.py</span>).
         </Estado>
       )}
 
@@ -77,7 +88,8 @@ export default function Hojas() {
           <div style={{ flex: 1, minWidth: "240px" }}>
             {cargando && <p className="silencio">Analizando la imagen…</p>}
             {err && <Estado tipo="fallo" titulo="No se pudo analizar">{err}</Estado>}
-            {r && (
+            {r && !r.clase && <Estado tipo="aviso" titulo="Sin modelo">{r.advertencia}</Estado>}
+            {r?.clase && (
               <>
                 <div className="rotulo" style={{ color: "var(--tinta-3)", fontSize: "0.72rem", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 700 }}>
                   Resultado
@@ -89,9 +101,11 @@ export default function Hojas() {
                   Confianza {Math.round(r.confianza * 100)}%.
                   {r.es_confiable
                     ? " El modelo está seguro de esta categoría."
-                    : " Por debajo del 70% no lo tomamos como diagnóstico: consulta a un técnico."}
+                    : r.foto_atipica
+                      ? " Esta foto es muy distinta a las de entrenamiento (laboratorio), así que no la tomamos como diagnóstico: consulta a un técnico."
+                      : " Por debajo del 70% no lo tomamos como diagnóstico: consulta a un técnico."}
                 </p>
-                <p style={{ marginTop: "0.7rem" }}>{QUE_HACER[r.clase] || "Consulta a un técnico agrícola antes de tomar una decisión."}</p>
+                <p style={{ marginTop: "0.7rem" }}>{(r.es_confiable && QUE_HACER[r.clase]) || "Como el resultado no es confiable, no sigas ningún tratamiento por esta foto: lleva una muestra de la hoja a tu agencia agraria o consulta a un técnico."}</p>
                 <p className="silencio" style={{ marginTop: "0.6rem" }}>
                   Otras posibilidades: {r.top3.slice(1).map((t) => `${t.clase} (${Math.round(t.prob * 100)}%)`).join(" · ")}
                 </p>
@@ -106,30 +120,41 @@ export default function Hojas() {
         <ul style={{ margin: 0, paddingLeft: "1.1rem", color: "var(--tinta-2)" }}>
           <li><b>Confianza alta (70% o más):</b> la imagen se parece mucho a esa categoría en las fotos de entrenamiento.</li>
           <li><b>Confianza baja:</b> la foto no se parece lo suficiente a ninguna; puede ser otra enfermedad, una plaga o una foto con poca luz.</li>
-          <li>Las fotos de entrenamiento son de laboratorio. En campo, con fondo y luz reales, el acierto baja.</li>
+          <li>Las fotos de entrenamiento son de laboratorio. En campo, con fondo y luz reales, el acierto baja mucho{metricas?.campo ? ` (medido con fotos de campo: ${Math.round(metricas.campo[metricas.modelo].accuracy * 100)}% de aciertos)` : ""}.</li>
         </ul>
       </div>
 
-      {metricas && (
+      {metricas?.validacion_cruzada && (
         <details className="tecnico">
           <summary>Para el informe: métricas del modelo</summary>
           <div className="cuerpo">
             <p style={{ color: "var(--tinta-2)" }}>
-              Clasificador {metricas.modelo} entrenado con fotos reales de PlantVillage
-              (5 clases, 300 imágenes por clase, partición 80/20).
+              Transferencia de aprendizaje: MobileNetV2 (ImageNet, ONNX) congelada + regresión logística,
+              comparada con medidas de color y textura. Entrenamiento con PlantVillage (laboratorio,
+              {" "}{metricas.n_train} fotos); el modelo se elige por validación cruzada. La prueba de laboratorio
+              ({metricas.n_test} fotos) y la de campo con PlantDoc ({metricas.n_campo} fotos reales) solo se reportan.
             </p>
             <table className="datos">
-              <thead><tr><th style={{ textAlign: "left" }}>Indicador</th><th>Valor</th></tr></thead>
+              <thead><tr><th style={{ textAlign: "left" }}>Modelo</th><th>F1 validación cruzada</th><th>F1 laboratorio</th><th>Aciertos campo</th></tr></thead>
               <tbody>
-                <tr><td style={{ textAlign: "left" }}>Aciertos (accuracy)</td><td>{metricas.accuracy}</td></tr>
-                <tr><td style={{ textAlign: "left" }}>F1 macro</td><td>{metricas.f1_macro}</td></tr>
-                <tr><td style={{ textAlign: "left" }}>Casos con confianza ≥ 0.70</td><td>{Math.round(metricas.cobertura_umbral_070 * 100)}%</td></tr>
-                <tr><td style={{ textAlign: "left" }}>Entrenamiento / prueba</td><td>{metricas.n_train} / {metricas.n_test}</td></tr>
+                {Object.entries(NOMBRE_MODELO).map(([k, nombre]) => metricas.validacion_cruzada[k] && (
+                  <tr key={k} style={k === metricas.modelo ? { fontWeight: 600 } : undefined}>
+                    <td style={{ textAlign: "left" }}>{nombre}{k === metricas.modelo ? " (usado)" : ""}</td>
+                    <td>{metricas.validacion_cruzada[k].f1_media}</td>
+                    <td>{metricas.prueba_laboratorio[k].f1_macro}</td>
+                    <td>{metricas.campo[k].accuracy}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
             <p style={{ fontSize: "0.85rem", color: "var(--tinta-3)", marginBottom: 0 }}>
-              Clases: {metricas.clases.join(" · ")}. Matriz de confusión en{" "}
-              <span className="mono">models/hojas_sklearn.json</span>.
+              En campo, con el modelo usado: {Math.round(metricas.campo[metricas.modelo].cobertura_umbral * 100)}% de las fotos
+              superan el umbral de 70%, y entre esas acierta {metricas.campo[metricas.modelo].accuracy_confiables === null ? "—" : `${Math.round(metricas.campo[metricas.modelo].accuracy_confiables * 100)}%`}.
+              Con la regla final (confianza ≥ 70% y foto no atípica) en campo solo
+              {" "}{Math.round(metricas.campo_regla_final.confiables * 100)}% de las fotos se dan como confiables
+              (en laboratorio, {Math.round(metricas.laboratorio_regla_final.confiables * 100)}%, con
+              {" "}{Math.round(metricas.laboratorio_regla_final.accuracy_confiables * 100)}% de aciertos).
+              PlantDoc no tiene papa sana ni maíz sano. Detalle en <span className="mono">models/hojas.json</span>.
             </p>
           </div>
         </details>

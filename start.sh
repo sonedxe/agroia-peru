@@ -12,6 +12,6 @@ pip install --no-cache-dir -q -r requirements.txt
 [ -f models/rf_cultivo.pkl ] || python scripts/train_cultivo.py
 [ -f models/precios_papa.json ] || python scripts/train_precios.py
 [ -f models/grupos.json ] || python scripts/train_grupos.py
-[ -f models/hojas_sklearn.pkl ] || python scripts/train_hojas.py
+[ -f models/hojas_cabeza.npz ] || python scripts/train_hojas.py
 (.venv/bin/python -m uvicorn backend.main:app --port 8000 &)
 (cd frontend && npm install --no-audit --no-fund && npm run dev -- --port 5173)

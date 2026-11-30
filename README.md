@@ -22,7 +22,7 @@ agroia-peru/
 │   ├── cultivo.py          # Módulo 1: predicción (LogReg vs RF vs HistGB) — entrenar/predecir/evaluar
 │   ├── precios.py          # Módulo 2: series temporales (baseline, SARIMA, Holt-Winters)
 │   ├── grupos.py           # Módulo 4: clustering (K-Means vs jerárquico sobre medidas de precio + PCA)
-│   ├── hojas.py            # Módulo 3: imágenes (sklearn real; h5 opcional; demo solo fallback)
+│   ├── hojas.py            # Módulo 3: imágenes (MobileNetV2 ONNX + regresión logística, sin pickle)
 │   ├── resumen.py          # Módulo 5: resumen (TextRank extractivo + ROUGE-1)
 │   └── utils.py
 ├── scripts/
@@ -32,7 +32,8 @@ agroia-peru/
 │   ├── train_cultivo.py
 │   ├── train_precios.py
 │   ├── train_grupos.py
-│   ├── train_hojas.py       # clasificador real (PlantVillage vía Hugging Face)
+│   ├── train_hojas.py       # entrena con PlantVillage y mide en campo con PlantDoc
+│   ├── preparar_mobilenet.py # prepara el extractor MobileNetV2 (ONNX, SHA-256 verificado)
 │   └── smoke.py             # 13 pruebas API → docs/evidencia_smoke.json
 ├── data/                   # CSVs, PDFs, imágenes (no versionar datasets grandes)
 ├── models/                 # métricas .json versionadas; los .pkl se generan localmente (no se versionan)
@@ -69,11 +70,9 @@ uvicorn backend.main:app --reload --port 8000   # http://localhost:8000/docs
 cd frontend && npm install && npm run dev       # http://localhost:5173
 ```
 
-> **Módulo de imágenes:** el entrenamiento real (MobileNetV2) requiere el dataset
-> PlantVillage (ver `docs/informe-tecnico.md`, sección Datos) y corre en Google Colab
-> con GPU. La app funciona sin el `.h5`: usa un clasificador heurístico marcado
-> explícitamente como DEMO hasta que se coloque `models/mobilenet_hojas.h5`.
-> Ver `src/hojas.py` y el notebook de referencia descrito en el informe.
+> **Módulo de imágenes:** el modelo ya viene en el repositorio (`models/mobilenetv2_features.onnx`
+> + `models/hojas_cabeza.npz`, sin pickle) y funciona sin internet ni GPU. Para reentrenarlo:
+> `python scripts/train_hojas.py` (descarga PlantVillage y PlantDoc).
 
 ## Fuentes de datos (verificar antes de comprometer en el informe final)
 
@@ -81,7 +80,7 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 |---|---|---|
 | Predicción | Crop Recommendation dataset (Figshare/Kaggle, CC BY 4.0, origen India — va como limitación) | **Real**: `data/cultivo_recomendacion.csv`, 2200 filas |
 | Series + Clustering | Precios mayoristas MIDAGRI (SISAP) | **Real**: `data/precios_midagri.csv`, 22 productos, 2010–2026 (hasta octubre) |
-| Imágenes | PlantVillage (GitHub/Kaggle, fotos de laboratorio — limitación declarada) | Pendiente de descarga; subset 3–5 cultivos |
+| Imágenes | PlantVillage (laboratorio, CC0) + PlantDoc (campo, CC BY 4.0) | **Real**: 11 clases de papa, tomate y maíz; prueba de campo |
 | Resumen | Boletines MIDAGRI / INIA en PDF | Ejemplo en `data/boletin_midagri_ejemplo.txt` |
 
 ## Métricas (resumen)
@@ -90,7 +89,7 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 |---|---|---|
 | Predicción | LogReg vs Random Forest vs HistGB (validación cruzada) | F1 en CV y en prueba aparte, calibración (ECE), importancia por permutación |
 | Series | Baseline vs SARIMA (orden por AIC) vs Holt-Winters | MAE, RMSE, MAPE walk-forward + intervalo de confianza |
-| Imágenes | MobileNetV2 (transfer learning) | Accuracy, matriz de confusión, umbral de confianza 0.70 |
+| Imágenes | MobileNetV2 congelada (ONNX) + regresión logística | F1 en CV y laboratorio, aciertos en campo, regla de confianza + foto atípica |
 | Clustering | K-Means vs jerárquico (Ward), k=2..6 por silhouette + PCA | Silhouette, método del codo, interpretación de grupos |
 | Resumen | TextRank extractivo (+ mT5 opcional) | ROUGE-1 en 3–5 documentos + revisión manual |
 

@@ -46,13 +46,15 @@ y gráficos.
 3. El gráfico de puntos muestra qué productos se comportan parecido.
 
 ### Paso 4 — Hojas: ¿mi planta está enferma? 🍃
-1. Ve a **Hojas** y sube una foto nítida de **una sola hoja** (JPG/PNG, con luz natural).
-2. Lee el resultado: enfermedad probable + confianza.
-3. **Regla de oro:** si la confianza es menor a 70%, la app responde
+1. Ve a **Hojas** y sube una foto nítida de **una sola hoja** de papa, tomate o maíz
+   (JPG/PNG, con luz natural).
+2. Lee el resultado: enfermedad probable (o "sana") + confianza + otras posibilidades.
+3. **Regla de oro:** el resultado solo se da como confiable si la confianza es de 70%
+   o más **y** la foto se parece a las de entrenamiento. Si no, la app responde
    *“no estoy seguro, consulta a un técnico”*. Nunca apliques agroquímicos solo
    con este resultado.
-4. En el avance, esta sección funciona en **MODO DEMO** (etiquetado en pantalla)
-   hasta entrenar el modelo real — sirve para mostrar el flujo completo.
+4. El modelo se entrenó con fotos de laboratorio: con fotos de campo acierta mucho
+   menos (alrededor de 3 de cada 10), por eso es una alerta temprana, no un diagnóstico.
 
 ### Paso 5 — Resumen: ¿qué dice el boletín? 📝
 1. Ve a **Resumen** y elige: pegar texto, subir PDF o usar el ejemplo MIDAGRI.

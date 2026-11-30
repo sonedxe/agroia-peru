@@ -100,7 +100,8 @@ def salud():
         },
         "productos_con_serie": PRODUCTOS_CON_SERIE,
         "fuente_datos": "precios: reales MIDAGRI SISAP 2010-01..2026-10; imágenes: "
-                        "PlantVillage; cultivo: Crop Recommendation (real, India) (ver informe §4)",
+                        "PlantVillage (lab) + PlantDoc (campo); cultivo: Crop Recommendation (real, India) "
+                        "(ver informe §4)",
         "version": VERSION,
         "clases_hojas": M_hojas.CLASES,
         "grupos_tabla": grupos_tabla,
@@ -248,12 +249,12 @@ def hojas_estado():
     return {"modo": M_hojas.modo_activo(),
             "clases": M_hojas.CLASES,
             "umbral": M_hojas.UMBRAL_CONFIANZA,
-            "metricas_disponibles": (MODELS / "hojas_sklearn.json").exists()}
+            "metricas_disponibles": M_hojas.METRICAS.exists()}
 
 
 @app.get("/api/hojas/metricas")
 def hojas_metricas():
-    return _json("hojas_sklearn.json")
+    return _json(M_hojas.METRICAS.name)
 
 
 # ---------- F6 resumen ----------

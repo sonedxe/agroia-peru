@@ -10,7 +10,7 @@ genera con `scripts/smoke.py` → `docs/evidencia_smoke.json` (13/13 en verde).
 | Interfaz gráfica | Frontend React (6 rutas) + API FastAPI con Swagger | http://localhost:5173 · http://localhost:8000/docs |
 | Predicción, problema real | Datos reales (Crop Recommendation); 3 modelos por validación cruzada, prueba aparte (RF F1 0.9932), calibración y aviso fuera de rango; `smoke: cultivo.predecir` | `src/cultivo.py`, `models/rf_cultivo.json` |
 | Series temporales, problema real | Precios reales MIDAGRI; baseline vs SARIMA vs Holt-Winters (walk-forward) + IC95%; `smoke: precios.*` | `src/precios.py`, `models/precios_*.json` |
-| Clasificación de imágenes, problema real | RF 0.99 / F1 0.99 en 5 clases PlantVillage reales; `smoke: hojas.*`, `modo: sklearn_real` | `src/hojas.py`, `scripts/train_hojas.py`, `models/hojas_sklearn.json` |
+| Clasificación de imágenes, problema real | Transferencia de aprendizaje (MobileNetV2 ONNX) en 11 clases de papa, tomate y maíz; laboratorio F1 0.9345, campo (PlantDoc) 0.3106; regla de foto atípica; `smoke: hojas.*`, `modo: mobilenet_onnx` | `src/hojas.py`, `scripts/train_hojas.py`, `models/hojas.json` |
 | Clustering, problema real | 22 productos reales; K-Means vs jerárquico, k por silhouette (0.4283), codo; `smoke: grupos` | `src/grupos.py`, `models/grupos.json` |
 | Resumen de texto | TextRank + ROUGE-1; `smoke: resumen.*` | `src/resumen.py` |
 
