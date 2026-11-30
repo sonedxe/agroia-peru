@@ -63,6 +63,17 @@ class SinCoordenadasTest(unittest.TestCase):
         self.assertEqual(t["ubigeo"].tolist(), ["010101"])
 
 
+class SinClimaTest(unittest.TestCase):
+    def test_districts_without_climate_are_dropped_and_columns_kept(self):
+        def sin_clima_en_costa(lat, lon):
+            v = muestreador(lat, lon)
+            return {k: (float("nan") if lat > -10 else x) for k, x in v.items()}
+        t = dcp.construir_tabla(ENA, UBIGEO, sin_clima_en_costa)
+        self.assertEqual(t["ubigeo"].tolist(), ["010101"])
+        self.assertEqual(list(t.columns), list(dcp.construir_tabla(ENA, UBIGEO, muestreador).columns))
+        self.assertEqual(list(t.index), [0])
+
+
 class MuestreoTest(unittest.TestCase):
     def test_global_grid_pixel_lookup(self):
         grilla = np.arange(18 * 36, dtype=np.float32).reshape(18, 36)  # 10-degree global grid
@@ -72,6 +83,7 @@ class MuestreoTest(unittest.TestCase):
     def test_nodata_pixel_takes_nearest_valid_neighbour(self):
         grilla = np.full((18, 36), 5.0, dtype=np.float32)
         grilla[0, 0] = -3.4e38  # WorldClim nodata (e.g. a sea cell)
+        grilla[1, 0] = -3.4e38  # so (0, 1) is the only valid cell at distance 1 (no tie)
         grilla[0, 1] = 7.0
         self.assertEqual(dcp.valor_en(grilla, lat=85.0, lon=-175.0), 7.0)
         self.assertTrue(np.isnan(dcp.valor_en(np.full((18, 36), -3.4e38, dtype=np.float32), 0.0, 0.0)))
