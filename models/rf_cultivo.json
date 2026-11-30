@@ -31,10 +31,11 @@
   },
   "modelo": "random_forest",
   "calibracion": {
-    "ece_sin_calibrar": 0.0398,
-    "ece_calibrado": 0.0675,
+    "ece_cv_sin_calibrar": 0.046,
+    "ece_cv_calibrado": 0.0538,
     "usa_calibracion": false,
-    "metodo": "sigmoid"
+    "metodo": "sigmoid",
+    "ece_prueba": 0.0398
   },
   "clases": [
     "apple",

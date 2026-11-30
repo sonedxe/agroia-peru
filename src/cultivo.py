@@ -7,8 +7,9 @@ Evaluación honesta:
   1. Se separa un 20% de prueba estratificado que no se usa para elegir nada.
   2. Con el 80% restante, validación cruzada estratificada compara regresión
      logística, Random Forest y HistGradientBoosting; se elige el de mayor F1 macro.
-  3. Se mide la calibración de la confianza (ECE) en la prueba y se usa la versión
-     calibrada (sigmoid) solo si reduce el error, porque la app usa umbrales 0.50/0.70.
+  3. Se mide la calibración de la confianza (ECE) con predicciones fuera de pliegue
+     del entrenamiento y se usa la versión calibrada (sigmoid) solo si reduce el
+     error, porque la app usa umbrales 0.50/0.70. La prueba solo se usa para reportar.
 Se guardan los rangos de entrenamiento para avisar cuando una entrada está fuera.
 Interfaz: entrenar() / predecir() / evaluar().
 """
@@ -26,7 +27,8 @@ from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassif
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
-from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
+from sklearn.model_selection import (StratifiedKFold, cross_val_predict, cross_val_score,
+                                     train_test_split)
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -90,21 +92,30 @@ def entrenar(csv_path: str | Path, destino: str | Path, test_size: float = 0.2,
     elegido = max(metricas["validacion_cruzada"]["modelos"],
                   key=lambda k: metricas["validacion_cruzada"]["modelos"][k]["f1_media"])
 
-    base = ajustados[elegido]
-    calibrado = CalibratedClassifierCV(clone(candidatos[elegido]), method="sigmoid",
-                                       cv=cv).fit(Xtr, ytr)
-    ece_sin = ece(yte, base.predict_proba(Xte), base.classes_)
-    ece_con = ece(yte, calibrado.predict_proba(Xte), calibrado.classes_)
-    usa_cal = ece_con < ece_sin
-    final = calibrado if usa_cal else base
+    # Calibration decision on out-of-fold training predictions (test stays untouched).
+    clases_cv = sorted(ytr.unique().tolist())
+    cal_interno = StratifiedKFold(n_splits=3, shuffle=True, random_state=random_state)
+    oof_sin = cross_val_predict(clone(candidatos[elegido]), Xtr, ytr, cv=cv,
+                                method="predict_proba", n_jobs=-1)
+    oof_con = cross_val_predict(CalibratedClassifierCV(clone(candidatos[elegido]), method="sigmoid",
+                                                       cv=cal_interno),
+                                Xtr, ytr, cv=cv, method="predict_proba", n_jobs=-1)
+    ece_cv_sin = ece(ytr, oof_sin, clases_cv)
+    ece_cv_con = ece(ytr, oof_con, clases_cv)
+    usa_cal = ece_cv_con < ece_cv_sin
+    final = (CalibratedClassifierCV(clone(candidatos[elegido]), method="sigmoid", cv=cal_interno)
+             .fit(Xtr, ytr) if usa_cal else ajustados[elegido])
+    ece_prueba = ece(yte, final.predict_proba(Xte), final.classes_)
 
     clases = sorted(y.unique().tolist())
     imp = permutation_importance(final, Xte, yte, scoring="f1_macro", n_repeats=5,
                                  random_state=random_state, n_jobs=-1)
     metricas.update({
         "modelo": elegido,
-        "calibracion": {"ece_sin_calibrar": round(ece_sin, 4), "ece_calibrado": round(ece_con, 4),
-                        "usa_calibracion": bool(usa_cal), "metodo": "sigmoid"},
+        "calibracion": {"ece_cv_sin_calibrar": round(ece_cv_sin, 4),
+                        "ece_cv_calibrado": round(ece_cv_con, 4),
+                        "usa_calibracion": bool(usa_cal), "metodo": "sigmoid",
+                        "ece_prueba": round(ece_prueba, 4)},
         "clases": clases,
         "n_train": int(len(Xtr)), "n_test": int(len(Xte)),
         "matriz_confusion": confusion_matrix(yte, final.predict(Xte), labels=clases).tolist(),

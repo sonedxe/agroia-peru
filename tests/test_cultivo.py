@@ -43,9 +43,11 @@ class EntrenarTest(unittest.TestCase):
             self.assertEqual(set(self.m[k]), {"accuracy", "f1_macro"})
             self.assertGreater(self.m[k]["accuracy"], 0.9)
 
-    def test_calibration_choice_follows_lower_expected_calibration_error(self):
+    def test_calibration_is_chosen_on_training_cross_validation_not_on_test(self):
         c = self.m["calibracion"]
-        self.assertEqual(c["usa_calibracion"], c["ece_calibrado"] < c["ece_sin_calibrar"])
+        self.assertEqual(c["usa_calibracion"], c["ece_cv_calibrado"] < c["ece_cv_sin_calibrar"])
+        self.assertIn("ece_prueba", c)  # test ECE is only reported
+        self.assertNotIn("ece_calibrado", c)
 
     def test_training_ranges_are_recorded(self):
         df = pd.read_csv(CSV)

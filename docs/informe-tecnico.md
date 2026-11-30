@@ -77,8 +77,9 @@ de 5 pliegues compara tres modelos y se elige el de mayor F1 macro.
 | HistGradientBoosting | 0.9921 ± 0.0042 | 0.9886 | 0.9887 |
 
 **Calibración:** la app usa umbrales de confianza (0.50 y 0.70), así que se mide el
-error de calibración (ECE) en la prueba: 0.0398 sin calibrar y 0.0675 con
-calibración sigmoid; como calibrar no mejora, se usa el modelo sin calibrar.
+error de calibración (ECE) con predicciones fuera de pliegue del entrenamiento:
+0.046 sin calibrar y 0.0538 con calibración sigmoid; como calibrar no mejora, se usa el modelo sin calibrar.
+La prueba no interviene en la decisión: solo se reporta su ECE (0.0398).
 **Importancia por permutación (F1):** humidity 0.3091, N 0.1995, rainfall 0.1783, K 0.1595, P 0.1114, ph 0.0087, temperature 0.0059.
 
 **Entradas fuera de rango:** se guardan los rangos de entrenamiento y la app avisa
@@ -269,8 +270,7 @@ bash start.sh
 python scripts/train_cultivo.py     # Random Forest, F1 prueba 0.9932 (§3.1)
 python scripts/train_precios.py     # tabla de §3.2
 python scripts/train_grupos.py      # silhouette 0.4283 (§3.4)
-python scripts/train_hojas.py       # §3.3
-python scripts/train_hojas.py       # RF 0.99 / F1 0.99 (5 clases reales)
+python scripts/train_hojas.py       # RF 0.99 / F1 0.99 (5 clases reales, §3.3)
 ./.venv/bin/python scripts/smoke.py # 13/13 endpoints en verde
 ```
 

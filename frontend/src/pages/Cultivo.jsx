@@ -155,7 +155,13 @@ export default function Cultivo() {
         </section>
       )}
 
-      {m && (
+      {m && !m.validacion_cruzada && (
+        <p className="silencio">
+          Las métricas guardadas son de un entrenamiento anterior: vuelve a correr
+          {" "}<span className="mono">python scripts/train_cultivo.py</span>.
+        </p>
+      )}
+      {m?.validacion_cruzada && (
         <details className="tecnico">
           <summary>Para el informe: métricas del modelo</summary>
           <div className="cuerpo">
@@ -177,8 +183,9 @@ export default function Cultivo() {
               </tbody>
             </table>
             <p style={{ fontSize: "0.85rem", color: "var(--tinta-3)", marginBottom: 0 }}>
-              Calibración de la confianza (ECE, menor es mejor): {m.calibracion.ece_sin_calibrar} sin calibrar ·
-              {" "}{m.calibracion.ece_calibrado} calibrada → {m.calibracion.usa_calibracion ? "se usa la calibrada" : "se usa sin calibrar"}.
+              Calibración de la confianza (ECE en validación cruzada, menor es mejor):
+              {" "}{m.calibracion.ece_cv_sin_calibrar} sin calibrar · {m.calibracion.ece_cv_calibrado} calibrada →
+              {" "}{m.calibracion.usa_calibracion ? "se usa la calibrada" : "se usa sin calibrar"} (ECE en prueba {m.calibracion.ece_prueba}).
               Variables que más pesan: {Object.entries(m.importancia_variables).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, x]) => `${NOMBRE_VARIABLE[k] || k} ${x}`).join(", ")}.
               Matriz completa en <span className="mono">models/rf_cultivo.json</span>.
             </p>
