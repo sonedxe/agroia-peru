@@ -206,6 +206,21 @@ try {
   await page.waitForSelector(".recharts-scatter-symbol text");
   const nGruposDesk = await solapes(".recharts-scatter-symbol text");
   ok("escritorio: nombres del mapa de grupos sin superponerse", nGruposDesk === 0, `${nGruposDesk} solapes`);
+  // 9. Step bar fits without its own scrollbar at every common width (with a crop chosen)
+  const recortes = [];
+  for (const ancho of [390, 600, 768, 900, 960, 1000, 1024, 1280]) {
+    await page.setViewportSize({ width: ancho, height: 800 });
+    await page.goto(`${WEB}/resumen`, { waitUntil: "networkidle" });
+    const r = await page.evaluate(() => {
+      const ol = document.querySelector(".pasos");
+      const chip = document.querySelector(".chip-cultivo")?.getBoundingClientRect();
+      const ultimo = [...ol.querySelectorAll("a")].pop().getBoundingClientRect();
+      return { scroll: ol.scrollWidth - ol.clientWidth, choca: chip ? ultimo.right > chip.left && ultimo.top < chip.bottom && chip.top < ultimo.bottom : false };
+    });
+    if (r.scroll > 1 || r.choca) recortes.push(`${ancho}px`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  ok("barra de pasos entra completa en 390–1280 px", recortes.length === 0, recortes.join(" "));
   ok("celular: ninguna pantalla se desborda a lo ancho", anchos.every(([, w]) => w <= 390), anchos.map(([r, w]) => `${r}=${w}`).join(" "));
   // 6. Grupos: three risk groups from real prices, technical details
   await page.goto(`${WEB}/grupos`, { waitUntil: "networkidle" });

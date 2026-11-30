@@ -373,13 +373,18 @@ ul.frase li { margin-bottom: 0.3rem; }
 .tip .t { font-weight: 700; margin-bottom: 0.15rem; color: #fff; }
 
 /* ============ Responsive ============ */
-@media (max-width: 860px) {
+/* Below ~1000px the logo, five steps and the crop chip no longer fit in one row:
+   the step bar moves to its own row. */
+@media (max-width: 1000px) {
   .barra-int { flex-wrap: wrap; gap: 0.6rem; padding: 0.5rem 1rem; }
   .barra-int > nav { order: 3; width: 100%; margin: 0; }
   .pasos { padding-bottom: 0.3rem; }
   .pasos a { font-size: 0.8rem; padding: 0.35rem 0.45rem; }
   .pasos li + li::before { width: 8px; }
   .chip-cultivo { margin-left: auto; }
+}
+
+@media (max-width: 860px) {
   main { padding: 1.4rem 1rem 3rem; }
   .grid2, .grid3, .grid4, .registro { grid-template-columns: 1fr; }
   .registro > div { padding: 0.4rem 0; }
