@@ -4,7 +4,7 @@
 
 ## Hilo conductor: el cultivo
 
-1. El usuario ingresa condiciones de su terreno → el sistema **recomienda un cultivo** (Random Forest elegido por validación cruzada entre 3 modelos).
+1. El usuario ingresa condiciones de su terreno → el sistema **recomienda cultivos** según su distrito o sus condiciones (datos reales del Perú: INEI ENA 2019 + WorldClim).
 2. Ve el **pronóstico de precio** mayorista de ese cultivo (baseline estacional vs SARIMA vs Holt-Winters, gana el de menor error).
 3. Consulta **a qué grupo pertenece** el producto según comportamiento de su precio — riesgo y estacionalidad (K-Means vs jerárquico, k por silhouette, PCA).
 4. Sube una **foto de una hoja** para detectar enfermedades (MobileNetV2, transferencia de aprendizaje).
@@ -19,7 +19,7 @@ agroia-peru/
 │   └── src/pages/              # Inicio | Cultivo | Precios | Grupos | Hojas | Resumen
 ├── requirements.txt            # backend + entrenamiento (versiones fijadas)
 ├── src/
-│   ├── cultivo.py          # Módulo 1: predicción (LogReg vs RF vs HistGB) — entrenar/predecir/evaluar
+│   ├── cultivo.py          # Módulo 1: predicción (cultivos principales por distrito, Random Forest multi-etiqueta)
 │   ├── precios.py          # Módulo 2: series temporales (baseline, SARIMA, Holt-Winters)
 │   ├── grupos.py           # Módulo 4: clustering (K-Means vs jerárquico sobre medidas de precio + PCA)
 │   ├── hojas.py            # Módulo 3: imágenes (MobileNetV2 ONNX + regresión logística, sin pickle)
@@ -27,7 +27,7 @@ agroia-peru/
 │   └── utils.py
 ├── scripts/
 │   ├── make_demo_data.py   # Escribe el boletín de ejemplo (no toca datos reales)
-│   ├── descargar_cultivo.py # Descarga el Crop Recommendation dataset (SHA-256 verificado)
+│   ├── descargar_cultivo_peru.py # Arma la tabla de distritos (INEI ENA 2019 + WorldClim)
 │   ├── descargar_precios.py # Descarga precios reales de MIDAGRI (SISAP)
 │   ├── train_cultivo.py
 │   ├── train_precios.py
@@ -55,7 +55,7 @@ pip install -r requirements.txt
 
 # 1. Datos: los datos reales ya vienen en data/ (precios MIDAGRI y cultivos).
 #    Para volver a descargarlos: python scripts/descargar_precios.py
-#                                python scripts/descargar_cultivo.py
+#                                python scripts/descargar_cultivo_peru.py
 
 # 2. Entrenar módulos tabulares + series + clustering (rápido, sin GPU)
 python scripts/train_cultivo.py
@@ -78,7 +78,7 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 
 | Módulo | Fuente | Estado |
 |---|---|---|
-| Predicción | Crop Recommendation dataset (Figshare/Kaggle, CC BY 4.0, origen India — va como limitación) | **Real**: `data/cultivo_recomendacion.csv`, 2200 filas |
+| Predicción | INEI Encuesta Nacional Agropecuaria 2019 + WorldClim 2.1 + ubigeo | **Real (Perú)**: `data/cultivo_peru_distritos.csv`, 1076 distritos |
 | Series + Clustering | Precios mayoristas MIDAGRI (SISAP) | **Real**: `data/precios_midagri.csv`, 22 productos, 2010–2026 (hasta octubre) |
 | Imágenes | PlantVillage (laboratorio, CC0) + PlantDoc (campo, CC BY 4.0) | **Real**: 11 clases de papa, tomate y maíz; prueba de campo |
 | Resumen | Boletines MIDAGRI / INIA en PDF | Ejemplo en `data/boletin_midagri_ejemplo.txt` |
@@ -87,7 +87,7 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 
 | Módulo | Técnica | Evaluación |
 |---|---|---|
-| Predicción | LogReg vs Random Forest vs HistGB (validación cruzada) | F1 en CV y en prueba aparte, calibración (ECE), importancia por permutación |
+| Predicción | Random Forest multi-etiqueta vs logística vs referencias | Acierto top-3 y PR-AUC con validación agrupada por departamento + departamentos de prueba |
 | Series | Baseline vs SARIMA (orden por AIC) vs Holt-Winters | MAE, RMSE, MAPE walk-forward + intervalo de confianza |
 | Imágenes | MobileNetV2 congelada (ONNX) + regresión logística | F1 en CV y laboratorio, aciertos en campo, regla de confianza + foto atípica |
 | Clustering | K-Means vs jerárquico (Ward), k=2..6 por silhouette + PCA | Silhouette, método del codo, interpretación de grupos |

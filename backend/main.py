@@ -12,6 +12,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from typing import Literal
+
 from pydantic import BaseModel, Field
 from PIL import Image
 
@@ -57,13 +59,13 @@ def _json(nombre: str):
 
 # ---------- esquemas ----------
 class CultivoIn(BaseModel):
-    N: float = Field(80, ge=0, le=200)
-    P: float = Field(45, ge=0, le=200)
-    K: float = Field(45, ge=0, le=250)
-    temperature: float = Field(24, ge=0, le=45)
-    humidity: float = Field(75, ge=0, le=100)
-    ph: float = Field(6.5, ge=3, le=10)
-    rainfall: float = Field(180, ge=0, le=1000)
+    """Either a district (ubigeo) or the manual conditions of a place."""
+    ubigeo: str | None = Field(None, pattern=r"^\d{6}$")
+    altitud: float | None = Field(None, ge=0, le=7000)
+    temp_media: float | None = Field(None, ge=-20, le=40)
+    lluvia_anual: float | None = Field(None, ge=0, le=12000)
+    riego: bool = False
+    region_natural: Literal["costa", "sierra", "selva"] | None = None
 
 
 class PronosticoIn(BaseModel):
@@ -100,8 +102,8 @@ def salud():
         },
         "productos_con_serie": PRODUCTOS_CON_SERIE,
         "fuente_datos": "precios: reales MIDAGRI SISAP 2010-01..2026-10; imágenes: "
-                        "PlantVillage (lab) + PlantDoc (campo); cultivo: Crop Recommendation (real, India) "
-                        "(ver informe §4)",
+                        "PlantVillage (lab) + PlantDoc (campo); cultivo: INEI ENA 2019 + WorldClim "
+                        "(distritos del Perú) (ver informe §4)",
         "version": VERSION,
         "clases_hojas": M_hojas.CLASES,
         "grupos_tabla": grupos_tabla,
@@ -113,7 +115,13 @@ def salud():
 def cultivo_predecir(d: CultivoIn):
     if not CULTIVO_MODEL.exists():
         raise HTTPException(404, "Modelo de cultivo no entrenado")
-    r = M_cultivo.predecir(d.model_dump(), CULTIVO_MODEL)
+    entrada = d.model_dump()
+    if not d.ubigeo and None in (d.altitud, d.temp_media, d.lluvia_anual, d.region_natural):
+        raise HTTPException(422, "Envía un ubigeo, o altitud, temp_media, lluvia_anual y region_natural")
+    try:
+        r = M_cultivo.predecir(entrada, CULTIVO_MODEL)
+    except ValueError as e:
+        raise HTTPException(404 if d.ubigeo else 422, str(e)) from e
     ranking = r.pop("ranking")
     prod = cultivo_a_producto(r["cultivo"])
     r["producto_serie"] = prod if prod in PRODUCTOS_CON_SERIE else None
@@ -125,7 +133,13 @@ def cultivo_predecir(d: CultivoIn):
 
 @app.get("/api/cultivo/metricas")
 def cultivo_metricas():
-    return _json("rf_cultivo.json")
+    return _json(CULTIVO_MODEL.with_suffix(".json").name)
+
+
+@app.get("/api/cultivo/distritos")
+def cultivo_distritos():
+    """Districts with data (ENA 2019), for the department > province > district selectors."""
+    return M_cultivo.listar_distritos()
 
 
 # ---------- F3 precios ----------

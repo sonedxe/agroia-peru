@@ -1,73 +1,86 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ChartLine, Wheat } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, ChartLine, MapPin, SlidersHorizontal, Wheat } from "lucide-react";
 import { api } from "../lib/api";
 import { useFlujo } from "../flujoContexto";
 import { VLink } from "../lib/Nav";
 import Estado from "../lib/Estado";
 
-// Defaults: a typical rice field profile (a Peruvian crop with Lima wholesale prices).
-const DEF = { N: 90, P: 42, K: 43, temperature: 21, humidity: 82, ph: 6.5, rainfall: 200 };
-const AYUDA = {
-  N: "Nitrógeno del suelo (kg/ha / 200 máx.)",
-  P: "Fósforo del suelo (kg/ha / 200 máx.)",
-  K: "Potasio del suelo (kg/ha / 250 máx.)",
-  temperature: "Temperatura media anual (°C)",
-  humidity: "Humedad relativa promedio (%)",
-  ph: "Acidez del suelo (3 a 10)",
-  rainfall: "Lluvia en mm (en los datos de entrenamiento va de 20 a 300 mm; no es lluvia anual)",
-};
+// Default district for the demo: Puno, Puno, Puno (papa and quinua; papa has Lima prices).
+const DISTRITO_DEFECTO = "210101";
+const MANUAL_DEF = { altitud: 3800, temp_media: 8, lluvia_anual: 700, region_natural: "sierra", riego: false };
+const MANUAL_MIN = { altitud: 0, temp_media: -20, lluvia_anual: 0 };
+const MANUAL_MAX = { altitud: 7000, temp_media: 40, lluvia_anual: 12000 };
 const NOMBRE_VARIABLE = {
-  N: "nitrógeno", P: "fósforo", K: "potasio", temperature: "temperatura",
-  humidity: "humedad", ph: "pH", rainfall: "lluvia",
+  altitud: "altitud", temp_media: "temperatura media", temp_max_calido: "temperatura máxima",
+  temp_min_frio: "temperatura mínima", lluvia_anual: "lluvia anual", lluvia_mes_seco: "lluvia del mes seco",
+  estacionalidad_lluvia: "estacionalidad de la lluvia", riego_pct: "riego", costa: "costa", sierra: "sierra", selva: "selva",
 };
 const NOMBRE_MODELO = {
-  random_forest: "Random Forest",
-  hist_gradient_boosting: "HistGradientBoosting",
-  logistic_regression: "Regresión logística",
+  bosque_distrito: "Random Forest · por distrito",
+  logistica_distrito: "Regresión logística · por distrito",
+  bosque_manual: "Random Forest · condiciones a mano",
+  logistica_manual: "Regresión logística · condiciones a mano",
+  frecuencia_region: "Referencia: lo más común en tu región natural",
+  frecuencia_global: "Referencia: lo más común en todo el Perú",
 };
-const MIN = { N: 0, P: 0, K: 0, temperature: 0, humidity: 0, ph: 3, rainfall: 0 };
-const MAX = { N: 200, P: 200, K: 250, temperature: 45, humidity: 100, ph: 10, rainfall: 1000 };
+const pct = (x) => `${Math.round(x * 100)}%`;
 
 export default function Cultivo() {
-  const [v, setV] = useState(DEF);
-  const [tocado, setTocado] = useState({});
+  const [modo, setModo] = useState("distrito");
+  const [distritos, setDistritos] = useState([]);
+  const [sel, setSel] = useState({ dep: "", prov: "", ubigeo: DISTRITO_DEFECTO });
+  const [man, setMan] = useState(MANUAL_DEF);
   const [r, setR] = useState(null);
   const [m, setM] = useState(null);
   const [err, setErr] = useState("");
   const [cargando, setCargando] = useState(false);
   const { setCultivo } = useFlujo();
-  const formRef = useRef(null);
   const respRef = useRef(null);
 
-  useEffect(() => { api.cultivoMetricas().then(setM).catch(() => {}); }, []);
+  useEffect(() => {
+    api.cultivoMetricas().then(setM).catch(() => {});
+    api.cultivoDistritos().then((d) => {
+      setDistritos(d);
+      const def = d.find((x) => x.ubigeo === DISTRITO_DEFECTO);
+      if (def) setSel({ dep: def.departamento, prov: def.provincia, ubigeo: def.ubigeo });
+    }).catch((e) => setErr(e.message));
+  }, []);
 
-  const invalido = (k) => tocado[k] && (v[k] === "" || isNaN(v[k]) || v[k] < MIN[k] || v[k] > MAX[k]);
+  const deps = useMemo(() => [...new Set(distritos.map((d) => d.departamento))], [distritos]);
+  const provs = useMemo(() => [...new Set(distritos.filter((d) => d.departamento === sel.dep).map((d) => d.provincia))], [distritos, sel.dep]);
+  const dists = useMemo(() => distritos.filter((d) => d.departamento === sel.dep && d.provincia === sel.prov), [distritos, sel.dep, sel.prov]);
+
+  const elegirDep = (dep) => {
+    const prov = distritos.find((d) => d.departamento === dep)?.provincia || "";
+    const ub = distritos.find((d) => d.departamento === dep && d.provincia === prov)?.ubigeo || "";
+    setSel({ dep, prov, ubigeo: ub });
+  };
+  const elegirProv = (prov) => {
+    const ub = distritos.find((d) => d.departamento === sel.dep && d.provincia === prov)?.ubigeo || "";
+    setSel({ ...sel, prov, ubigeo: ub });
+  };
+  const manualInvalido = (k) => man[k] === "" || isNaN(man[k]) || man[k] < MANUAL_MIN[k] || man[k] > MANUAL_MAX[k];
 
   const enviar = async (e) => {
     e.preventDefault();
-    setTocado(Object.fromEntries(Object.keys(DEF).map((k) => [k, true])));
-    if (Object.keys(DEF).some((k) => v[k] === "" || isNaN(v[k]) || v[k] < MIN[k] || v[k] > MAX[k])) {
-      formRef.current.querySelector("input[aria-invalid='true']")?.focus();
-      return;
-    }
+    if (modo === "distrito" && !sel.ubigeo) return;
+    if (modo === "manual" && Object.keys(MANUAL_MIN).some(manualInvalido)) return;
     setCargando(true); setErr("");
     try {
-      const out = await api.cultivoPredecir(v);
+      const out = await api.cultivoPredecir(modo === "distrito" ? { ubigeo: sel.ubigeo } : man);
       setR(out); setCultivo(out);
       setTimeout(() => respRef.current?.focus(), 60);
     } catch (ex) { setErr(ex.message); } finally { setCargando(false); }
   };
 
-  const campo = (k, etiqueta) => (
+  const numero = (k, etiqueta, ayuda) => (
     <div key={k}>
       <label className="campo" htmlFor={`in-${k}`}>{etiqueta}</label>
-      <input type="number" id={`in-${k}`} name={k} step="any" min={MIN[k]} max={MAX[k]}
-        value={v[k]} required aria-invalid={invalido(k) ? "true" : undefined}
-        aria-describedby={`ay-${k}${invalido(k) ? ` er-${k}` : ""}`}
-        onChange={(e) => setV({ ...v, [k]: e.target.value === "" ? "" : parseFloat(e.target.value) })}
-        onBlur={() => setTocado({ ...tocado, [k]: true })} />
-      <span id={`ay-${k}`} className="ayuda">{AYUDA[k]}</span>
-      {invalido(k) && <span id={`er-${k}`} className="error-linea" role="alert">Debe estar entre {MIN[k]} y {MAX[k]}.</span>}
+      <input type="number" id={`in-${k}`} name={k} step="any" min={MANUAL_MIN[k]} max={MANUAL_MAX[k]}
+        value={man[k]} required aria-invalid={manualInvalido(k) ? "true" : undefined}
+        onChange={(e) => setMan({ ...man, [k]: e.target.value === "" ? "" : parseFloat(e.target.value) })} />
+      <span className="ayuda">{ayuda}</span>
+      {manualInvalido(k) && <span className="error-linea" role="alert">Debe estar entre {MANUAL_MIN[k]} y {MANUAL_MAX[k]}.</span>}
     </div>
   );
 
@@ -76,24 +89,69 @@ export default function Cultivo() {
       <header className="cabeza">
         <h1>¿Qué me conviene sembrar?</h1>
         <p className="proposito">
-          Ingresa lo que sepas de tu terreno. Si no tienes análisis de suelo, deja
-          los valores de ejemplo: igual te da una orientación.
+          Te mostramos qué cultivos son importantes en zonas del Perú con condiciones como las
+          tuyas, según lo que los productores realmente cosechan (Encuesta Nacional Agropecuaria, INEI).
         </p>
       </header>
 
-      <form ref={formRef} onSubmit={enviar} aria-label="Datos del terreno">
-        <fieldset>
-          <legend>Suelo</legend>
-          <div className="grid4">
-            {campo("N", "Nitrógeno (N)")}{campo("P", "Fósforo (P)")}{campo("K", "Potasio (K)")}{campo("ph", "pH")}
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>Clima de tu zona</legend>
-          <div className="grid3">
-            {campo("temperature", "Temperatura (°C)")}{campo("humidity", "Humedad (%)")}{campo("rainfall", "Lluvia anual (mm)")}
-          </div>
-        </fieldset>
+      <div className="acciones" role="group" aria-label="Cómo quieres describir tu zona" style={{ marginBottom: "0.8rem" }}>
+        <button type="button" className={modo === "distrito" ? "btn" : "btn sec"} aria-pressed={modo === "distrito"}
+          onClick={() => setModo("distrito")}><MapPin aria-hidden="true" />Elegir mi distrito</button>
+        <button type="button" className={modo === "manual" ? "btn" : "btn sec"} aria-pressed={modo === "manual"}
+          onClick={() => setModo("manual")}><SlidersHorizontal aria-hidden="true" />Ingresar condiciones a mano</button>
+      </div>
+
+      <form onSubmit={enviar} aria-label="Datos de tu zona">
+        {modo === "distrito" ? (
+          <fieldset>
+            <legend>Tu distrito</legend>
+            <div className="grid3">
+              <div>
+                <label className="campo" htmlFor="sel-dep">Departamento</label>
+                <select id="sel-dep" value={sel.dep} onChange={(e) => elegirDep(e.target.value)}>
+                  {deps.map((d) => <option key={d} value={d}>{d}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="campo" htmlFor="sel-prov">Provincia</label>
+                <select id="sel-prov" value={sel.prov} onChange={(e) => elegirProv(e.target.value)}>
+                  {provs.map((p) => <option key={p} value={p}>{p}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="campo" htmlFor="sel-dist">Distrito</label>
+                <select id="sel-dist" value={sel.ubigeo} onChange={(e) => setSel({ ...sel, ubigeo: e.target.value })}>
+                  {dists.map((d) => <option key={d.ubigeo} value={d.ubigeo}>{d.distrito}</option>)}
+                </select>
+              </div>
+            </div>
+            <span className="ayuda">Usamos la altitud y el clima del distrito (WorldClim) y cuánto se riega ahí (ENA 2019).</span>
+          </fieldset>
+        ) : (
+          <fieldset>
+            <legend>Condiciones de tu zona</legend>
+            <div className="grid3">
+              {numero("altitud", "Altitud (m s. n. m.)", "De 0 en la costa a más de 4000 en el altiplano.")}
+              {numero("temp_media", "Temperatura media anual (°C)", "Promedio del año en tu zona.")}
+              {numero("lluvia_anual", "Lluvia al año (mm)", "Total anual; en la costa puede ser casi 0.")}
+            </div>
+            <div className="grid3">
+              <div>
+                <label className="campo" htmlFor="sel-region">Región natural</label>
+                <select id="sel-region" value={man.region_natural} onChange={(e) => setMan({ ...man, region_natural: e.target.value })}>
+                  <option value="costa">Costa</option><option value="sierra">Sierra</option><option value="selva">Selva</option>
+                </select>
+              </div>
+              <div>
+                <label className="campo" htmlFor="in-riego">
+                  <input type="checkbox" id="in-riego" checked={man.riego} onChange={(e) => setMan({ ...man, riego: e.target.checked })} />
+                  {" "}Mi parcela tiene riego
+                </label>
+                <span className="ayuda">Sin marcar: depende de la lluvia (secano).</span>
+              </div>
+            </div>
+          </fieldset>
+        )}
         <button className="btn" type="submit" disabled={cargando}>
           <Wheat aria-hidden="true" />{cargando ? "Calculando…" : "Ver mi recomendación"}
         </button>
@@ -104,27 +162,31 @@ export default function Cultivo() {
 
       {r && (
         <section className="respuesta" ref={respRef} tabIndex="-1" aria-live="polite">
-          <div className="rotulo">Recomendación</div>
-          <h2>Te conviene sembrar <span className="destacado">{r.nombre || r.cultivo}</span></h2>
+          <div className="rotulo">Recomendación{r.distrito ? ` · ${r.distrito.distrito}, ${r.distrito.departamento}` : ""}</div>
+          <h2>Te conviene sembrar <span className="destacado">{r.nombre}</span></h2>
           {r.advertencia && (
-            <p className="aviso-modelo" role="note" style={{ fontSize: "0.9rem", color: "#f2d48a" }}>
-              {r.advertencia}
-            </p>
+            <p className="aviso-modelo" role="note" style={{ fontSize: "0.9rem", color: "#f2d48a" }}>{r.advertencia}</p>
           )}
           <p>
             {r.fuera_de_rango?.length
-              ? "Como algún valor está fuera de lo que el modelo conoce, su porcentaje de confianza no es fiable: confirma con tu técnico o con un análisis de suelo."
-              : r.confianza >= 0.7
-                ? "El modelo tiene buena confianza en esta recomendación para las condiciones que ingresaste."
-                : "El modelo tiene confianza media: úsalo como orientación y confirma con tu técnico o con un análisis de suelo."}
+              ? "Como algún valor está fuera de lo que el modelo conoce, sus porcentajes no son fiables: confirma con tu técnico o tu agencia agraria."
+              : `En zonas del Perú con estas condiciones, ${r.nombre} es uno de los cultivos principales con una probabilidad de ${pct(r.confianza)}.`}
           </p>
           <div className="cifras">
-            {r.fuera_de_rango?.length
-              ? <div><span className="v">No fiable</span><span className="k">Confianza (hay valores fuera de rango)</span></div>
-              : <div><span className="v">{Math.round(r.confianza * 100)}%</span><span className="k">Confianza del modelo</span></div>}
-            <div><span className="v">{r.top3[1] ? Math.round(r.top3[1].prob * 100) + "%" : "—"}</span><span className="k">Segunda opción: {r.top3[1]?.nombre || r.top3[1]?.cultivo || "—"}</span></div>
-            <div><span className="v">{r.top3[2] ? Math.round(r.top3[2].prob * 100) + "%" : "—"}</span><span className="k">Tercera opción: {r.top3[2]?.nombre || r.top3[2]?.cultivo || "—"}</span></div>
+            {r.top3.map((t, i) => (
+              <div key={t.cultivo}>
+                <span className="v">{r.fuera_de_rango?.length ? "No fiable" : pct(t.prob)}</span>
+                <span className="k">{["Primera", "Segunda", "Tercera"][i]} opción: {t.nombre}</span>
+              </div>
+            ))}
           </div>
+          {r.observado && (
+            <p style={{ fontSize: "0.88rem", color: "#b9d6c5" }}>
+              <b>Lo que hoy se cosecha en {r.distrito.distrito}</b> (ENA 2019):{" "}
+              {r.observado.length ? r.observado.map((o) => `${o.nombre} ${pct(o.share)}`).join(" · ") : "sin cultivos principales registrados"}.
+              {" "}Altitud {Math.round(r.distrito.altitud)} m · {r.distrito.temp_media} °C · {Math.round(r.distrito.lluvia_anual)} mm/año · riego en {pct(r.distrito.riego_pct)} de parcelas.
+            </p>
+          )}
           {r.producto_serie ? (
             <div className="acciones">
               <VLink to="/precios">Ver a cuánto se vende <ArrowRight aria-hidden="true" /></VLink>
@@ -157,39 +219,33 @@ export default function Cultivo() {
         </section>
       )}
 
-      {m && !m.validacion_cruzada && (
-        <p className="silencio">
-          Las métricas guardadas son de un entrenamiento anterior: vuelve a correr
-          {" "}<span className="mono">python scripts/train_cultivo.py</span>.
-        </p>
-      )}
-      {m?.validacion_cruzada && (
+      {m?.validacion_cruzada && m?.modelos && (
         <details className="tecnico">
           <summary>Para el informe: métricas del modelo</summary>
           <div className="cuerpo">
             <p style={{ color: "var(--tinta-2)" }}>
-              Datos reales: Crop Recommendation dataset (22 cultivos, 7 variables, origen India).
-              El modelo se elige con validación cruzada ({m.validacion_cruzada.folds} pliegues) sobre el
-              entrenamiento ({m.n_train} casos) y se evalúa en una prueba que no se usó para elegir ({m.n_test} casos).
+              Datos reales del Perú: {m.n_distritos} distritos de la Encuesta Nacional Agropecuaria 2019 (INEI),
+              con altitud y clima (WorldClim). Un cultivo es «principal» si ocupa al menos {pct(m.umbral_share)} del
+              área cosechada de cultivos alimenticios y comerciales. Para no inflar las cifras, departamentos enteros
+              ({m.departamentos_prueba.join(", ")}) se reservan para la prueba, y el modelo se elige con validación
+              cruzada agrupada por departamento. Métrica: el cultivo principal del distrito está entre los 3 recomendados.
             </p>
             <table className="datos">
-              <thead><tr><th style={{ textAlign: "left" }}>Modelo</th><th>F1 validación cruzada</th><th>Aciertos prueba</th><th>F1 prueba</th></tr></thead>
+              <thead><tr><th style={{ textAlign: "left" }}>Modelo</th><th>Acierto top-3 validación</th><th>Acierto top-3 prueba</th><th>PR-AUC prueba</th></tr></thead>
               <tbody>
-                {Object.entries(NOMBRE_MODELO).map(([k, nombre]) => (
-                  <tr key={k} style={k === m.modelo ? { fontWeight: 600 } : undefined}>
-                    <td style={{ textAlign: "left" }}>{nombre}{k === m.modelo ? " (usado)" : ""}</td>
-                    <td>{m.validacion_cruzada.modelos[k].f1_media} ± {m.validacion_cruzada.modelos[k].f1_std}</td>
-                    <td>{m[k].accuracy}</td><td>{m[k].f1_macro}</td>
+                {Object.entries(NOMBRE_MODELO).map(([k, nombre]) => m.validacion_cruzada[k] && (
+                  <tr key={k} style={Object.values(m.modelos).includes(k) ? { fontWeight: 600 } : undefined}>
+                    <td style={{ textAlign: "left" }}>{nombre}{Object.values(m.modelos).includes(k) ? " (usado)" : ""}</td>
+                    <td>{pct(m.validacion_cruzada[k].acierto_top3)}</td>
+                    <td>{pct(m.prueba[k].acierto_top3)}</td>
+                    <td>{m.prueba[k].pr_auc_macro}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <p style={{ fontSize: "0.85rem", color: "var(--tinta-3)", marginBottom: 0 }}>
-              Calibración de la confianza (ECE en validación cruzada, menor es mejor):
-              {" "}{m.calibracion.ece_cv_sin_calibrar} sin calibrar · {m.calibracion.ece_cv_calibrado} calibrada →
-              {" "}{m.calibracion.usa_calibracion ? "se usa la calibrada" : "se usa sin calibrar"} (ECE en prueba {m.calibracion.ece_prueba}).
-              Variables que más pesan: {Object.entries(m.importancia_variables).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, x]) => `${NOMBRE_VARIABLE[k] || k} ${x}`).join(", ")}.
-              Matriz completa en <span className="mono">models/rf_cultivo.json</span>.
+              {m.clases.length} cultivos. Variables que más pesan: {Object.entries(m.importancia_variables).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, x]) => `${NOMBRE_VARIABLE[k] || k} ${x}`).join(", ")}.
+              Detalle en <span className="mono">models/cultivo_peru.json</span>.
             </p>
           </div>
         </details>

@@ -1,92 +1,89 @@
-"""Tests for the crop recommendation module trained on the real Crop Recommendation data."""
-import hashlib
-import json
+"""Tests for the Peruvian crop-recommendation module (ENA 2019 districts + climate)."""
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
+import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from scripts import descargar_cultivo  # noqa: E402
 from src import cultivo  # noqa: E402
 from src.utils import BASE, NOMBRES_CULTIVO  # noqa: E402
 
-CSV = BASE / "data" / "cultivo_recomendacion.csv"
-ARROZ = {"N": 90, "P": 42, "K": 43, "temperature": 20.9, "humidity": 82, "ph": 6.5, "rainfall": 203}
+CSV = BASE / "data" / "cultivo_peru_distritos.csv"
+
+
+class DatosTest(unittest.TestCase):
+    def test_real_peruvian_district_table(self):
+        t = cultivo.cargar_tabla(CSV)
+        self.assertGreater(len(t), 1000)
+        self.assertEqual(t["departamento"].nunique(), 25)
+        self.assertEqual(set(t["region_natural"]), {"costa", "sierra", "selva"})
+
+    def test_classes_are_crops_important_in_enough_districts(self):
+        t = cultivo.cargar_tabla(CSV)
+        clases = cultivo.clases_modelo(t)
+        self.assertIn("papa", clases)
+        self.assertIn("quinua", clases)
+        for c in clases:
+            self.assertGreaterEqual(int((t[f"share_{c}"] >= cultivo.UMBRAL_SHARE).sum()), cultivo.MIN_DISTRITOS)
+        self.assertEqual(set(clases) - set(NOMBRES_CULTIVO), set())
+
+
+class MetricaTest(unittest.TestCase):
+    def test_top3_hit_counts_dominant_crop_in_top_three(self):
+        clases = ["a", "b", "c", "d"]
+        proba = np.array([[0.9, 0.8, 0.7, 0.1], [0.1, 0.2, 0.3, 0.9]])
+        dominante = np.array(["d", "c"])  # row 1: d is 4th (miss); row 2: c is 2nd (hit)
+        self.assertAlmostEqual(cultivo.acierto_top3(proba, clases, dominante), 0.5)
 
 
 class EntrenarTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = Path(tempfile.mkdtemp())
-        cls.destino = cls.tmp / "rf_cultivo.pkl"
+        cls.destino = Path(tempfile.mkdtemp()) / "cultivo_peru.pkl"
         cls.m = cultivo.entrenar(CSV, cls.destino, n_splits=3)
 
-    def test_data_is_the_real_dataset(self):
-        df = pd.read_csv(CSV)
-        self.assertEqual(df.shape, (2200, 8))
-        self.assertEqual(df["label"].value_counts().unique().tolist(), [100])
+    def test_test_departments_never_appear_in_training(self):
+        self.assertEqual(set(self.m["departamentos_prueba"]) & set(self.m["departamentos_entrenamiento"]), set())
+        self.assertEqual(len(self.m["departamentos_prueba"]) + len(self.m["departamentos_entrenamiento"]), 25)
 
-    def test_model_is_chosen_by_cross_validation_on_training_data_only(self):
+    def test_models_are_chosen_by_grouped_cross_validation(self):
         cv = self.m["validacion_cruzada"]
-        self.assertEqual(set(cv["modelos"]), {"logistic_regression", "random_forest", "hist_gradient_boosting"})
-        self.assertEqual(cv["n"], self.m["n_train"])
-        self.assertEqual(self.m["n_train"] + self.m["n_test"], 2200)
-        mejor = max(cv["modelos"], key=lambda k: cv["modelos"][k]["f1_media"])
-        self.assertEqual(self.m["modelo"], mejor)
+        for modo in ("distrito", "manual"):
+            cand = {k: v for k, v in cv.items() if v["modo"] == modo and not v["referencia"]}
+            mejor = max(cand, key=lambda k: cand[k]["acierto_top3"])
+            self.assertEqual(self.m["modelos"][modo], mejor)
 
-    def test_reports_held_out_test_metrics_for_every_candidate(self):
-        for k in ("logistic_regression", "random_forest", "hist_gradient_boosting"):
-            self.assertEqual(set(self.m[k]), {"accuracy", "f1_macro"})
-            self.assertGreater(self.m[k]["accuracy"], 0.9)
+    def test_reports_baselines_and_held_out_metrics(self):
+        for k in ("frecuencia_region", "frecuencia_global"):
+            self.assertTrue(self.m["validacion_cruzada"][k]["referencia"])
+            self.assertIn(k, self.m["prueba"])
+        self.assertIn("acierto_top3", self.m["prueba"][self.m["modelos"]["distrito"]])
 
-    def test_calibration_is_chosen_on_training_cross_validation_not_on_test(self):
-        c = self.m["calibracion"]
-        self.assertEqual(c["usa_calibracion"], c["ece_cv_calibrado"] < c["ece_cv_sin_calibrar"])
-        self.assertIn("ece_prueba", c)  # test ECE is only reported
-        self.assertNotIn("ece_calibrado", c)
+    def test_predict_by_district_shows_observed_crops(self):
+        t = cultivo.cargar_tabla(CSV)
+        fila = t.sort_values("share_arroz", ascending=False).iloc[0]
+        r = cultivo.predecir({"ubigeo": fila["ubigeo"]}, self.destino)
+        self.assertEqual(r["modo"], "distrito")
+        self.assertEqual(r["distrito"]["ubigeo"], fila["ubigeo"])
+        self.assertIn("arroz", [o["cultivo"] for o in r["observado"]])
+        self.assertEqual(len(r["top3"]), 3)
+        self.assertEqual(r["nombre"], NOMBRES_CULTIVO[r["cultivo"]])
 
-    def test_training_ranges_are_recorded(self):
-        df = pd.read_csv(CSV)
-        self.assertEqual(self.m["rangos"]["rainfall"][1], round(float(df["rainfall"].max()), 2))
+    def test_manual_mode_flags_out_of_range_inputs(self):
+        ok = cultivo.predecir({"altitud": 3500, "temp_media": 9, "lluvia_anual": 700, "riego": False,
+                               "region_natural": "sierra"}, self.destino)
+        self.assertEqual(ok["modo"], "manual")
+        self.assertEqual(ok["fuera_de_rango"], [])
+        fuera = cultivo.predecir({"altitud": 6000, "temp_media": 9, "lluvia_anual": 700, "riego": False,
+                                  "region_natural": "sierra"}, self.destino)
+        self.assertEqual([f["variable"] for f in fuera["fuera_de_rango"]], ["altitud"])
 
-    def test_prediction_uses_spanish_names_and_flags_out_of_range_inputs(self):
-        r = cultivo.predecir(ARROZ, self.destino)
-        self.assertEqual(r["cultivo"], "rice")
-        self.assertEqual(r["nombre"], "arroz")
-        self.assertEqual(r["top3"][0]["nombre"], "arroz")
-        self.assertEqual(r["fuera_de_rango"], [])
-        fuera = cultivo.predecir({**ARROZ, "rainfall": 800}, self.destino)["fuera_de_rango"]
-        self.assertEqual([f["variable"] for f in fuera], ["rainfall"])
-        self.assertIn("fuera", cultivo.predecir({**ARROZ, "rainfall": 800}, self.destino)["advertencia"])
-
-
-class NombresTest(unittest.TestCase):
-    def test_every_class_has_a_spanish_name(self):
-        clases = set(pd.read_csv(CSV)["label"])
-        self.assertEqual(clases - set(NOMBRES_CULTIVO), set())
-
-
-class DescargaTest(unittest.TestCase):
-    def test_checksum_mismatch_fails_and_writes_nothing(self):
-        tmp = Path(tempfile.mkdtemp())
-        with mock.patch.object(descargar_cultivo, "_bajar", return_value=b"N,P\n1,2\n"), \
-                mock.patch.object(descargar_cultivo, "DATA", tmp):
-            self.assertNotEqual(descargar_cultivo.main([]), 0)
-        self.assertEqual(list(tmp.iterdir()), [])
-
-    def test_matching_checksum_writes_csv_and_source(self):
-        tmp = Path(tempfile.mkdtemp())
-        contenido = CSV.read_bytes()
-        with mock.patch.object(descargar_cultivo, "_bajar", return_value=contenido), \
-                mock.patch.object(descargar_cultivo, "DATA", tmp), \
-                mock.patch.object(descargar_cultivo, "SHA256", hashlib.sha256(contenido).hexdigest()):
-            self.assertEqual(descargar_cultivo.main([]), 0)
-        self.assertEqual((tmp / "cultivo_recomendacion.csv").read_bytes(), contenido)
-        self.assertIn("CC BY 4.0", json.loads((tmp / "cultivo_fuente.json").read_text())["licencia"])
+    def test_unknown_district_is_rejected(self):
+        with self.assertRaises(ValueError):
+            cultivo.predecir({"ubigeo": "999999"}, self.destino)
 
 
 if __name__ == "__main__":

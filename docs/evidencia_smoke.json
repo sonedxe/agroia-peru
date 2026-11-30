@@ -1,8 +1,8 @@
 {
   "backend": "http://localhost:8000",
-  "fecha": "2026-11-29T22:10:18",
+  "fecha": "2026-11-29T23:58:08",
   "hechos": {
-    "fuente_datos": "precios: reales MIDAGRI SISAP 2010-01..2026-10; imágenes: PlantVillage (lab) + PlantDoc (campo); cultivo: Crop Recommendation (real, India) (ver informe §4)",
+    "fuente_datos": "precios: reales MIDAGRI SISAP 2010-01..2026-10; imágenes: PlantVillage (lab) + PlantDoc (campo); cultivo: INEI ENA 2019 + WorldClim (distritos del Perú) (ver informe §4)",
     "precios": {
       "productos": 22,
       "modelo_usado": {
@@ -33,16 +33,16 @@
       "silhouette": 0.4283
     },
     "cultivo": {
-      "modelo": "random_forest",
-      "accuracy_rf": 0.9932,
-      "f1_prueba": 0.9932,
-      "calibracion": {
-        "ece_cv_sin_calibrar": 0.046,
-        "ece_cv_calibrado": 0.0538,
-        "usa_calibracion": false,
-        "metodo": "sigmoid",
-        "ece_prueba": 0.0398
-      }
+      "modelos": {
+        "distrito": "bosque_distrito",
+        "manual": "bosque_manual"
+      },
+      "n_distritos": 1076,
+      "acierto_top3_prueba": {
+        "distrito": 0.8511,
+        "manual": 0.8511
+      },
+      "referencia_region_top3_prueba": 0.7021
     },
     "hojas": {
       "modo": "mobilenet_onnx",

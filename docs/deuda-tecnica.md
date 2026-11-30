@@ -14,15 +14,18 @@ Media = se nota en la demo o en la exposición · Baja = calidad interna.
 | DT-10 | Media | Datos | El portal SISAP solo responde por HTTP, sin cifrado ni verificación de integridad. | Mantener el CSV versionado; si MIDAGRI habilita HTTPS, cambiar la URL. | Revisión, parte 1 |
 | DT-14 | Baja | Grupos | Con 22 productos, los grupos dependen de qué productos se incluyan; sumar productos puede moverlos. | Reportar la estabilidad de los grupos (p. ej. remuestreo) si se amplía el catálogo. | Parte 2 |
 | DT-21 | Media | Hojas | En fotos de campo (PlantDoc) el modelo acierta 31% (laboratorio: F1 0.93). La regla de foto atípica evita la falsa seguridad, pero un 17% de fotos de campo igual se da como confiable y solo acierta 36% (p. ej. una foto de rancha con fondo blanco salió "tizón temprano 94%"). | Entrenar con fotos de campo (una parte de PlantDoc o fotos propias), aumento de datos (fondos, luz) o ajuste fino de la red. | Parte 4 |
-| DT-22 | Media | Hojas | Hojas cubre papa, tomate y maíz; de los 22 cultivos del recomendador solo maíz coincide (PlantVillage no tiene arroz, plátano, mango, café, etc.). | Declararlo como límite; opcional: sumar uva y manzana (tienen sana + enfermedades + fotos de campo). | Parte 4 |
+| DT-22 | Baja | Hojas | Hojas cubre papa, tomate y maíz; de los 16 cultivos del recomendador coinciden papa y maíz (PlantVillage no tiene enfermedades de quinua, café, cacao, arroz, etc.). | Declararlo; sumar clases si aparecen datasets abiertos de esos cultivos. | Parte 4 |
 | DT-23 | Baja | Hojas | PlantDoc no tiene papa sana ni maíz sano, y sus etiquetas son de imágenes de internet (pueden tener ruido); PlantVillage tiene 152 fotos de papa sana frente a 200 en las demás clases. | Sumar fotos de campo propias de hojas sanas y revisar etiquetas dudosas. | Parte 4 |
+| DT-25 | Media | Cultivo | Las etiquetas salen de la ENA 2019, una muestra representativa por departamento (no por distrito) y de un solo año. | Sumar ENA 2022–2024 (mismo formato Stata) o el CENAGRO 2012 completo para tener más distritos y menos ruido. | Parte 3 (Perú) |
+| DT-26 | Baja | Cultivo | No se usan variables de suelo: no hay análisis públicos por parcela y SoilGrids (ISRIC) devolvía errores al descargar nitrógeno, carbono y arcilla. | Reintentar SoilGrids con caché y comparar el modelo con y sin suelo. | Parte 3 (Perú) |
+| DT-27 | Baja | Cultivo | WorldClim pide citar (Fick & Hijmans 2017) y su uso se entiende académico/no comercial; la licencia exacta no está verificada. | Mantener la cita en el informe; para uso comercial, revisar licencia o usar otra fuente de clima. | Parte 3 (Perú) |
 | DT-24 | Baja | Proceso | Al separar los artefactos binarios (modelos) en un commit previo al código, la revisión automática no los ve y puede concluir que faltan (pasó en la parte 4: revisión escalada por un falso positivo verificado). | Incluir los artefactos en el mismo tramo revisado cuando el tamaño lo permita, o citarlos en el motivo de la revisión. | Parte 4 |
-| DT-19 | Media | Cultivo | El recomendador solo conoce los 22 cultivos del dataset de India: nunca sugiere papa, quinua, cebolla, palta ni otros cultivos peruanos clave. | Buscar datos agronómicos peruanos (INIA, MIDAGRI) o declararlo como límite principal en el informe y la exposición. | Parte 3 |
 
 ## Resueltos
 
 | ID | Problema | Resolución |
 |---|---|---|
+| DT-19 | El recomendador usaba un dataset de India (22 cultivos sin papa, quinua ni palta). | Rehecho con datos reales del Perú: INEI ENA 2019 + WorldClim, 1076 distritos, 16 cultivos peruanos; elegir distrito o ingresar condiciones. |
 | DT-04 | Etiquetas del mapa de Grupos superpuestas (arroz/garbanzo, maíz/manzana). | Las etiquetas de puntos casi superpuestos se dibujan debajo del punto. |
 | DT-05 | "Riesgo alto" en verde oliva, sin semántica de riesgo. | Paleta verde / ámbar / rojo terroso asignada por etiqueta (no por posición). |
 | DT-06 | Hueco en el gráfico de Precios entre el último precio real y el pronóstico. | La línea de pronóstico arranca en el último precio observado. |

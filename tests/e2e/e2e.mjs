@@ -29,8 +29,12 @@ page.on("response", (r) => { if (r.url().includes(":8000") && r.status() >= 400)
 try {
   // 1. Cultivo -> recommendation and link to prices
   await page.goto(`${WEB}/cultivo`, { waitUntil: "networkidle" });
-  await page.click('form[aria-label="Datos del terreno"] button[type="submit"]');
+  await page.waitForFunction(() => document.querySelector("#sel-dist")?.value === "210101", null, { timeout: 15000 });
+  await page.click('form[aria-label="Datos de tu zona"] button[type="submit"]');
   await page.waitForSelector("text=/Ver a cuánto se vende|No hay precios mayoristas/", { timeout: 20000 });
+  const puno = (await page.locator(".respuesta").innerText()).replace(/\s+/g, " ");
+  ok("cultivo: distrito por defecto (Puno) recomienda papa y muestra lo que se cosecha ahí",
+     /sembrar papa/.test(puno) && /Lo que hoy se cosecha en PUNO/.test(puno), puno.slice(0, 200));
   const conSerie = await page.locator("text=/Ver a cuánto se vende/").count();
   const textoCultivo = (await page.locator(".respuesta").innerText()).replace(/\s+/g, " ");
   ok("cultivo: el flujo siempre lleva a un producto con precio", conSerie > 0, textoCultivo.slice(0, 260));
@@ -44,7 +48,7 @@ try {
   ok("precios: selector lista los 22 productos reales", opciones === 22, `${opciones} opciones`);
   const sugerido = await page.locator("#sel-producto").inputValue();
   const ayuda = (await page.locator(".ayuda").first().innerText().catch(() => "")).replace(/\s+/g, " ");
-  ok("precios: producto sugerido por el flujo (no el 'papa' por defecto)", sugerido && sugerido !== "papa" && ayuda.includes(sugerido), `${sugerido} · ${ayuda}`);
+  ok("precios: producto sugerido por el flujo de Cultivo", sugerido && /Cultivo/.test(ayuda) && ayuda.includes(sugerido), `${sugerido} · ${ayuda}`);
   const nota = await page.locator("text=MIDAGRI (SISAP)").count();
   ok("precios: muestra la fuente real (no 'demostración')", nota > 0 && (await page.locator("text=datos de demostración").count()) === 0);
   const titulo = await page.locator(".respuesta h2").innerText();
@@ -83,14 +87,22 @@ try {
   ok("precios: horizonte de 12 meses", filasPron === 12, `${filasPron} filas en la tabla de pronóstico`);
   await page.screenshot({ path: `${OUT}/4-uva-12m.png`, fullPage: true });
 
-  // 4b. Out-of-range input shows the extrapolation warning; names in Spanish
+  // 4b. Another district changes the recommendation; manual mode warns out of range
   await page.goto(`${WEB}/cultivo`, { waitUntil: "networkidle" });
-  await page.fill("#in-rainfall", "800");
-  await page.click('form[aria-label="Datos del terreno"] button[type="submit"]');
-  await page.waitForSelector(".respuesta");
+  await page.waitForFunction(() => document.querySelector("#sel-dist")?.value === "210101", null, { timeout: 15000 });
+  await page.selectOption("#sel-dep", "ICA");
+  await page.selectOption("#sel-prov", "ICA");
+  await page.selectOption("#sel-dist", "110101");
+  await page.click('form[aria-label="Datos de tu zona"] button[type="submit"]');
+  await page.waitForFunction(() => /ICA/.test(document.querySelector(".respuesta .rotulo")?.textContent || ""), null, { timeout: 20000 });
+  const ica = (await page.locator(".respuesta").innerText()).replace(/\s+/g, " ");
+  ok("cultivo: Ica recomienda vid (uva)", /sembrar vid/.test(ica), ica.slice(0, 160));
+  await page.click("text=Ingresar condiciones a mano");
+  await page.fill("#in-altitud", "6000");
+  await page.click('form[aria-label="Datos de tu zona"] button[type="submit"]');
+  await page.waitForFunction(() => /fuera del rango/.test(document.querySelector(".respuesta")?.textContent || ""), null, { timeout: 20000 });
   const aviso = (await page.locator(".respuesta").innerText()).replace(/\s+/g, " ");
-  ok("cultivo: avisa entrada fuera de rango", /fuera del rango/.test(aviso) && /lluvia/.test(aviso), aviso.slice(0, 200));
-  ok("cultivo: nombres en español", !/\b(rice|jute|maize|banana)\b/.test(aviso));
+  ok("cultivo: modo manual avisa entrada fuera de rango", /fuera del rango/.test(aviso) && /altitud/.test(aviso) && /No fiable/.test(aviso), aviso.slice(0, 200));
 
   // 4c. Hojas: lab photo vs field photo
   const FOTOS = join(AQUI, "fixtures");

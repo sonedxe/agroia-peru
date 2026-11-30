@@ -51,10 +51,8 @@ def check(nombre, metodo, ruta, cuerpo=None, archivo=None, espera=200):
 if __name__ == "__main__":
     s = check("salud", "GET", "/api/salud")
     assert s.get("modelos", {}).get("cultivo"), "falta modelo cultivo"
-    c = check("cultivo.predecir", "POST", "/api/cultivo/predecir",
-              {"N": 90, "P": 45, "K": 45, "temperature": 24,
-               "humidity": 82, "ph": 6.5, "rainfall": 220})
-    assert c.get("cultivo") == "rice", c
+    c = check("cultivo.predecir", "POST", "/api/cultivo/predecir", {"ubigeo": "210101"})  # Puno
+    assert c.get("cultivo") == "papa" and c.get("observado"), c
     assert c.get("producto_serie") or c.get("alternativa"), c
     cm = check("cultivo.metricas", "GET", "/api/cultivo/metricas")
     check("precios.serie", "GET", "/api/precios/serie?producto=papa&meses=12")
@@ -81,9 +79,11 @@ if __name__ == "__main__":
                     "modelo_usado": dict(Counter(v.get("modelo", "?") for v in pt.values())),
                     "evaluacion": next(iter(pt.values()), {}).get("evaluacion")},
         "grupos": {k: g.get(k) for k in ("algoritmo", "k", "silhouette")},
-        "cultivo": {"modelo": cm.get("modelo"), "accuracy_rf": cm.get("random_forest", {}).get("accuracy"),
-                    "f1_prueba": cm.get(cm.get("modelo", ""), {}).get("f1_macro"),
-                    "calibracion": cm.get("calibracion")},
+        "cultivo": {"modelos": cm.get("modelos"), "n_distritos": cm.get("n_distritos"),
+                    "acierto_top3_prueba": {k: cm.get("prueba", {}).get(v, {}).get("acierto_top3")
+                                            for k, v in (cm.get("modelos") or {}).items()},
+                    "referencia_region_top3_prueba": cm.get("prueba", {}).get("frecuencia_region", {})
+                    .get("acierto_top3")},
         "hojas": {"modo": e.get("modo"), "modelo": hm.get("modelo"), "f1_laboratorio": hm.get("f1_macro"),
                   "campo": hm.get("campo", {}).get(hm.get("modelo", ""))},
     }

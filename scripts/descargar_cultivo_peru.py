@@ -1,0 +1,186 @@
+"""Build the Peruvian district crop table used by the crop-recommendation module.
+
+Real Peruvian data, no login required (downloads are checked against pinned SHA-256):
+  - Labels: INEI, Encuesta Nacional Agropecuaria (ENA) 2019, module 1530 (Stata),
+    chapter 200 (crops per plot): district ubigeo, crop, harvested ha, water source.
+  - District coordinates and altitude: jmcastagnetto/ubigeo-peru-aumentado (MIT).
+  - Climate normals 1970-2000: WorldClim 2.1 bioclim, 10-minute grid (Fick & Hijmans 2017).
+
+For each district: share of harvested area of each target crop among food and
+commercial crops (pastures, forage and coca are excluded), share of irrigated
+plots, natural region (costa/sierra/selva) and climate at the district capital.
+
+Output (versioned): data/cultivo_peru_distritos.csv + data/cultivo_peru_fuente.json
+Downloads are cached in data/cache/ (not versioned).
+Usage: python scripts/descargar_cultivo_peru.py
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import sys
+import urllib.request
+import zipfile
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+BASE = Path(__file__).resolve().parent.parent
+DATA = BASE / "data"
+CACHE = DATA / "cache"
+
+FUENTES = {
+    "ena": ("https://proyectos.inei.gob.pe/iinei/srienaho/descarga/STATA/701-Modulo1530.zip",
+            "409ae70982cccfaad89f811d806e3ec5d4d446665606a54532ebc797d4bc5dd7"),
+    "ubigeo": ("https://raw.githubusercontent.com/jmcastagnetto/ubigeo-peru-aumentado/main/ubigeo_distrito.csv",
+               "6a2cde8fb82e336285da4d684241450e8a36630e42799652c8d72b596ec252e4"),
+    "worldclim": ("https://geodata.ucdavis.edu/climate/worldclim/2_1/base/wc2.1_10m_bio.zip",
+                  "00513224583665ec0f2f955a4ec252730c4deb2004cce9e793492a3f26df4dcf"),
+}
+
+# WorldClim bioclimatic variable -> column name
+BIOCLIM = {"bio1": "temp_media", "bio5": "temp_max_calido", "bio6": "temp_min_frio",
+           "bio12": "lluvia_anual", "bio14": "lluvia_mes_seco", "bio15": "estacionalidad_lluvia"}
+REGION = {1: "costa", 2: "sierra", 3: "selva"}
+
+# Target class -> exact ENA 2019 crop names (food and commercial crops only).
+CLASES_ENA = {
+    "papa": ["PAPA AMARGA", "PAPA AMARILLA", "PAPA BLANCA", "PAPA COLOR", "PAPA HUAYRO", "PAPA NATIVA"],
+    "maiz_amilaceo": ["MAIZ AMILACEO", "MAIZ CHOCLO"],
+    "maiz_amarillo_duro": ["MAIZ AMARILLO DURO"],
+    "arroz": ["ARROZ CASCARA"],
+    "cafe": ["CAFE PERGAMINO"],
+    "cacao": ["CACAO"],
+    "platano": ["PLATANO"],
+    "yuca": ["YUCA"],
+    "palta": ["PALTO"],
+    "quinua": ["QUINUA"],
+    "trigo": ["TRIGO"],
+    "cebada": ["CEBADA GRANO"],
+    "haba": ["HABA GRANO SECO", "HABA GRANO VERDE"],
+    "arveja": ["ARVEJA GRANO SECO", "ARVEJA GRANO VERDE"],
+    "olluco": ["OLLUCO"],
+    "vid": ["VID"],
+    "citricos": ["NARANJO", "MANDARINA", "LIMON ACIDO", "LIMON DULCE", "LIMON MANDARINA"],
+    "mango": ["MANGO"],
+    "cana_azucar": ["CAÑA DE AZUCAR PARA AZUCAR", "CAÑA DE AZUCAR PARA ALCOHOL",
+                    "CAÑA DE AZUCAR PARA CHANCACA", "CAÑA DE AZUCAR PARA ETANOL"],
+    "cebolla": ["CEBOLLA", "CEBOLLA CHINA"],
+    "papaya": ["PAPAYA"],
+    "camote": ["CAMOTE"],
+}
+NOMBRE_A_CLASE = {n: c for c, nombres in CLASES_ENA.items() for n in nombres}
+
+
+def valor_en(grilla: np.ndarray, lat: float, lon: float) -> float:
+    """Value of a global lat/lon grid (row 0 = 90°N, col 0 = 180°W) at a point."""
+    res = 180.0 / grilla.shape[0]
+    fila = min(int((90.0 - lat) / res), grilla.shape[0] - 1)
+    col = min(int((lon + 180.0) / res), grilla.shape[1] - 1)
+    return float(grilla[fila, col])
+
+
+def construir_tabla(ena: pd.DataFrame, ubigeo: pd.DataFrame, muestreador) -> pd.DataFrame:
+    """One row per district: features + share of each target crop."""
+    d = ena.copy()
+    d["ubigeo"] = d["CCDD"].astype(str).str.zfill(2) + d["CCPP"].astype(str).str.zfill(2) + \
+        d["CCDI"].astype(str).str.zfill(2)
+    d["ha"] = d["P217_SUP_ha"].fillna(0).astype(float) * d["FACTOR"].astype(float)
+    d["clase"] = d["P204_NOM"].map(NOMBRE_A_CLASE)
+    d["riego"] = d["P212"].fillna(1).astype(int) != 1
+
+    base = d.groupby("ubigeo").agg(n_parcelas=("ha", "size"), riego_pct=("riego", "mean"),
+                                   region_cod=("REGION", lambda s: int(s.mode().iloc[0])))
+    obj = d[d["clase"].notna()]
+    area = obj.pivot_table(index="ubigeo", columns="clase", values="ha", aggfunc="sum", fill_value=0.0)
+    area = area.reindex(columns=list(CLASES_ENA), fill_value=0.0)
+    total = area.sum(axis=1)
+    shares = area.div(total.where(total > 0), axis=0).add_prefix("share_")
+    tabla = base.join(shares, how="inner").join(total.rename("area_ha_objetivo"))
+    tabla = tabla[tabla["area_ha_objetivo"] > 0]
+    tabla["region_natural"] = tabla.pop("region_cod").map(REGION)
+
+    u = ubigeo.rename(columns={"inei": "ubigeo", "altitude": "altitud", "latitude": "latitud",
+                               "longitude": "longitud"})
+    u["ubigeo"] = u["ubigeo"].astype(str).str.zfill(6)
+    tabla = u[["ubigeo", "departamento", "provincia", "distrito", "latitud", "longitud", "altitud"]] \
+        .merge(tabla.reset_index(), on="ubigeo", how="inner")
+    tabla = tabla.dropna(subset=["latitud", "longitud", "altitud"])  # a few districts lack coordinates
+    clima = pd.DataFrame([{BIOCLIM[k]: v for k, v in muestreador(la, lo).items()}
+                          for la, lo in zip(tabla["latitud"], tabla["longitud"])])
+    tabla = pd.concat([tabla.reset_index(drop=True), clima], axis=1)
+    columnas = (["ubigeo", "departamento", "provincia", "distrito", "region_natural", "latitud", "longitud",
+                 "altitud"] + list(BIOCLIM.values()) + ["riego_pct", "n_parcelas", "area_ha_objetivo"] +
+                [f"share_{c}" for c in CLASES_ENA])
+    return tabla[columnas].sort_values("ubigeo").reset_index(drop=True)
+
+
+def _bajar(nombre: str) -> bytes:
+    url, sha = FUENTES[nombre]
+    destino = CACHE / Path(url).name
+    if destino.exists() and hashlib.sha256(destino.read_bytes()).hexdigest() == sha:
+        return destino.read_bytes()
+    req = urllib.request.Request(url, headers={"User-Agent": "agroia-peru-academic/1.0"})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        contenido = r.read()
+    if hashlib.sha256(contenido).hexdigest() != sha:
+        raise ValueError(f"SHA-256 inesperado para {nombre} ({url})")
+    CACHE.mkdir(parents=True, exist_ok=True)
+    destino.write_bytes(contenido)
+    return contenido
+
+
+def muestreador_worldclim(zip_bytes: bytes):
+    from PIL import Image
+    grillas = {}
+    with zipfile.ZipFile(io.BytesIO(zip_bytes)) as z:
+        for bio in BIOCLIM:
+            with z.open(f"wc2.1_10m_bio_{bio[3:]}.tif") as f:
+                grillas[bio] = np.array(Image.open(io.BytesIO(f.read())), dtype=np.float32)
+    return lambda lat, lon: {b: round(valor_en(g, lat, lon), 2) for b, g in grillas.items()}
+
+
+def leer_ena(zip_bytes: bytes) -> pd.DataFrame:
+    with zipfile.ZipFile(io.BytesIO(zip_bytes)) as z:
+        nombre = next(n for n in z.namelist() if n.endswith("02_Cap200ab.dta"))
+        with z.open(nombre) as f:
+            return pd.read_stata(io.BytesIO(f.read()), convert_categoricals=False,
+                                 columns=["CCDD", "CCPP", "CCDI", "REGION", "FACTOR", "P204_NOM",
+                                          "P212", "P217_SUP_ha"])
+
+
+def main(argv: list[str] | None = None) -> int:
+    try:
+        ena = leer_ena(_bajar("ena"))
+        ubigeo = pd.read_csv(io.BytesIO(_bajar("ubigeo")), dtype={"inei": str})
+        muestreador = muestreador_worldclim(_bajar("worldclim"))
+    except (OSError, ValueError) as e:
+        print(f"ERROR: {e}; no se escribe nada", file=sys.stderr)
+        return 1
+    tabla = construir_tabla(ena, ubigeo, muestreador)
+    tabla.to_csv(DATA / "cultivo_peru_distritos.csv", index=False, float_format="%.4f")
+    sin_clase = (ena[~ena["P204_NOM"].isin(NOMBRE_A_CLASE)]
+                 .assign(ha=lambda x: x["P217_SUP_ha"].fillna(0) * x["FACTOR"])
+                 .groupby("P204_NOM")["ha"].sum().sort_values(ascending=False).head(10))
+    meta = {"descargado": date.today().isoformat(), "n_distritos": int(len(tabla)),
+            "fuentes": {
+                "etiquetas": "INEI, Encuesta Nacional Agropecuaria 2019, módulo 1530 (capítulo 200)",
+                "coordenadas": "jmcastagnetto/ubigeo-peru-aumentado (MIT): capital de cada distrito",
+                "clima": "WorldClim 2.1 bioclim 10' (1970-2000), Fick & Hijmans 2017"},
+            "urls": {k: v[0] for k, v in FUENTES.items()},
+            "sha256": {k: v[1] for k, v in FUENTES.items()},
+            "clases": CLASES_ENA,
+            "excluidos_mayor_area": {k: round(float(v)) for k, v in sin_clase.items()},
+            "nota": ("share_<cultivo> = proporción del área cosechada (expandida con FACTOR) entre "
+                     "cultivos alimenticios y comerciales; pastos, forrajes y coca no cuentan.")}
+    (DATA / "cultivo_peru_fuente.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2),
+                                                  encoding="utf-8")
+    print(f"OK data/cultivo_peru_distritos.csv: {len(tabla)} distritos")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

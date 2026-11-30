@@ -32,7 +32,7 @@ resumen de texto en un flujo único centrado en el cultivo.
 | # | Sección | Entrada | Salida | Estado |
 |---|---|---|---|---|
 | F1 | **Inicio** | — | Propuesta de valor, métricas reales, estado de modelos | Funcional |
-| F2 | **Cultivo** | N, P, K, temperatura, humedad, pH, lluvia | Cultivo, confianza, top-3, advertencia si <50% | Funcional, métricas reales |
+| F2 | **Cultivo** | Distrito, o altitud + temperatura + lluvia + riego + región | Top-3 de cultivos principales con probabilidad, lo cosechado en el distrito (ENA) y avisos | Funcional, métricas reales |
 | F3 | **Precios** | Producto (preseleccionado desde F2), horizonte 3–12 | Historia y pronóstico, IC95%, MAE/RMSE/MAPE contra baseline | Funcional, métricas reales |
 | F4 | **Grupos** | Hereda el cultivo de F2 | 3 grupos con lectura de riesgo, PCA, silhouette y codo | Funcional, métricas reales |
 | F5 | **Hojas** | Foto JPG/PNG/WEBP | Enfermedad, confianza, top-3, derivación si <70% | Funcional, modelo real |
@@ -52,7 +52,7 @@ Presentación (React + Vite):  Inicio | Cultivo | Precios | Grupos | Hojas | Res
 API (FastAPI):                13 endpoints /api/* + validación + Swagger en /docs
   predecir / pronosticar / resumir + métricas + estado de modelos
 Módulos de IA (src/, interfaz entrenar/predecir/evaluar):
-  rf_cultivo.pkl (local) | precios_<prod>.json | mobilenetv2_features.onnx + hojas_cabeza.npz
+  cultivo_peru.pkl (local) | precios_<prod>.json | mobilenetv2_features.onnx + hojas_cabeza.npz
   grupos.json | textrank (sin modelo, algorítmico)
 Datos y artefactos:           /data (CSV reales, TXT, PDFs) + /models (.json/.onnx/.npz; .pkl local)
 ```
@@ -61,31 +61,53 @@ Cada módulo vive en un archivo independiente con la misma interfaz, de modo que
 el equipo trabaja en paralelo y cada pieza se prueba por separado (scripts/smoke.py).
 
 ### 3.1 Predicción (`src/cultivo.py`, `scripts/train_cultivo.py`)
-**Datos reales:** Crop Recommendation dataset (Figshare, CC BY 4.0; mismo archivo
-que el dataset de Kaggle), 2200 filas, 22 cultivos con 100 casos cada uno y siete
-variables (N, P, K, temperatura, humedad, pH, lluvia). Se descarga con
-`scripts/descargar_cultivo.py`, que verifica el SHA-256 del archivo.
+**Problema:** ¿qué cultivos son importantes en zonas del Perú con condiciones como las
+mías? **Datos reales peruanos** (`scripts/descargar_cultivo_peru.py`, descargas con
+SHA-256 verificado, sin login):
+- **Etiquetas:** INEI, Encuesta Nacional Agropecuaria (ENA) 2019, módulo de cultivos
+  (122 705 registros parcela–cultivo). Por distrito se calcula la participación de cada
+  cultivo en el área cosechada (expandida con el factor de la encuesta) entre cultivos
+  alimenticios y comerciales; pastos, forrajes y coca no cuentan. Un cultivo es
+  «principal» si ocupa al menos 10% del área.
+- **Variables:** altitud y coordenadas de la capital del distrito (ubigeo-peru-aumentado,
+  MIT) y clima normal 1970–2000 de WorldClim 2.1 (temperatura media, máxima, mínima,
+  lluvia anual, lluvia del mes seco, estacionalidad), más el porcentaje de parcelas con
+  riego (ENA) y la región natural.
+Resultado: **1076 distritos** de los 25 departamentos y **16 cultivos** con al menos
+50 distritos (papa, maíz amiláceo, maíz amarillo duro, arroz, café, cacao, plátano,
+yuca, palta, quinua, trigo, cebada, haba, arveja, vid y cítricos).
 
-**Evaluación:** se separa un 20% de prueba estratificado (440 casos) que no se usa
-para elegir nada. Con el 80% restante (1760 casos), validación cruzada estratificada
-de 5 pliegues compara tres modelos y se elige el de mayor F1 macro.
+**Modelo:** multi-etiqueta (un distrito puede tener varios cultivos principales); para
+cada cultivo da la probabilidad de ser principal en esas condiciones. Dos modos: por
+**distrito** (todas las variables del lugar) y por **condiciones a mano** (altitud,
+temperatura media, lluvia anual, riego y región, que un productor conoce).
 
-| Modelo | F1 validación cruzada | Accuracy prueba | F1 prueba |
+**Evaluación sin fuga espacial:** distritos vecinos se parecen, así que departamentos
+completos (AMAZONAS, HUANCAVELICA, JUNIN, MADRE DE DIOS, TUMBES; 188 distritos) se reservan para la prueba y el
+modelo se elige con validación cruzada agrupada por departamento sobre los demás.
+Métrica principal: **acierto top-3** (el cultivo dominante del distrito está entre los 3
+recomendados); también PR-AUC macro.
+
+| Modelo | Acierto top-3 validación | Acierto top-3 prueba | PR-AUC prueba |
 |---|---|---|---|
-| Regresión logística | 0.9678 ± 0.0068 | 0.9727 | 0.9725 |
-| Random Forest (usado) | 0.9937 ± 0.0056 | 0.9932 | 0.9932 |
-| HistGradientBoosting | 0.9921 ± 0.0042 | 0.9886 | 0.9887 |
+| Random Forest · por distrito (usado) | 75% | 85% | 0.4836 |
+| Regresión logística · por distrito | 72% | 81% | 0.4444 |
+| Random Forest · condiciones a mano (usado) | 76% | 85% | 0.4873 |
+| Regresión logística · condiciones a mano | 73% | 80% | 0.459 |
+| Referencia: lo más común en la región natural | 62% | 70% | 0.2912 |
+| Referencia: lo más común en todo el Perú | 55% | 61% | 0.1546 |
 
-**Calibración:** la app usa umbrales de confianza (0.50 y 0.70), así que se mide el
-error de calibración (ECE) con predicciones fuera de pliegue del entrenamiento:
-0.046 sin calibrar y 0.0538 con calibración sigmoid; como calibrar no mejora, se usa el modelo sin calibrar.
-La prueba no interviene en la decisión: solo se reporta su ECE (0.0398).
-**Importancia por permutación (F1):** humidity 0.3091, N 0.1995, rainfall 0.1783, K 0.1595, P 0.1114, ph 0.0087, temperature 0.0059.
+**Lectura:** Random Forest supera con claridad a las referencias (en departamentos nunca
+vistos, 85% contra 70% de «lo más común en la región»). El modo a mano rinde
+igual que el completo. Variables que más pesan: altitud (0.20), temp_media (0.13), temp_min_frio (0.13), temp_max_calido (0.11); la altitud
+domina, coherente con la agricultura andina. Ejemplos: Puno → papa y quinua; Ica → vid;
+Chiclayo → arroz; Huancayo → papa, haba y cebada.
 
-**Entradas fuera de rango:** se guardan los rangos de entrenamiento y la app avisa
-cuando un valor está fuera (por ejemplo, la lluvia del dataset va de 20 a 300 mm:
-no es lluvia anual). Límite: el dataset es de India, no peruano; la cifra de
-acierto es alta porque el dataset es muy separable, no por una ventaja del modelo.
+**Límites:** las etiquetas dicen qué se cultiva (influido por mercado, tradición y
+riego), no el óptimo agronómico. La ENA es una muestra representativa por departamento,
+no por distrito. No hay análisis de suelo público por parcela (N, P, K); SoilGrids estuvo
+inestable y no se usa. Cebolla, mango y olluco quedan fuera por aparecer en menos de
+50 distritos.
 
 ### 3.2 Series temporales (`src/precios.py`, `scripts/train_precios.py`)
 **Datos reales:** precio promedio mensual mayorista (S/ por kg) de 22 productos,
@@ -226,7 +248,7 @@ extractivo; PDFs escaneados requieren OCR.
 
 | Módulo | Fuente real | Acceso y formato | Licencia y uso | Estado |
 |---|---|---|---|---|
-| Predicción | Crop Recommendation dataset (Figshare/Kaggle, ICFA) | CSV, 2200 filas, descarga con `scripts/descargar_cultivo.py` (SHA-256 verificado) | CC BY 4.0; origen India, se declara | **Real** |
+| Predicción | INEI ENA 2019 (módulo 1530) + ubigeo-peru-aumentado + WorldClim 2.1 | Stata + CSV + GeoTIFF; tabla de 1076 distritos con `scripts/descargar_cultivo_peru.py` (SHA-256) | Datos abiertos INEI; MIT; WorldClim con cita (Fick & Hijmans 2017) | **Real (Perú)** |
 | Series y clustering | Precios mayoristas MIDAGRI, SISAP v2 | Consulta web (HTML), descarga con `scripts/descargar_precios.py` | Datos públicos del Estado | **Real**: 22 productos, 2010–2026 (hasta octubre) |
 | Imágenes | PlantVillage (Hugging Face) + PlantDoc (GitHub) | Imágenes; entrenamiento 11 clases + prueba de campo | CC0-1.0 / CC BY 4.0 | **Real**: laboratorio y campo |
 | Resumen | Boletines MIDAGRI e INIA (PDF) | PDF con texto | Documentos públicos | Ejemplo incluido |
@@ -258,7 +280,7 @@ licencias de pago.
 
 ## 7. Limitaciones declaradas
 
-Fotos de laboratorio contra fotos de campo. Dataset de cultivos de origen indio.
+Fotos de laboratorio contra fotos de campo. Recomendador basado en lo que se cultiva por distrito (ENA 2019), no en análisis de suelo.
 Precios sensibles a eventos externos. Resumen solo extractivo. Conexión
 Cultivo→Precios solo para los 14 cultivos con precio mayorista en Lima. Grupos
 de riesgo calculados sobre 22 productos.

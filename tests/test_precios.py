@@ -135,8 +135,10 @@ class CatalogoTest(unittest.TestCase):
     def test_products_with_series_match_downloaded_products(self):
         self.assertEqual(sorted(PRODUCTOS_CON_SERIE), sorted(PRODUCTOS))
 
-    def test_chickpea_maps_to_garbanzo(self):
-        self.assertEqual(MAPA_CULTIVO_PRODUCTO["chickpea"], "garbanzo")
+    def test_peruvian_crop_classes_map_to_price_products(self):
+        self.assertEqual(MAPA_CULTIVO_PRODUCTO["maiz_amarillo_duro"], "maiz")
+        self.assertEqual(MAPA_CULTIVO_PRODUCTO["vid"], "uva")
+        self.assertEqual(MAPA_CULTIVO_PRODUCTO["papa"], "papa")
 
 
 if __name__ == "__main__":

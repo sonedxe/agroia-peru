@@ -2,7 +2,7 @@
 
 Real data is NOT generated here (running this script never overwrites it):
 - prices: scripts/descargar_precios.py  -> data/precios_midagri.csv (MIDAGRI SISAP)
-- crops:  scripts/descargar_cultivo.py  -> data/cultivo_recomendacion.csv (Crop Recommendation)
+- crops:  scripts/descargar_cultivo_peru.py -> data/cultivo_peru_distritos.csv (INEI ENA 2019)
 Output: data/boletin_midagri_ejemplo.txt
 """
 from __future__ import annotations

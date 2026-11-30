@@ -12,11 +12,14 @@ y gráficos.
 
 ### Paso 1 — Cultivo: ¿qué siembro? 🌾
 1. Ve a la sección **Cultivo** (menú lateral).
-2. Ingresa los 7 valores de tu terreno: N, P, K, temperatura, humedad, pH y lluvia.
-   Si no tienes análisis de suelo, usa los valores de ejemplo (un terreno típico de arroz)
-   y ajústalos. Ojo: la lluvia del modelo va de 20 a 300 mm (no es lluvia anual).
-3. Pulsa **Recomendar cultivo**.
-4. Lee el resultado: cultivo recomendado + confianza + top-3 alternativas.
+2. Elige cómo describir tu zona:
+   - **Elegir mi distrito** (departamento → provincia → distrito): la app usa la
+     altitud, el clima y el riego del distrito. Viene preseleccionado Puno.
+   - **Ingresar condiciones a mano**: altitud, temperatura media, lluvia anual,
+     región natural y si tu parcela tiene riego.
+3. Pulsa **Ver mi recomendación**.
+4. Lee el resultado: los 3 cultivos más probables como principales en zonas como la
+   tuya y, en modo distrito, **lo que hoy se cosecha ahí** según la ENA 2019 (INEI).
    - Si la confianza es **menor a 50%**, la app te avisa que lo tomes como
      orientación y consultes a un técnico.
    - Si algún valor está **fuera del rango** de los datos de entrenamiento, la app
@@ -75,6 +78,7 @@ y gráficos.
 
 1. Las fotos de entrenamiento son de **laboratorio**: con fotos de campo el
    acierto puede bajar.
-2. El recomendador se entrenó con datos de **origen indio**, no peruano.
+2. El recomendador aprende de **lo que se cultiva en cada distrito** (ENA 2019), no de
+   un análisis de suelo: dice qué se da en zonas como la tuya, no el óptimo agronómico.
 3. Los precios pueden alterarse por **eventos externos** (clima, paros, plagas).
 4. El resumen es **extractivo**: recorta frases, no redacta conclusiones nuevas.

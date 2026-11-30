@@ -28,6 +28,7 @@ export const api = {
   cultivoPredecir: (v) =>
     req("/api/cultivo/predecir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) }),
   cultivoMetricas: () => req("/api/cultivo/metricas"),
+  cultivoDistritos: () => req("/api/cultivo/distritos"),
   serie: (producto, meses = 24) => req(`/api/precios/serie?producto=${encodeURIComponent(producto)}&meses=${meses}`),
   pronosticar: (producto, pasos) =>
     req("/api/precios/pronosticar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ producto, pasos }) }),

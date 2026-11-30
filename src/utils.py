@@ -7,47 +7,37 @@ BASE = Path(__file__).resolve().parent.parent
 DATA = BASE / "data"
 MODELS = BASE / "models"
 
-CULTIVO_MODEL = MODELS / "rf_cultivo.pkl"
+CULTIVO_MODEL = MODELS / "cultivo_peru.pkl"
 PRECIOS_RESUMEN = MODELS / "precios_metricas.json"
 GRUPOS_MODEL = MODELS / "grupos.json"
 HOJAS_MODEL = MODELS / "mobilenet_hojas.h5"
 
-# Hilo conductor: cultivos del recomendador -> productos con serie de precios
-# reales (MIDAGRI SISAP, ver scripts/descargar_precios.py). Los cultivos sin
-# equivalente en el mercado mayorista de Lima muestran "sin serie disponible".
+# Hilo conductor: cultivos del recomendador (clases de la ENA 2019) -> producto con
+# serie de precios reales (MIDAGRI SISAP). Los que no tienen precio mayorista en Lima
+# se ofrecen igual y la app sugiere el mejor cultivo que sí tiene precio.
 MAPA_CULTIVO_PRODUCTO = {
-    "rice": "arroz",
-    "maize": "maiz",
-    "chickpea": "garbanzo",
-    "kidneybeans": "frijol",
-    "pigeonpeas": "frijol",
-    "mothbeans": "frijol",
-    "mungbean": "frijol",
-    "blackgram": "frijol",
-    "lentil": "lenteja",
-    "pomegranate": "granada",
-    "banana": "platano",
+    "papa": "papa",
+    "maiz_amarillo_duro": "maiz",
+    "arroz": "arroz",
+    "platano": "platano",
+    "palta": "palta",
+    "yuca": "yuca",
+    "vid": "uva",
+    "citricos": "naranja",
     "mango": "mango",
-    "grapes": "uva",
-    "watermelon": "sandia",
-    "muskmelon": "melon",
-    "apple": "manzana",
-    "orange": "naranja",
+    "cebolla": "cebolla",
+    "camote": "camote",
     "papaya": "papaya",
-    "coconut": "coco",
-    "cotton": "algodon",
-    "jute": "yute",
-    "coffee": "cafe",
 }
 
-# Display names (Spanish) for the crop-recommendation classes.
+# Display names (Spanish) for the crop classes built from ENA 2019.
 NOMBRES_CULTIVO = {
-    "rice": "arroz", "maize": "maíz", "chickpea": "garbanzo", "kidneybeans": "frijol rojo",
-    "pigeonpeas": "frijol de palo (gandul)", "mothbeans": "frijol moth", "mungbean": "frijol mungo",
-    "blackgram": "frijol negro (urad)", "lentil": "lenteja", "pomegranate": "granada",
-    "banana": "plátano", "mango": "mango", "grapes": "uva", "watermelon": "sandía",
-    "muskmelon": "melón", "apple": "manzana", "orange": "naranja", "papaya": "papaya",
-    "coconut": "coco", "cotton": "algodón", "jute": "yute", "coffee": "café",
+    "papa": "papa", "maiz_amilaceo": "maíz amiláceo", "maiz_amarillo_duro": "maíz amarillo duro",
+    "arroz": "arroz", "cafe": "café", "cacao": "cacao", "platano": "plátano", "yuca": "yuca",
+    "palta": "palta", "quinua": "quinua", "trigo": "trigo", "cebada": "cebada", "haba": "haba",
+    "arveja": "arveja", "olluco": "olluco", "vid": "vid (uva)", "citricos": "cítricos",
+    "mango": "mango", "cana_azucar": "caña de azúcar", "cebolla": "cebolla", "papaya": "papaya",
+    "camote": "camote",
 }
 
 PRODUCTOS_CON_SERIE = [
