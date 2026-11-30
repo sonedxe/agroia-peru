@@ -38,6 +38,7 @@ agroia-peru/
 └── docs/
     ├── manual-instalacion.md
     ├── manual-usuario.md
+    ├── deuda-tecnica.md     # problemas conocidos y mejoras pendientes
     └── informe-tecnico.md
 ```
 
