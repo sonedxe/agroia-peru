@@ -105,6 +105,12 @@ igual que el completo. Variables que más pesan: altitud (0.20), temp_media (0.1
 domina, coherente con la agricultura andina. Ejemplos: Puno → papa y quinua; Ica → vid;
 Chiclayo → arroz; Huancayo → papa, haba y cebada.
 
+**Condiciones que no existen:** en el modo manual, además de avisar si un valor sale del rango
+de entrenamiento, se mide la distancia (altitud, temperatura y log de la lluvia, estandarizadas)
+al distrito real más parecido. Si es mayor que el percentil 99 de la distancia de cada distrito a
+su vecino más cercano, la app avisa que las condiciones no se parecen a ningún distrito del Perú,
+nombra el más parecido y no muestra porcentajes (p. ej. costa a 4000 m con 25 °C y 0 mm).
+
 **Límites:** las etiquetas dicen qué se cultiva (influido por mercado, tradición y
 riego), no el óptimo agronómico. La ENA es una muestra representativa por departamento,
 no por distrito; promediar tres campañas reduce ese ruido. No hay análisis de suelo público por parcela (N, P, K); SoilGrids estuvo

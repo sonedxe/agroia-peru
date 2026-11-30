@@ -20,6 +20,7 @@ lluvia, riego y región, que el usuario puede ingresar). Interfaz: entrenar() / 
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 from pathlib import Path
 
 import joblib
@@ -207,11 +208,44 @@ def _item(c: str, p: float) -> dict:
     return {"cultivo": c, "nombre": NOMBRES_CULTIVO.get(c, c), "prob": round(float(p), 4)}
 
 
+PERCENTIL_ATIPICO = 99  # conditions farther from every district than 99% of districts are from their neighbour
+
+
+def _clima(altitud, temp_media, lluvia_anual) -> np.ndarray:
+    return np.column_stack([altitud, temp_media, np.log1p(np.maximum(lluvia_anual, 0))]).astype(float)
+
+
+@lru_cache(maxsize=2)
+def _referencia_manual(csv_path: str):
+    """Standardised (altitude, temperature, log rain) of real districts and the distance
+    threshold: the PERCENTIL_ATIPICO percentile of each district's nearest-neighbour distance."""
+    t = cargar_tabla(csv_path)
+    Z = _clima(t["altitud"], t["temp_media"], t["lluvia_anual"])
+    mu, sd = Z.mean(axis=0), Z.std(axis=0)
+    Zs = (Z - mu) / sd
+    d = np.sqrt(((Zs[:, None, :] - Zs[None, :, :]) ** 2).sum(-1))
+    np.fill_diagonal(d, np.inf)
+    nombres = (t["distrito"] + ", " + t["departamento"]).tolist()
+    return mu, sd, Zs, float(np.percentile(d.min(axis=1), PERCENTIL_ATIPICO)), nombres, t
+
+
+def parecido_a_distritos(valores: dict, csv_path: str | Path = CSV_DISTRITOS) -> dict:
+    """Nearest real district to manual conditions and whether they are unlike all of them."""
+    mu, sd, Zs, umbral, nombres, t = _referencia_manual(str(csv_path))
+    z = (_clima([valores["altitud"]], [valores["temp_media"]], [valores["lluvia_anual"]]) - mu) / sd
+    dist = np.sqrt(((Zs - z) ** 2).sum(axis=1))
+    i = int(dist.argmin())
+    f = t.iloc[i]
+    return {"atipica": bool(dist[i] > umbral), "distancia": round(float(dist[i]), 3), "umbral": round(umbral, 3),
+            "mas_parecido": {"nombre": nombres[i], "altitud": round(float(f["altitud"])),
+                             "temp_media": round(float(f["temp_media"]), 1), "lluvia_anual": round(float(f["lluvia_anual"]))}}
+
+
 def predecir(entrada: dict, modelo_path: str | Path, csv_path: str | Path = CSV_DISTRITOS) -> dict:
     """entrada: {"ubigeo"} (modo distrito) o {altitud, temp_media, lluvia_anual, riego, region_natural}."""
     b = joblib.load(modelo_path)
     clases, extra = b["clases"], {}
-    fuera = []
+    fuera, parecido = [], None
     if entrada.get("ubigeo"):
         modo = "distrito"
         t = cargar_tabla(csv_path)
@@ -239,6 +273,7 @@ def predecir(entrada: dict, modelo_path: str | Path, csv_path: str | Path = CSV_
                            **{r: float(r == region) for r in REGIONES}}])[FEATURES["manual"]]
         fuera = [{"variable": k, "valor": v, "min": b["rangos"][k][0], "max": b["rangos"][k][1]}
                  for k, v in valores.items() if not b["rangos"][k][0] <= v <= b["rangos"][k][1]]
+        parecido = parecido_a_distritos(valores, csv_path)
     proba = b["modelos"][modo].predict_proba(X)[0]
     orden = sorted(zip(clases, proba), key=lambda x: -x[1])
     top, p_top = orden[0]
@@ -249,9 +284,15 @@ def predecir(entrada: dict, modelo_path: str | Path, csv_path: str | Path = CSV_
         nombres = ", ".join(NOMBRE_VARIABLE[f["variable"]] for f in fuera)
         avisos.append(f"Valores fuera del rango de los distritos de entrenamiento ({nombres}): "
                       "el modelo está extrapolando; tómalo con cautela.")
+    elif parecido and parecido["atipica"]:
+        m = parecido["mas_parecido"]
+        avisos.append("Estas condiciones no se parecen a ningún distrito del Perú (el más parecido es "
+                      f"{m['nombre']}: {m['altitud']} m, {m['temp_media']} °C, {m['lluvia_anual']} mm). "
+                      "Revisa los datos: la recomendación no es fiable.")
     return {"modo": modo, "cultivo": top, "nombre": NOMBRES_CULTIVO.get(top, top),
             "confianza": round(float(p_top), 4), "top3": [_item(c, p) for c, p in orden[:3]],
             "ranking": [_item(c, p) for c, p in orden], "fuera_de_rango": fuera,
+            "atipica": bool(parecido and parecido["atipica"]),
             "advertencia": " ".join(avisos), **extra}
 
 

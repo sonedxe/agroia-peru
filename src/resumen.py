@@ -156,10 +156,29 @@ def elegir_ejemplo(docs: list[dict]) -> dict:
     return min(agricolas or docs, key=lambda d: len(d["texto"]))
 
 
+_NUMERO_PAGINA = re.compile(r"^\s*((p[aá]gina|p[aá]g\.?|page)\s*)?\d+(\s*(de|/|of)\s*\d+)?\s*$", re.I)
+
+
+def unir_paginas(paginas: list[str]) -> str:
+    """Join PDF pages dropping page numbers and running headers/footers: lines that
+    repeat (ignoring digits) on at least half of the pages of a multi-page document."""
+    lineas = [[l.strip() for l in p.splitlines()] for p in paginas]
+    clave = lambda l: re.sub(r"\d+", "#", l)  # noqa: E731 - "Página 1" and "Página 2" match
+    repetidas = set()
+    if len(paginas) >= 2:
+        conteo = Counter(k for ls in lineas for k in {clave(l) for l in ls if l})
+        repetidas = {k for k, n in conteo.items() if n >= max(2, len(paginas) / 2)}
+    return "\n".join(l for ls in lineas for l in ls
+                     if l and clave(l) not in repetidas and not _NUMERO_PAGINA.match(l))
+
+
 def resumir_pdf(pdf_path: str | Path, n_frases: int = 5, metodo: str | None = None) -> dict:
     from pypdf import PdfReader
     reader = PdfReader(str(pdf_path))
-    texto = "\n".join((p.extract_text() or "") for p in reader.pages)
+    texto = unir_paginas([p.extract_text() or "" for p in reader.pages])
+    if not dividir_frases(texto):
+        raise ValueError("El PDF no tiene texto que se pueda leer: parece escaneado (una imagen). "
+                         "Usa un PDF con texto o copia el texto y pégalo.")
     out = resumir_texto(texto, n_frases=n_frases, metodo=metodo)
     out["paginas"] = len(reader.pages)
     return out

@@ -88,6 +88,30 @@ class EjemploTest(unittest.TestCase):
         self.assertEqual(resumen.elegir_ejemplo(docs)["texto"], "corto")
 
 
+class PdfTest(unittest.TestCase):
+    def test_pdf_without_text_is_rejected_with_a_clear_message(self):
+        import tempfile
+        from pypdf import PdfWriter
+        w = PdfWriter()
+        w.add_blank_page(width=595, height=842)  # like a scanned page: no text layer
+        ruta = Path(tempfile.mkdtemp()) / "escaneado.pdf"
+        with open(ruta, "wb") as f:
+            w.write(f)
+        with self.assertRaises(ValueError) as ctx:
+            resumen.resumir_pdf(ruta)
+        self.assertIn("no tiene texto", str(ctx.exception))
+
+    def test_repeated_headers_footers_and_page_numbers_are_dropped(self):
+        paginas = ["AgroIA Perú · Informe\nLa papa subió de precio en Lima por las lluvias.\nPágina 1",
+                   "AgroIA Perú · Informe\nEl arroz se mantuvo estable durante todo el mes.\nPágina 2",
+                   "AgroIA Perú · Informe\nLa palta bajó por la mayor oferta de la costa.\n3"]
+        texto = resumen.unir_paginas(paginas)
+        self.assertNotIn("AgroIA Perú · Informe", texto)
+        self.assertNotIn("Página", texto)
+        self.assertIn("La palta bajó por la mayor oferta de la costa.", texto)
+        self.assertNotRegex(texto, r"(?m)^\s*3\s*$")
+
+
 class RougeTest(unittest.TestCase):
     def test_identical_texts_score_one(self):
         r = resumen.rouge("el precio de la papa bajó", "el precio de la papa bajó")

@@ -256,8 +256,8 @@ async def hojas_predecir(archivo: UploadFile = File(...)):
     data = await _leer_upload(archivo)
     try:
         img = Image.open(io.BytesIO(data))
-    except Exception as e:
-        raise HTTPException(400, f"Imagen inválida: {e}") from e
+    except Exception as e:  # noqa: BLE001 - Pillow raises varied errors; never leak them
+        raise HTTPException(400, "El archivo no es una imagen válida: sube una foto JPG, PNG o WEBP.") from e
     # CPU-bound (features + predict): no bloquear el event loop
     return await asyncio.to_thread(M_hojas.predecir, img)
 
@@ -296,8 +296,10 @@ async def resumen_pdf(archivo: UploadFile = File(...),
         tmp = Path(f.name)
     try:
         return M_resumen.resumir_pdf(tmp, n_frases=n_frases)
-    except Exception as e:
-        raise HTTPException(400, f"No se pudo leer el PDF: {e}") from e
+    except ValueError as e:  # our own, already user-facing (e.g. scanned PDF without text)
+        raise HTTPException(422, str(e)) from e
+    except Exception as e:  # noqa: BLE001 - damaged or protected PDF; never leak parser errors
+        raise HTTPException(400, "No se pudo leer el PDF: puede estar dañado o protegido con contraseña.") from e
     finally:
         tmp.unlink(missing_ok=True)
 

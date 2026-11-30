@@ -52,6 +52,30 @@ class EndpointCultivoTest(unittest.TestCase):
         if cls.parche:
             cls.parche.stop()
 
+    def test_invalid_image_error_has_no_technical_details(self):
+        import asyncio
+        import io
+        from fastapi import HTTPException, UploadFile
+        from starlette.datastructures import Headers
+        archivo = UploadFile(file=io.BytesIO(b"esto no es una imagen"), filename="hoja.jpg",
+                             headers=Headers({"content-type": "image/jpeg"}))
+        with self.assertRaises(HTTPException) as ctx:
+            asyncio.run(self.main.hojas_predecir(archivo))
+        self.assertEqual(ctx.exception.status_code, 400)
+        self.assertNotIn("BytesIO", ctx.exception.detail)
+        self.assertIn("no es una imagen", ctx.exception.detail)
+
+    def test_impossible_manual_conditions_are_flagged_as_unlike_any_district(self):
+        from src import cultivo
+        modelo = self.main.CULTIVO_MODEL
+        rara = cultivo.predecir(dict(altitud=4000, temp_media=25, lluvia_anual=0, riego=False,
+                                     region_natural="costa"), modelo)
+        normal = cultivo.predecir(dict(altitud=100, temp_media=21, lluvia_anual=20, riego=True,
+                                       region_natural="costa"), modelo)
+        self.assertTrue(rara["atipica"])
+        self.assertIn("no se parecen a ningún distrito", rara["advertencia"])
+        self.assertFalse(normal["atipica"])
+
     def test_unknown_district_is_404_and_incomplete_or_mixed_input_is_422(self):
         from fastapi import HTTPException
         main = self.main
