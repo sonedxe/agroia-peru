@@ -19,7 +19,7 @@ y gráficos.
      región natural y si tu parcela tiene riego.
 3. Pulsa **Ver mi recomendación**.
 4. Lee el resultado: los 3 cultivos más probables como principales en zonas como la
-   tuya y, en modo distrito, **lo que hoy se cosecha ahí** según la ENA 2019 (INEI).
+   tuya y, en modo distrito, **lo que se cosecha ahí** según las ENA 2019, 2022 y 2024 (INEI).
    - Si la confianza es **menor a 50%**, la app te avisa que lo tomes como
      orientación y consultes a un técnico.
    - Si algún valor está **fuera del rango** de los datos de entrenamiento, la app
@@ -78,7 +78,7 @@ y gráficos.
 
 1. Las fotos de entrenamiento son de **laboratorio**: con fotos de campo el
    acierto puede bajar.
-2. El recomendador aprende de **lo que se cultiva en cada distrito** (ENA 2019), no de
+2. El recomendador aprende de **lo que se cultiva en cada distrito** (ENA 2019, 2022 y 2024), no de
    un análisis de suelo: dice qué se da en zonas como la tuya, no el óptimo agronómico.
 3. Los precios pueden alterarse por **eventos externos** (clima, paros, plagas).
 4. El resumen es **extractivo**: recorta frases, no redacta conclusiones nuevas.

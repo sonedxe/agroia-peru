@@ -34,7 +34,7 @@ try {
   await page.waitForSelector("text=/Ver a cuánto se vende|No hay precios mayoristas/", { timeout: 20000 });
   const puno = (await page.locator(".respuesta").innerText()).replace(/\s+/g, " ");
   ok("cultivo: distrito por defecto (Puno) recomienda papa y muestra lo que se cosecha ahí",
-     /sembrar papa/.test(puno) && /Lo que hoy se cosecha en PUNO/.test(puno), puno.slice(0, 200));
+     /sembrar papa/.test(puno) && /Lo que se cosecha en PUNO \(promedio de \d encuestas? ENA/.test(puno), puno.slice(0, 260));
   const conSerie = await page.locator("text=/Ver a cuánto se vende/").count();
   const textoCultivo = (await page.locator(".respuesta").innerText()).replace(/\s+/g, " ");
   ok("cultivo: el flujo siempre lleva a un producto con precio", conSerie > 0, textoCultivo.slice(0, 260));

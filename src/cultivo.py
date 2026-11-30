@@ -1,7 +1,7 @@
 """Módulo 1 — Predicción: qué cultivos son importantes en zonas con condiciones como las tuyas.
 
 Datos reales peruanos (scripts/descargar_cultivo_peru.py → data/cultivo_peru_distritos.csv):
-etiquetas de la Encuesta Nacional Agropecuaria 2019 (INEI) por distrito; altitud y
+etiquetas de la Encuesta Nacional Agropecuaria 2019, 2022 y 2024 (INEI) por distrito; altitud y
 coordenadas de la capital del distrito; clima normal de WorldClim 2.1.
 
 Problema multi-etiqueta: un distrito puede tener varios cultivos importantes (>= 10% del
@@ -193,7 +193,7 @@ def entrenar(csv_path: str | Path, destino: str | Path, random_state: int = 42, 
         "folds": n_splits, "umbral_share": UMBRAL_SHARE, "min_distritos": MIN_DISTRITOS,
         "positivos_por_clase": {c: int(Y_all[:, j].sum()) for j, c in enumerate(clases)},
         "importancia_variables": importancia, "rangos_manual": rangos,
-        "fuente": "INEI ENA 2019 + WorldClim 2.1 + ubigeo-peru-aumentado (ver data/cultivo_peru_fuente.json)",
+        "fuente": "INEI ENA 2019, 2022 y 2024 + WorldClim 2.1 + ubigeo-peru-aumentado (ver data/cultivo_peru_fuente.json)",
     }
     destino = Path(destino)
     destino.parent.mkdir(parents=True, exist_ok=True)
@@ -223,7 +223,7 @@ def predecir(entrada: dict, modelo_path: str | Path, csv_path: str | Path = CSV_
         shares = {c.removeprefix("share_"): float(f[c]) for c in t.columns if c.startswith("share_")}
         extra = {"distrito": {k: (f[k] if isinstance(f[k], str) else round(float(f[k]), 2))
                               for k in ("ubigeo", "departamento", "provincia", "distrito", "region_natural",
-                                        "altitud", "temp_media", "lluvia_anual", "riego_pct")},
+                                        "altitud", "temp_media", "lluvia_anual", "riego_pct", "n_anios")},
                  "observado": [{"cultivo": c, "nombre": NOMBRES_CULTIVO.get(c, c), "share": round(s, 3)}
                                for c, s in sorted(shares.items(), key=lambda x: -x[1]) if s >= UMBRAL_SHARE]}
     else:

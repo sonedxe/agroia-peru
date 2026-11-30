@@ -27,7 +27,7 @@ agroia-peru/
 │   └── utils.py
 ├── scripts/
 │   ├── make_demo_data.py   # Escribe el boletín de ejemplo (no toca datos reales)
-│   ├── descargar_cultivo_peru.py # Arma la tabla de distritos (INEI ENA 2019 + WorldClim)
+│   ├── descargar_cultivo_peru.py # Arma la tabla de distritos (INEI ENA 2019/2022/2024 + WorldClim)
 │   ├── descargar_precios.py # Descarga precios reales de MIDAGRI (SISAP)
 │   ├── train_cultivo.py
 │   ├── train_precios.py
@@ -78,7 +78,7 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 
 | Módulo | Fuente | Estado |
 |---|---|---|
-| Predicción | INEI Encuesta Nacional Agropecuaria 2019 + WorldClim 2.1 + ubigeo | **Real (Perú)**: `data/cultivo_peru_distritos.csv`, 1076 distritos |
+| Predicción | INEI Encuesta Nacional Agropecuaria 2019, 2022 y 2024 + WorldClim 2.1 + ubigeo | **Real (Perú)**: `data/cultivo_peru_distritos.csv`, 1679 distritos |
 | Series + Clustering | Precios mayoristas MIDAGRI (SISAP) | **Real**: `data/precios_midagri.csv`, 22 productos, 2010–2026 (hasta octubre) |
 | Imágenes | PlantVillage (laboratorio, CC0) + PlantDoc (campo, CC BY 4.0) | **Real**: 11 clases de papa, tomate y maíz; prueba de campo |
 | Resumen | Boletines MIDAGRI / INIA en PDF | Ejemplo en `data/boletin_midagri_ejemplo.txt` |

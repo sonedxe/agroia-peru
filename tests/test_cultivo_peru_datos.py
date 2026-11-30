@@ -18,6 +18,7 @@ ENA = pd.DataFrame({
     "P204_NOM": ["PAPA BLANCA", "PAPA NATIVA", "PASTO BRAQUEARIA", "QUINUA", "ARROZ CASCARA", "CEBOLLA"],
     "P212": [1, 1, 1, 2, 3, 3],
     "P217_SUP_ha": [1.0, 2.0, 50.0, 1.0, 4.0, 1.0],
+    "ANIO": [2019] * 6,
 })
 UBIGEO = pd.DataFrame({"inei": ["010101", "020102"], "departamento": ["AMAZONAS", "ANCASH"],
                        "provincia": ["P1", "P2"], "distrito": ["D1", "D2"], "altitude": [3300, 50],
@@ -53,6 +54,40 @@ class ConstruirTablaTest(unittest.TestCase):
     def test_crop_mapping_has_no_forage(self):
         todos = {n for nombres in dcp.CLASES_ENA.values() for n in nombres}
         self.assertFalse(any(n.startswith(("PASTO", "ALFALFA", "AVENA FORRAJERA", "COCA")) for n in todos))
+
+
+class VariosAniosTest(unittest.TestCase):
+    def test_shares_are_averaged_over_the_years_each_district_was_surveyed(self):
+        # 2022: district 010101 is all quinua (papa 0, quinua 1); district 020102 not surveyed.
+        ena22 = pd.DataFrame({"CCDD": ["01"], "CCPP": ["01"], "CCDI": ["01"], "REGION": [2], "FACTOR": [1.0],
+                              "P204_NOM": ["QUINUA"], "P212": [1], "P217_SUP_ha": [2.0], "ANIO": [2022]})
+        t = dcp.construir_tabla(pd.concat([ENA, ena22]), UBIGEO, muestreador).set_index("ubigeo")
+        self.assertAlmostEqual(t.loc["010101", "share_papa"], (0.75 + 0.0) / 2)
+        self.assertAlmostEqual(t.loc["010101", "share_quinua"], (0.25 + 1.0) / 2)
+        self.assertEqual(t.loc["010101", "n_anios"], 2)
+        self.assertEqual(t.loc["020102", "n_anios"], 1)
+        self.assertAlmostEqual(t.loc["020102", "share_arroz"], 0.8)
+
+    def test_normalize_harmonises_column_names_between_years(self):
+        d = pd.DataFrame({"CCDD": [1], "CCPP": [2], "CCDI": [3], "REGION": [1], "FACTOR_PRODUCTOR": [5.0],
+                          "P204_NOM": ["ARROZ CASCARA"], "P212": [None], "P217_SUP_ha": [1.0]})
+        n = dcp.normalizar(d, 2024)
+        self.assertEqual(list(n.columns), dcp.COLUMNAS_ENA)
+        self.assertEqual(n.loc[0, "FACTOR"], 5.0)
+        self.assertEqual(n.loc[0, "ANIO"], 2024)
+
+
+class CodigosTest(unittest.TestCase):
+    def test_float_and_missing_district_codes_are_normalised(self):
+        # 2024 CSV: a missing code makes pandas read the column as float (1.0 -> "1.0").
+        d = pd.DataFrame({"CCDD": [1.0, np.nan], "CCPP": [1.0, 2.0], "CCDI": [1.0, 3.0], "REGION": [2, 2],
+                          "FACTOR": [1.0, 1.0], "P204_NOM": ["PAPA BLANCA", "PAPA BLANCA"], "P212": [1, 1],
+                          "P217_SUP_ha": [1.0, 1.0]})
+        n = dcp.normalizar(d, 2024)
+        self.assertEqual(len(n), 1)  # the row without department code is dropped
+        self.assertEqual((n.loc[0, "CCDD"], n.loc[0, "CCPP"], n.loc[0, "CCDI"]), ("01", "01", "01"))
+        t = dcp.construir_tabla(n, UBIGEO.assign(inei=["010101", "020102"]), muestreador)
+        self.assertEqual(t["ubigeo"].tolist(), ["010101"])
 
 
 class SinCoordenadasTest(unittest.TestCase):

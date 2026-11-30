@@ -125,7 +125,7 @@ export default function Cultivo() {
                 </select>
               </div>
             </div>
-            <span className="ayuda">Usamos la altitud y el clima del distrito (WorldClim) y cuánto se riega ahí (ENA 2019).</span>
+            <span className="ayuda">Usamos la altitud y el clima del distrito (WorldClim) y cuánto se riega ahí (ENA 2019, 2022 y 2024).</span>
           </fieldset>
         ) : (
           <fieldset>
@@ -182,7 +182,7 @@ export default function Cultivo() {
           </div>
           {r.observado && (
             <p style={{ fontSize: "0.88rem", color: "#b9d6c5" }}>
-              <b>Lo que hoy se cosecha en {r.distrito.distrito}</b> (ENA 2019):{" "}
+              <b>Lo que se cosecha en {r.distrito.distrito}</b> (promedio de {r.distrito.n_anios} {r.distrito.n_anios === 1 ? "encuesta" : "encuestas"} ENA, 2019–2024):{" "}
               {r.observado.length ? r.observado.map((o) => `${o.nombre} ${pct(o.share)}`).join(" · ") : "sin cultivos principales registrados"}.
               {" "}Altitud {Math.round(r.distrito.altitud)} m · {r.distrito.temp_media} °C · {Math.round(r.distrito.lluvia_anual)} mm/año · riego en {pct(r.distrito.riego_pct)} de parcelas.
             </p>
@@ -224,7 +224,7 @@ export default function Cultivo() {
           <summary>Para el informe: métricas del modelo</summary>
           <div className="cuerpo">
             <p style={{ color: "var(--tinta-2)" }}>
-              Datos reales del Perú: {m.n_distritos} distritos de la Encuesta Nacional Agropecuaria 2019 (INEI),
+              Datos reales del Perú: {m.n_distritos} distritos de la Encuesta Nacional Agropecuaria 2019, 2022 y 2024 (INEI),
               con altitud y clima (WorldClim). Un cultivo es «principal» si ocupa al menos {pct(m.umbral_share)} del
               área cosechada de cultivos alimenticios y comerciales. Para no inflar las cifras, departamentos enteros
               ({m.departamentos_prueba.join(", ")}) se reservan para la prueba, y el modelo se elige con validación

@@ -28,7 +28,7 @@ pip install -r requirements.txt
 
 # 4. Datos: los datos reales ya vienen en data/. Para volver a descargarlos:
 #    python scripts/descargar_precios.py   # MIDAGRI SISAP, ~4 min
-#    python scripts/descargar_cultivo_peru.py   # INEI ENA 2019 + WorldClim (~65 MB), verifica SHA-256
+#    python scripts/descargar_cultivo_peru.py   # INEI ENA 2019/2022/2024 + WorldClim (~240 MB), verifica SHA-256
 
 # 5. Entrenar los modelos (sin GPU). Los .pkl no vienen en el repositorio por
 #    seguridad (un pickle puede ejecutar código al cargarse): se generan aquí.
@@ -88,7 +88,7 @@ python scripts/train_hojas.py         # PlantVillage (entrenamiento) + PlantDoc 
 ## 6. Estructura de artefactos generados
 
 ```
-data/    cultivo_peru_distritos.csv (real, 1076 distritos) · precios_midagri.csv (real, 22 productos 2010–2026 (hasta octubre)) · boletin_*.txt
+data/    cultivo_peru_distritos.csv (real, 1679 distritos) · precios_midagri.csv (real, 22 productos 2010–2026 (hasta octubre)) · boletin_*.txt
 models/  cultivo_peru.pkl/.json (el .pkl se genera localmente) · precios_<prod>.json · grupos.json
          mobilenetv2_features.onnx · hojas_cabeza.npz · hojas.json
 ```

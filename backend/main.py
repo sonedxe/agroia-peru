@@ -102,7 +102,7 @@ def salud():
         },
         "productos_con_serie": PRODUCTOS_CON_SERIE,
         "fuente_datos": "precios: reales MIDAGRI SISAP 2010-01..2026-10; imágenes: "
-                        "PlantVillage (lab) + PlantDoc (campo); cultivo: INEI ENA 2019 + WorldClim "
+                        "PlantVillage (lab) + PlantDoc (campo); cultivo: INEI ENA 2019/2022/2024 + WorldClim "
                         "(distritos del Perú) (ver informe §4)",
         "version": VERSION,
         "clases_hojas": M_hojas.CLASES,
@@ -141,7 +141,7 @@ def cultivo_metricas():
 
 @app.get("/api/cultivo/distritos")
 def cultivo_distritos():
-    """Districts with data (ENA 2019), for the department > province > district selectors."""
+    """Districts with data (ENA 2019/2022/2024), for the department > province > district selectors."""
     return M_cultivo.listar_distritos()
 
 
