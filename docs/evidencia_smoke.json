@@ -1,6 +1,6 @@
 {
   "backend": "http://localhost:8000",
-  "fecha": "2026-11-29T19:56:09",
+  "fecha": "2026-11-29T20:07:28",
   "hechos": {
     "fuente_datos": "precios: reales MIDAGRI SISAP 2010-01..2026-10; imágenes: PlantVillage; cultivo: demo sintética (ver informe §4)",
     "precios": {

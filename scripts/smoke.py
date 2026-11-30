@@ -78,7 +78,7 @@ if __name__ == "__main__":
     hechos = {
         "fuente_datos": s.get("fuente_datos"),
         "precios": {"productos": len(pt),
-                    "modelo_usado": dict(Counter(v["modelo"] for v in pt.values())),
+                    "modelo_usado": dict(Counter(v.get("modelo", "?") for v in pt.values())),
                     "evaluacion": next(iter(pt.values()), {}).get("evaluacion")},
         "grupos": {k: g.get(k) for k in ("algoritmo", "k", "silhouette")},
         "cultivo": {"accuracy_rf": cm.get("random_forest", {}).get("accuracy")},

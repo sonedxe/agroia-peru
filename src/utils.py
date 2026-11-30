@@ -53,13 +53,18 @@ def cultivo_a_producto(cultivo: str) -> str | None:
     return MAPA_CULTIVO_PRODUCTO.get(cultivo.lower().strip())
 
 
+UMBRAL_ALTERNATIVA = 0.10  # below this, the alternative is "the closest", not "suitable"
+
+
 def mejor_alternativa_con_precio(ranking: list[dict]) -> dict | None:
     """First crop in the model's ranking whose product has a price series.
 
     `ranking` is the full list of {"cultivo", "prob"} sorted by probability.
+    `adecuada` is False when the model gives it less than UMBRAL_ALTERNATIVA.
     """
     for item in ranking:
         prod = cultivo_a_producto(item["cultivo"])
         if prod in PRODUCTOS_CON_SERIE:
-            return {"cultivo": item["cultivo"], "producto": prod, "prob": item["prob"]}
+            return {"cultivo": item["cultivo"], "producto": prod, "prob": item["prob"],
+                    "adecuada": item["prob"] >= UMBRAL_ALTERNATIVA}
     return None

@@ -1,10 +1,13 @@
 """Tests for the Cultivo -> Precios link: fallback to the best crop that has prices."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from src.utils import CULTIVO_MODEL, PRODUCTOS_CON_SERIE, mejor_alternativa_con_precio  # noqa: E402
+from src.utils import (BASE, CULTIVO_MODEL, PRODUCTOS_CON_SERIE,  # noqa: E402
+                       UMBRAL_ALTERNATIVA, mejor_alternativa_con_precio)
 
 # Form defaults in frontend/src/pages/Cultivo.jsx (DEF).
 DEFAULTS_FORM = {"N": 80, "P": 45, "K": 45, "temperature": 24, "humidity": 75, "ph": 6.5, "rainfall": 180}
@@ -15,16 +18,41 @@ class AlternativaTest(unittest.TestCase):
         ranking = [{"cultivo": "jute", "prob": 0.6}, {"cultivo": "coffee", "prob": 0.2},
                    {"cultivo": "banana", "prob": 0.15}, {"cultivo": "rice", "prob": 0.05}]
         self.assertEqual(mejor_alternativa_con_precio(ranking),
-                         {"cultivo": "banana", "producto": "platano", "prob": 0.15})
+                         {"cultivo": "banana", "producto": "platano", "prob": 0.15, "adecuada": True})
+
+    def test_low_probability_alternative_is_flagged_as_not_suitable(self):
+        ranking = [{"cultivo": "jute", "prob": 0.97}, {"cultivo": "rice", "prob": 0.03}]
+        alt = mejor_alternativa_con_precio(ranking)
+        self.assertEqual(alt["producto"], "arroz")
+        self.assertFalse(alt["adecuada"])
+        self.assertLess(alt["prob"], UMBRAL_ALTERNATIVA)
 
     def test_none_when_no_crop_has_prices(self):
         self.assertIsNone(mejor_alternativa_con_precio([{"cultivo": "jute", "prob": 1.0}]))
 
 
-@unittest.skipUnless(CULTIVO_MODEL.exists(), "train the model first: python scripts/train_cultivo.py")
 class EndpointCultivoTest(unittest.TestCase):
-    def test_default_form_always_leads_to_a_product_with_prices(self):
+    """Runs on fresh checkouts too: trains a temporary model when none exists."""
+
+    @classmethod
+    def setUpClass(cls):
         from backend import main
+        cls.main = main
+        cls.parche = None
+        if not CULTIVO_MODEL.exists():
+            from src import cultivo
+            destino = Path(tempfile.mkdtemp()) / "rf_cultivo.pkl"
+            cultivo.entrenar(BASE / "data" / "cultivo_recomendacion.csv", destino)
+            cls.parche = mock.patch.object(main, "CULTIVO_MODEL", destino)
+            cls.parche.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        if cls.parche:
+            cls.parche.stop()
+
+    def test_default_form_always_leads_to_a_product_with_prices(self):
+        main = self.main
         r = main.cultivo_predecir(main.CultivoIn(**DEFAULTS_FORM))
         if r["producto_serie"] is None:
             self.assertIsNotNone(r["alternativa"])

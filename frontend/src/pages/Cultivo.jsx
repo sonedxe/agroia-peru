@@ -115,10 +115,13 @@ export default function Cultivo() {
             <>
               <p style={{ fontSize: "0.88rem", color: "#b9d6c5" }}>
                 No hay precios mayoristas en Lima para {r.producto_equivalente || r.cultivo}.
-                {r.alternativa && (
+                {r.alternativa && (r.alternativa.adecuada ? (
                   <> Entre los cultivos que sí tienen precio, el que mejor se adapta a tu terreno
                     es <b>{r.alternativa.producto}</b> ({Math.round(r.alternativa.prob * 100)}% según el modelo).</>
-                )}
+                ) : (
+                  <> Ningún cultivo con precio en Lima se adapta bien a tu terreno según el modelo; el
+                    más cercano es <b>{r.alternativa.producto}</b>. Tómalo solo como referencia de precio.</>
+                ))}
               </p>
               <div className="acciones">
                 {r.alternativa ? (
