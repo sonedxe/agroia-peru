@@ -1,94 +1,104 @@
 # Manual de instalación — AgroIA Perú
 
+Tiempo estimado: 10 a 15 minutos (la mayor parte es la descarga de dependencias).
+
 ## 1. Requisitos
 
-| Requisito | Detalle |
-|---|---|
-| SO | Windows 10/11, macOS 12+, o Linux (Ubuntu 20.04+) |
-| Python | 3.10, 3.11 o 3.12 (recomendado 3.11) |
-| RAM / disco | 4 GB RAM, 2 GB libres (datasets demo + modelos < 50 MB) |
-| GPU | **No necesaria** (el módulo de imágenes corre en CPU con ONNX Runtime) |
-| Internet | Solo para instalar dependencias (y para reentrenar el módulo de imágenes) |
+| Necesitas | Versión | Cómo comprobarlo |
+|---|---|---|
+| Python | **3.12 o superior** (numpy y scipy no instalan en 3.11) | `python3 --version` |
+| Node.js | **20.19+ o 22.12+** (lo pide Vite) | `node --version` |
+| Git | cualquiera | `git --version` |
+| Internet | solo para instalar | — |
 
-> ⚠️ El proyecto se desarrolló y verificó con Python 3.14 en macOS. Si usas 3.14 y algún
-> paquete falla al compilar, preferí Python 3.11.
+No hace falta GPU. Ocupa unos 2 GB en disco con las dependencias.
 
-## 2. Instalación paso a paso
+## 2. Descargar el proyecto
 
 ```bash
-# 1. Clonar / copiar el proyecto
+git clone https://github.com/sonedxe/agroia-peru.git
 cd agroia-peru
-
-# 2. Crear entorno virtual
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-
-# 3. Instalar dependencias (usa --no-cache-dir si tienes poco disco)
-pip install -r requirements.txt
-
-# 4. Datos: los datos reales ya vienen en data/. Para volver a descargarlos:
-#    python scripts/descargar_precios.py   # MIDAGRI SISAP, ~4 min
-#    python scripts/descargar_cultivo_peru.py   # INEI ENA 2019/2022/2024 + WorldClim (~240 MB), verifica SHA-256
-
-# 5. Entrenar los modelos (sin GPU). Los .pkl no vienen en el repositorio por
-#    seguridad (un pickle puede ejecutar código al cargarse): se generan aquí.
-python scripts/train_cultivo.py    # → models/cultivo_peru.pkl + .json (~1 min)
-# El modelo de hojas ya viene en models/ (ONNX + .npz). Para reentrenarlo:
-# python scripts/train_hojas.py   # baja PlantVillage y PlantDoc, ~10 min
-python scripts/train_precios.py    # → models/precios_<producto>.json (varios minutos)
-python scripts/train_grupos.py     # → models/grupos.json
-
-# 6. Ejecutar la aplicación
-Opción A (recomendada): `bash start.sh` — crea el venv, instala, genera datos,
-entrena lo que falte y levanta backend (:8000) y frontend (:5173).
-
-Opción B (dos terminales, entorno activado en ambas)
-# Terminal 1 — backend
-uvicorn backend.main:app --reload --port 8000
-# Terminal 2 — frontend
-cd frontend && npm install && npm run dev
+git checkout feat/datos-reales   # versión con datos reales (mientras no esté en main)
 ```
 
-Abren: frontend `http://localhost:5173` · API y docs Swagger `http://localhost:8000/docs`.
+## 3. Instalar y arrancar
 
-## 3. Verificación de la instalación
-
-- Al abrir la app, la sección **Inicio** muestra el estado de los modelos:
-  `cultivo_peru.pkl ✅`, `precios_*.json ✅`, `grupos.json ✅`, hojas `mobilenet_onnx ✅`.
-- Prueba rápida: en **Cultivo**, acepta los valores por defecto y pulsa
-  *Recomendar cultivo* → debe responder un cultivo con su confianza.
-- Prueba rápida: en **Resumen → Ejemplo MIDAGRI → Resumir** → debe devolver
-  3 frases.
-
-## 4. Módulo de imágenes
-
-El modelo viene en el repositorio y no necesita GPU ni internet:
-`models/mobilenetv2_features.onnx` (MobileNetV2 congelada, ONNX) y
-`models/hojas_cabeza.npz` (clasificador lineal y detector de fotos atípicas, sin pickle).
-
-Para reentrenarlo (unos 10 minutos, con internet):
+### Opción rápida (Linux y macOS)
 
 ```bash
-python scripts/preparar_mobilenet.py  # solo si falta el .onnx (requiere el paquete onnx)
-python scripts/train_hojas.py         # PlantVillage (entrenamiento) + PlantDoc (prueba de campo)
+bash start.sh
 ```
 
-## 5. Solución de problemas
+Crea el entorno, instala todo, genera el único modelo que falta y levanta la app.
+Cuando veas `Local: http://localhost:5173/`, ya está.
 
-| Problema | Causa probable / solución |
+### Paso a paso (Linux, macOS y Windows)
+
+**1. Entorno de Python e instalación** (una sola vez)
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+**2. Generar el modelo de cultivos** (una sola vez, ~1 minuto)
+
+```bash
+python scripts/train_cultivo.py
+```
+
+Los demás modelos y todos los datos reales ya vienen en el repositorio.
+
+**3. Arrancar** (dos terminales, cada vez que quieras usar la app)
+
+```bash
+# Terminal 1 — servidor (con el entorno activado)
+uvicorn backend.main:app --port 8000
+
+# Terminal 2 — pantalla
+cd frontend
+npm install        # solo la primera vez
+npm run dev
+```
+
+Abre **http://localhost:5173** en el navegador.
+
+## 4. Comprobar que funciona
+
+1. La página de inicio muestra tres cifras (88%, 12% y 49%), no guiones.
+2. En **Cultivo**, pulsa *Ver mi recomendación*: debe responder un cultivo para Puno.
+3. Prueba automática del servidor (con el entorno activado y el servidor encendido):
+
+   ```bash
+   python scripts/smoke.py      # debe terminar en "14/14 en verde"
+   ```
+
+Para probar el módulo de hojas puedes usar las fotos de `tests/e2e/fixtures/`.
+
+## 5. Problemas comunes
+
+| Lo que ves | Qué hacer |
 |---|---|
-| `ModuleNotFoundError: pandas` | Olvidaste activar el venv (`source .venv/bin/activate`) |
-| `Modelo no entrenado` en la app | Ejecuta los scripts de `scripts/` en orden |
-| `No space left on device` al instalar | Instala con `pip install --no-cache-dir -r requirements.txt` |
-| `multi_class` / error en sklearn | Actualiza sklearn: `pip install -U scikit-learn` (el código ya es compatible con ≥1.3) |
-| SARIMA no converge (warning) | Es solo un aviso; el modelo igual se guarda. Si persiste, reduce a `order=(1,1,1)` sin estacional |
-| Puerto 8000/5173 ocupado | `uvicorn backend.main:app --port 8001` / `npm run dev -- --port 5174` (y ajusta la URL del API en `frontend/src/lib/api.js`) |
-| PDF sin texto extraíble | El PDF es escaneado: usa OCR antes (limitación declarada) |
+| `pip` falla instalando numpy o scipy | Tu Python es anterior a 3.12: instala 3.12 o superior y crea el entorno de nuevo |
+| `ModuleNotFoundError` | No activaste el entorno: `source .venv/bin/activate` (Windows: `.venv\Scripts\activate`) |
+| La app dice **"No hay conexión con el servidor"** | El servidor (terminal 1) no está encendido o falló al arrancar: revisa esa terminal |
+| La página de inicio muestra guiones (—) | Igual que arriba: el servidor no responde |
+| `Address already in use` / puerto ocupado | Cierra lo que use el puerto 8000 o 5173. La app necesita exactamente esos puertos |
+| `npm: command not found` o error de Vite al arrancar | Instala Node.js 20.19+ o 22.12+ |
+| Cultivo muestra "Modelo de cultivo no entrenado" | Falta el paso 2: `python scripts/train_cultivo.py` |
 
-## 6. Estructura de artefactos generados
+## 6. Opcional: volver a descargar datos o reentrenar
 
-```
-data/    cultivo_peru_distritos.csv (real, 1679 distritos) · precios_midagri.csv (real, 22 productos 2010–2026 (hasta octubre)) · boletin_*.txt
-models/  cultivo_peru.pkl/.json (el .pkl se genera localmente) · precios_<prod>.json · grupos.json
-         mobilenetv2_features.onnx · hojas_cabeza.npz · hojas.json
+Solo si quieres reproducir todo desde cero (necesita internet y más tiempo):
+
+```bash
+python scripts/descargar_precios.py        # precios MIDAGRI (SISAP), ~4 min
+python scripts/descargar_enso.py           # índice El Niño (NOAA)
+python scripts/descargar_cultivo_peru.py   # INEI ENA + WorldClim, ~240 MB
+python scripts/descargar_resumenes.py      # artículos de SciELO Perú
+python scripts/train_precios.py            # varios minutos
+python scripts/train_grupos.py
+python scripts/train_hojas.py              # baja PlantVillage y PlantDoc, ~10 min
+python scripts/evaluar_resumen.py
 ```
