@@ -11,3 +11,4 @@ data/plantvillage/
 .streamlit/secrets.toml
 data/plantdoc/
 data/hojas_cache/
+tests/e2e/node_modules/

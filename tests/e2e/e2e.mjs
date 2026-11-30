@@ -1,0 +1,143 @@
+// End-to-end test: drives the running app (backend :8000 + frontend :5173) like a user.
+// Usage (from tests/e2e): npm install && npm run e2e
+// Env: WEB (default http://localhost:5173), CHROMIUM (browser path), OUT (screenshots dir).
+import { existsSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const WEB = process.env.WEB || "http://localhost:5173";
+const OUT = process.env.OUT || join(tmpdir(), "agroia-e2e");
+mkdirSync(OUT, { recursive: true });
+const CHROMIUM = process.env.CHROMIUM ||
+  ["/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome", "/usr/bin/brave"].find(existsSync);
+const resultados = [];
+const ok = (nombre, cond, detalle = "") => {
+  resultados.push(`${cond ? "PASS" : "FAIL"} ${nombre}${detalle ? " — " + detalle : ""}`);
+};
+
+const browser = await chromium.launch({ executablePath: CHROMIUM, headless: true });
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+const errores = [];
+page.on("console", (m) => { if (m.type() === "error") errores.push(m.text()); });
+page.on("pageerror", (e) => errores.push(String(e)));
+const apiFallidas = [];
+page.on("response", (r) => { if (r.url().includes(":8000") && r.status() >= 400) apiFallidas.push(`${r.status()} ${r.url()}`); });
+
+try {
+  // 1. Cultivo -> recommendation and link to prices
+  await page.goto(`${WEB}/cultivo`, { waitUntil: "networkidle" });
+  await page.click('form[aria-label="Datos del terreno"] button[type="submit"]');
+  await page.waitForSelector("text=/Ver a cuánto se vende|No hay precios mayoristas/", { timeout: 20000 });
+  const conSerie = await page.locator("text=/Ver a cuánto se vende/").count();
+  const textoCultivo = (await page.locator(".respuesta").innerText()).replace(/\s+/g, " ");
+  ok("cultivo: el flujo siempre lleva a un producto con precio", conSerie > 0, textoCultivo.slice(0, 260));
+  await page.screenshot({ path: `${OUT}/1-cultivo.png`, fullPage: true });
+
+  // 2. Precios page reached by clicking (SPA navigation keeps the crop flow state)
+  await page.click("text=/Ver a cuánto se vende/");
+  await page.waitForURL("**/precios");
+  await page.waitForSelector("text=/Pronóstico ·/", { timeout: 30000 });
+  const opciones = await page.locator("#sel-producto option").count();
+  ok("precios: selector lista los 22 productos reales", opciones === 22, `${opciones} opciones`);
+  const sugerido = await page.locator("#sel-producto").inputValue();
+  const ayuda = (await page.locator(".ayuda").first().innerText().catch(() => "")).replace(/\s+/g, " ");
+  ok("precios: producto sugerido por el flujo (no el 'papa' por defecto)", sugerido && sugerido !== "papa" && ayuda.includes(sugerido), `${sugerido} · ${ayuda}`);
+  const nota = await page.locator("text=MIDAGRI (SISAP)").count();
+  ok("precios: muestra la fuente real (no 'demostración')", nota > 0 && (await page.locator("text=datos de demostración").count()) === 0);
+  const titulo = await page.locator(".respuesta h2").innerText();
+  ok("precios: rango de pronóstico con valores positivos", /S\/ \d+\.\d\d/.test(titulo), titulo.replace(/\s+/g, " "));
+  await page.screenshot({ path: `${OUT}/2-precios.png`, fullPage: true });
+
+  // 2b. Grupos reached by clicking keeps the crop and shows its risk group
+  await page.click("text=/Ver el riesgo de/");
+  await page.waitForURL("**/grupos");
+  await page.waitForSelector(".respuesta .rotulo", { timeout: 15000 });
+  const tuCultivo = (await page.locator(".respuesta h2").innerText()).replace(/\s+/g, " ");
+  ok("grupos: muestra el grupo de riesgo del producto del flujo", tuCultivo.startsWith(`${sugerido}:`), tuCultivo);
+  await page.goBack();
+  await page.waitForSelector("text=/Pronóstico ·/", { timeout: 30000 });
+
+  // 3. Technical metrics: three models, one marked as used
+  await page.click("summary:has-text('Para el informe')");
+  const filas = await page.locator("table.datos tbody tr").allInnerTexts();
+  const tablaMet = filas.filter((f) => /Regla simple|SARIMA|Holt-Winters/.test(f));
+  ok("métricas: tabla con los 3 modelos", tablaMet.length === 3, tablaMet.map((f) => f.replace(/\s+/g, " ")).join(" | "));
+  ok("métricas: exactamente un modelo marcado como usado", tablaMet.filter((f) => f.includes("(usado)")).length === 1);
+  const caption = await page.locator("table.datos caption").last().innerText();
+  ok("métricas: describe la validación walk-forward", /repetido desde \d+ fechas/.test(caption), caption.replace(/\s+/g, " "));
+  await page.screenshot({ path: `${OUT}/3-metricas.png`, fullPage: true });
+
+  // 4. Switch to a new product (did not exist before) and change horizon
+  for (const prod of ["limon", "garbanzo", "uva"]) {
+    await page.selectOption("#sel-producto", prod);
+    await page.waitForFunction((p) => document.querySelector(".respuesta .rotulo")?.textContent.includes(p), prod, { timeout: 30000 });
+    const h2 = await page.locator(".respuesta h2").innerText();
+    ok(`precios: cambia a ${prod}`, /S\/ \d+\.\d\d/.test(h2), h2.replace(/\s+/g, " "));
+  }
+  await page.locator("#rg-pasos").fill("12");
+  await page.waitForTimeout(2500);
+  const filasPron = await page.locator("table.datos").first().locator("tbody tr").count();
+  ok("precios: horizonte de 12 meses", filasPron === 12, `${filasPron} filas en la tabla de pronóstico`);
+  await page.screenshot({ path: `${OUT}/4-uva-12m.png`, fullPage: true });
+
+  // 4b. Out-of-range input shows the extrapolation warning; names in Spanish
+  await page.goto(`${WEB}/cultivo`, { waitUntil: "networkidle" });
+  await page.fill("#in-rainfall", "800");
+  await page.click('form[aria-label="Datos del terreno"] button[type="submit"]');
+  await page.waitForSelector(".respuesta");
+  const aviso = (await page.locator(".respuesta").innerText()).replace(/\s+/g, " ");
+  ok("cultivo: avisa entrada fuera de rango", /fuera del rango/.test(aviso) && /lluvia/.test(aviso), aviso.slice(0, 200));
+  ok("cultivo: nombres en español", !/\b(rice|jute|maize|banana)\b/.test(aviso));
+
+  // 4c. Hojas: lab photo vs field photo
+  const FOTOS = join(AQUI, "fixtures");
+  await page.goto(`${WEB}/hojas`, { waitUntil: "networkidle" });
+  ok("hojas: modelo real cargado (sin aviso de falta de modelo)", (await page.locator("text=Falta el modelo").count()) === 0);
+  await page.setInputFiles("#foto-hoja", `${FOTOS}/plantvillage_papa_rancha.jpg`);
+  await page.waitForSelector("text=/Confianza \\d+%/", { timeout: 30000 });
+  const lab = (await page.locator(".tarjeta:has(img.vista)").innerText()).replace(/\s+/g, " ");
+  ok("hojas: foto de laboratorio clasificada como rancha", /rancha/i.test(lab), lab.slice(0, 160));
+  await page.screenshot({ path: `${OUT}/6-hojas-lab.png`, fullPage: false });
+  await page.setInputFiles("#foto-hoja", `${FOTOS}/plantdoc_papa_rancha.jpg`);
+  await page.waitForFunction(() => document.querySelector(".tarjeta img.vista") && !document.body.innerText.includes("Analizando"), null, { timeout: 30000 });
+  await page.waitForTimeout(500);
+  const campo = (await page.locator(".tarjeta:has(img.vista)").innerText()).replace(/\s+/g, " ");
+  ok("hojas: foto de campo atípica no se da como diagnóstico", /no la tomamos como diagnóstico/.test(campo), campo.slice(0, 220));
+  await page.screenshot({ path: `${OUT}/6-hojas-campo.png`, fullPage: false });
+  await page.click("summary:has-text('métricas del modelo')");
+  const tecH = await page.locator("details.tecnico").innerText();
+  ok("hojas: métricas muestran laboratorio y campo", /Aciertos campo/i.test(tecH) && /MobileNetV2/.test(tecH));
+
+  // 5. Other screens still load (regression)
+  for (const ruta of ["grupos", "hojas", "resumen", ""]) {
+    await page.goto(`${WEB}/${ruta}`, { waitUntil: "networkidle" });
+    const txt = await page.locator("body").innerText();
+    ok(`pantalla /${ruta} carga sin error de backend`, !/No se pudo conectar|Error/.test(txt));
+  }
+  // 6. Grupos: three risk groups from real prices, technical details
+  await page.goto(`${WEB}/grupos`, { waitUntil: "networkidle" });
+  const cuerpo = await page.locator("body").innerText();
+  for (const et of ["Riesgo bajo", "Riesgo medio", "Riesgo alto"]) ok(`grupos: muestra ${et}`, cuerpo.includes(et));
+  ok("grupos: 3 grupos de comportamiento", cuerpo.includes("Los 3 grupos de comportamiento"));
+  ok("grupos: arroz en riesgo bajo y limón en riesgo alto",
+     /Riesgo bajo[\s\S]{0,400}arroz/.test(cuerpo) && /Riesgo alto[\s\S]{0,400}limon/.test(cuerpo));
+  await page.click("summary:has-text('métricas del agrupamiento')");
+  const tec = await page.locator("details.tecnico").innerText();
+  ok("grupos: detalle técnico con algoritmo y comparación", /Algoritmo usado/.test(tec) && /Silhouette con k=6/.test(tec) && /descartado/.test(tec),
+     tec.match(/Algoritmo usado.*\n?.*/)?.[0]?.replace(/\s+/g, " "));
+  await page.screenshot({ path: `${OUT}/5-grupos.png`, fullPage: true });
+} catch (e) {
+  ok("recorrido sin excepciones", false, String(e).slice(0, 300));
+  await page.screenshot({ path: `${OUT}/error.png`, fullPage: true });
+} finally {
+  ok("sin errores en la consola del navegador", errores.length === 0, errores.slice(0, 3).join(" | "));
+  ok("sin respuestas de error de la API", apiFallidas.length === 0, apiFallidas.slice(0, 3).join(" | "));
+  await browser.close();
+  console.log(resultados.join("\n"));
+  const fallas = resultados.filter((r) => r.startsWith("FAIL")).length;
+  console.log(`${resultados.length - fallas}/${resultados.length} en verde · capturas en ${OUT}`);
+  process.exitCode = fallas ? 1 : 0;
+}
