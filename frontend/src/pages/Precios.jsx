@@ -85,7 +85,7 @@ export default function Precios() {
             <span className="ayuda">
               {cultivo.producto_serie
                 ? `Elegido por ti en Cultivo: ${delFlujo}.`
-                : `Alternativa con precio a tu cultivo (${cultivo.cultivo}): ${delFlujo}.`}
+                : `Alternativa con precio a tu cultivo (${cultivo.nombre || cultivo.cultivo}): ${delFlujo}.`}
             </span>
           )}
           {manual && delFlujo && producto !== delFlujo && (

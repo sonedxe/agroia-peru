@@ -13,11 +13,16 @@ y gráficos.
 ### Paso 1 — Cultivo: ¿qué siembro? 🌾
 1. Ve a la sección **Cultivo** (menú lateral).
 2. Ingresa los 7 valores de tu terreno: N, P, K, temperatura, humedad, pH y lluvia.
-   Si no tienes análisis de suelo, usa los valores de ejemplo y ajústalos.
+   Si no tienes análisis de suelo, usa los valores de ejemplo (un terreno típico de arroz)
+   y ajústalos. Ojo: la lluvia del modelo va de 20 a 300 mm (no es lluvia anual).
 3. Pulsa **Recomendar cultivo**.
 4. Lee el resultado: cultivo recomendado + confianza + top-3 alternativas.
    - Si la confianza es **menor a 50%**, la app te avisa que lo tomes como
      orientación y consultes a un técnico.
+   - Si algún valor está **fuera del rango** de los datos de entrenamiento, la app
+     te avisa que el modelo está extrapolando.
+   - Si el cultivo recomendado no tiene precio en Lima, la app te ofrece el mejor
+     cultivo que sí lo tiene para seguir con Precios y Grupos.
 5. El cultivo queda guardado (“Cultivo en curso” en el menú) y las secciones de
    Precios y Grupos lo reutilizan automáticamente.
 

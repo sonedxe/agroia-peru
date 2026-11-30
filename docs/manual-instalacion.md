@@ -26,10 +26,9 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 # 3. Instalar dependencias (usa --no-cache-dir si tienes poco disco)
 pip install -r requirements.txt
 
-# 4. Datos: demo de cultivo + boletín. Los precios reales ya vienen en
-#    data/precios_midagri.csv; para actualizarlos desde MIDAGRI (SISAP, ~4 min):
-#    python scripts/descargar_precios.py
-python scripts/make_demo_data.py
+# 4. Datos: los datos reales ya vienen en data/. Para volver a descargarlos:
+#    python scripts/descargar_precios.py   # MIDAGRI SISAP, ~4 min
+#    python scripts/descargar_cultivo.py   # Crop Recommendation, verifica SHA-256
 
 # 5. Entrenar los modelos (sin GPU). Los .pkl no vienen en el repositorio por
 #    seguridad (un pickle puede ejecutar código al cargarse): se generan aquí.
@@ -97,7 +96,7 @@ entrenar("data/plantvillage", "models/mobilenet_hojas.h5",
 ## 6. Estructura de artefactos generados
 
 ```
-data/    cultivo_recomendacion.csv (2200×8) · precios_midagri.csv (real, 22 productos 2010–2026 (hasta octubre)) · boletin_*.txt
+data/    cultivo_recomendacion.csv (real, 2200×8) · precios_midagri.csv (real, 22 productos 2010–2026 (hasta octubre)) · boletin_*.txt
 models/  rf_cultivo.pkl/.json · hojas_sklearn.pkl/.json · precios_<prod>.json · grupos.json  (los .pkl se generan localmente)
          mobilenet_hojas.h5 (pendiente, Colab)
 ```

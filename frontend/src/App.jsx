@@ -58,7 +58,7 @@ export default function App() {
           {cultivo ? (
             <VLink to="/precios" className="chip-cultivo" title="Ver el precio de este cultivo">
               <Wheat aria-hidden="true" size={14} />
-              {cultivo.cultivo} · {Math.round(cultivo.confianza * 100)}%
+              {cultivo.nombre || cultivo.cultivo} · {Math.round(cultivo.confianza * 100)}%
             </VLink>
           ) : (
             <span className="chip-cultivo" style={{ background: "transparent", borderColor: "var(--linea-fuerte)", color: "var(--tinta-3)", fontWeight: 500 }}>

@@ -5,7 +5,8 @@ import { useFlujo } from "../flujo";
 import { VLink } from "../lib/Nav";
 import Estado from "../lib/Estado";
 
-const DEF = { N: 80, P: 45, K: 45, temperature: 24, humidity: 75, ph: 6.5, rainfall: 180 };
+// Defaults: a typical rice field profile (a Peruvian crop with Lima wholesale prices).
+const DEF = { N: 90, P: 42, K: 43, temperature: 21, humidity: 82, ph: 6.5, rainfall: 200 };
 const AYUDA = {
   N: "Nitrógeno del suelo (kg/ha / 200 máx.)",
   P: "Fósforo del suelo (kg/ha / 200 máx.)",
@@ -13,7 +14,16 @@ const AYUDA = {
   temperature: "Temperatura media anual (°C)",
   humidity: "Humedad relativa promedio (%)",
   ph: "Acidez del suelo (3 a 10)",
-  rainfall: "Lluvia al año (mm)",
+  rainfall: "Lluvia en mm (en los datos de entrenamiento va de 20 a 300 mm; no es lluvia anual)",
+};
+const NOMBRE_VARIABLE = {
+  N: "nitrógeno", P: "fósforo", K: "potasio", temperature: "temperatura",
+  humidity: "humedad", ph: "pH", rainfall: "lluvia",
+};
+const NOMBRE_MODELO = {
+  random_forest: "Random Forest",
+  hist_gradient_boosting: "HistGradientBoosting",
+  logistic_regression: "Regresión logística",
 };
 const MIN = { N: 0, P: 0, K: 0, temperature: 0, humidity: 0, ph: 3, rainfall: 0 };
 const MAX = { N: 200, P: 200, K: 250, temperature: 45, humidity: 100, ph: 10, rainfall: 1000 };
@@ -95,16 +105,23 @@ export default function Cultivo() {
       {r && (
         <section className="respuesta" ref={respRef} tabIndex="-1" aria-live="polite">
           <div className="rotulo">Recomendación</div>
-          <h2>Te conviene sembrar <span className="destacado">{r.cultivo}</span></h2>
+          <h2>Te conviene sembrar <span className="destacado">{r.nombre || r.cultivo}</span></h2>
+          {r.advertencia && (
+            <p className="aviso-modelo" role="note" style={{ fontSize: "0.9rem", color: "#f2d48a" }}>
+              {r.advertencia}
+            </p>
+          )}
           <p>
-            {r.confianza >= 0.7
-              ? "El modelo tiene buena confianza en esta recomendación para las condiciones que ingresaste."
-              : "El modelo tiene confianza media: úsalo como orientación y confirma con tu técnico o con un análisis de suelo."}
+            {r.fuera_de_rango?.length
+              ? "Como algún valor está fuera de lo que el modelo conoce, su porcentaje de confianza no es fiable: confirma con tu técnico o con un análisis de suelo."
+              : r.confianza >= 0.7
+                ? "El modelo tiene buena confianza en esta recomendación para las condiciones que ingresaste."
+                : "El modelo tiene confianza media: úsalo como orientación y confirma con tu técnico o con un análisis de suelo."}
           </p>
           <div className="cifras">
             <div><span className="v">{Math.round(r.confianza * 100)}%</span><span className="k">Confianza del modelo</span></div>
-            <div><span className="v">{r.top3[1] ? Math.round(r.top3[1].prob * 100) + "%" : "—"}</span><span className="k">Segunda opción: {r.top3[1]?.cultivo || "—"}</span></div>
-            <div><span className="v">{r.top3[2] ? Math.round(r.top3[2].prob * 100) + "%" : "—"}</span><span className="k">Tercera opción: {r.top3[2]?.cultivo || "—"}</span></div>
+            <div><span className="v">{r.top3[1] ? Math.round(r.top3[1].prob * 100) + "%" : "—"}</span><span className="k">Segunda opción: {r.top3[1]?.nombre || r.top3[1]?.cultivo || "—"}</span></div>
+            <div><span className="v">{r.top3[2] ? Math.round(r.top3[2].prob * 100) + "%" : "—"}</span><span className="k">Tercera opción: {r.top3[2]?.nombre || r.top3[2]?.cultivo || "—"}</span></div>
           </div>
           {r.producto_serie ? (
             <div className="acciones">
@@ -114,7 +131,7 @@ export default function Cultivo() {
           ) : (
             <>
               <p style={{ fontSize: "0.88rem", color: "#b9d6c5" }}>
-                No hay precios mayoristas en Lima para {r.producto_equivalente || r.cultivo}.
+                No hay precios mayoristas en Lima para {r.nombre || r.cultivo}.
                 {r.alternativa && (r.alternativa.adecuada ? (
                   <> Entre los cultivos que sí tienen precio, el que mejor se adapta a tu terreno
                     es <b>{r.alternativa.producto}</b> ({Math.round(r.alternativa.prob * 100)}% según el modelo).</>
@@ -143,19 +160,27 @@ export default function Cultivo() {
           <summary>Para el informe: métricas del modelo</summary>
           <div className="cuerpo">
             <p style={{ color: "var(--tinta-2)" }}>
-              Random Forest comparado con regresión logística, sobre 22 cultivos y
-              7 variables. Prueba con 20% de los datos (440 casos).
+              Datos reales: Crop Recommendation dataset (22 cultivos, 7 variables, origen India).
+              El modelo se elige con validación cruzada ({m.validacion_cruzada.folds} pliegues) sobre el
+              entrenamiento ({m.n_train} casos) y se evalúa en una prueba que no se usó para elegir ({m.n_test} casos).
             </p>
             <table className="datos">
-              <thead><tr><th style={{ textAlign: "left" }}>Modelo</th><th>Aciertos</th><th>F1 macro</th></tr></thead>
+              <thead><tr><th style={{ textAlign: "left" }}>Modelo</th><th>F1 validación cruzada</th><th>Aciertos prueba</th><th>F1 prueba</th></tr></thead>
               <tbody>
-                <tr><td style={{ textAlign: "left" }}>Random Forest (usado)</td><td>{m.random_forest.accuracy}</td><td>{m.random_forest.f1_macro}</td></tr>
-                <tr><td style={{ textAlign: "left" }}>Regresión logística (comparación)</td><td>{m.logistic_regression.accuracy}</td><td>{m.logistic_regression.f1_macro}</td></tr>
+                {Object.entries(NOMBRE_MODELO).map(([k, nombre]) => (
+                  <tr key={k} style={k === m.modelo ? { fontWeight: 600 } : undefined}>
+                    <td style={{ textAlign: "left" }}>{nombre}{k === m.modelo ? " (usado)" : ""}</td>
+                    <td>{m.validacion_cruzada.modelos[k].f1_media} ± {m.validacion_cruzada.modelos[k].f1_std}</td>
+                    <td>{m[k].accuracy}</td><td>{m[k].f1_macro}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
             <p style={{ fontSize: "0.85rem", color: "var(--tinta-3)", marginBottom: 0 }}>
-              Variables que más pesan: {Object.entries(m.importancia_variables).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, x]) => `${k} ${x}`).join(", ")}.
-              Train {m.n_train} · Test {m.n_test} · matriz completa en <span className="mono">models/rf_cultivo.json</span>.
+              Calibración de la confianza (ECE, menor es mejor): {m.calibracion.ece_sin_calibrar} sin calibrar ·
+              {" "}{m.calibracion.ece_calibrado} calibrada → {m.calibracion.usa_calibracion ? "se usa la calibrada" : "se usa sin calibrar"}.
+              Variables que más pesan: {Object.entries(m.importancia_variables).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, x]) => `${NOMBRE_VARIABLE[k] || k} ${x}`).join(", ")}.
+              Matriz completa en <span className="mono">models/rf_cultivo.json</span>.
             </p>
           </div>
         </details>

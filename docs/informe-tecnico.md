@@ -61,16 +61,30 @@ Cada módulo vive en un archivo independiente con la misma interfaz, de modo que
 el equipo trabaja en paralelo y cada pieza se prueba por separado (scripts/smoke.py).
 
 ### 3.1 Predicción (`src/cultivo.py`, `scripts/train_cultivo.py`)
-RandomForest (200 árboles) como modelo principal. Regresión logística con
-estandarización como baseline. Siete variables de entrada y 22 clases de cultivo.
-Partición estratificada: 1760 entrenamiento y 440 prueba (seed 42).
+**Datos reales:** Crop Recommendation dataset (Figshare, CC BY 4.0; mismo archivo
+que el dataset de Kaggle), 2200 filas, 22 cultivos con 100 casos cada uno y siete
+variables (N, P, K, temperatura, humedad, pH, lluvia). Se descarga con
+`scripts/descargar_cultivo.py`, que verifica el SHA-256 del archivo.
 
-Resultados en prueba: RF **accuracy 0.8705 y F1 macro 0.8682**; baseline 0.8682 y
-0.8669. El bosque supera a la baseline por un margen estrecho en estos datos.
-Importancia de variables: lluvia 0.192, N 0.166, K 0.158, P 0.146, temperatura
-0.132, humedad 0.125, pH 0.080. El orden coincide con el criterio agronómico
-(agua y macronutrientes dominan). Límite: el dataset de referencia es de origen
-indio, no peruano. La app advierte cuando la confianza cae bajo 0.50.
+**Evaluación:** se separa un 20% de prueba estratificado (440 casos) que no se usa
+para elegir nada. Con el 80% restante (1760 casos), validación cruzada estratificada
+de 5 pliegues compara tres modelos y se elige el de mayor F1 macro.
+
+| Modelo | F1 validación cruzada | Accuracy prueba | F1 prueba |
+|---|---|---|---|
+| Regresión logística | 0.9678 ± 0.0068 | 0.9727 | 0.9725 |
+| Random Forest (usado) | 0.9937 ± 0.0056 | 0.9932 | 0.9932 |
+| HistGradientBoosting | 0.9921 ± 0.0042 | 0.9886 | 0.9887 |
+
+**Calibración:** la app usa umbrales de confianza (0.50 y 0.70), así que se mide el
+error de calibración (ECE) en la prueba: 0.0398 sin calibrar y 0.0675 con
+calibración sigmoid; como calibrar no mejora, se usa el modelo sin calibrar.
+**Importancia por permutación (F1):** humidity 0.3091, N 0.1995, rainfall 0.1783, K 0.1595, P 0.1114, ph 0.0087, temperature 0.0059.
+
+**Entradas fuera de rango:** se guardan los rangos de entrenamiento y la app avisa
+cuando un valor está fuera (por ejemplo, la lluvia del dataset va de 20 a 300 mm:
+no es lluvia anual). Límite: el dataset es de India, no peruano; la cifra de
+acierto es alta porque el dataset es muy separable, no por una ventaja del modelo.
 
 ### 3.2 Series temporales (`src/precios.py`, `scripts/train_precios.py`)
 **Datos reales:** precio promedio mensual mayorista (S/ por kg) de 22 productos,
@@ -190,7 +204,7 @@ extractivo; PDFs escaneados requieren OCR.
 
 | Módulo | Fuente real | Acceso y formato | Licencia y uso | Estado |
 |---|---|---|---|---|
-| Predicción | Crop Recommendation Dataset (Kaggle) | CSV, 2200 filas | Uso académico; origen indio, se declara | Estructura replicada en demo |
+| Predicción | Crop Recommendation dataset (Figshare/Kaggle, ICFA) | CSV, 2200 filas, descarga con `scripts/descargar_cultivo.py` (SHA-256 verificado) | CC BY 4.0; origen India, se declara | **Real** |
 | Series y clustering | Precios mayoristas MIDAGRI, SISAP v2 | Consulta web (HTML), descarga con `scripts/descargar_precios.py` | Datos públicos del Estado | **Real**: 22 productos, 2010–2026 (hasta octubre) |
 | Imágenes | PlantVillage vía `DScomp380/plant_village` (Hugging Face) | Parquet con imágenes, 39 clases | CC0-1.0 | Subset real de 5 clases integrado |
 | Resumen | Boletines MIDAGRI e INIA (PDF) | PDF con texto | Documentos públicos | Ejemplo incluido |
@@ -252,10 +266,10 @@ Resumen neuronal pesado: TextRank como base y mT5 opcional.
 ```bash
 bash start.sh
 # o paso a paso:
-python scripts/make_demo_data.py
-python scripts/train_cultivo.py     # RF 0.8705 / F1 0.8682
+python scripts/train_cultivo.py     # Random Forest, F1 prueba 0.9932 (§3.1)
 python scripts/train_precios.py     # tabla de §3.2
-python scripts/train_grupos.py      # silhouette 0.28
+python scripts/train_grupos.py      # silhouette 0.4283 (§3.4)
+python scripts/train_hojas.py       # §3.3
 python scripts/train_hojas.py       # RF 0.99 / F1 0.99 (5 clases reales)
 ./.venv/bin/python scripts/smoke.py # 13/13 endpoints en verde
 ```

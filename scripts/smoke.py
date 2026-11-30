@@ -81,7 +81,9 @@ if __name__ == "__main__":
                     "modelo_usado": dict(Counter(v.get("modelo", "?") for v in pt.values())),
                     "evaluacion": next(iter(pt.values()), {}).get("evaluacion")},
         "grupos": {k: g.get(k) for k in ("algoritmo", "k", "silhouette")},
-        "cultivo": {"accuracy_rf": cm.get("random_forest", {}).get("accuracy")},
+        "cultivo": {"modelo": cm.get("modelo"), "accuracy_rf": cm.get("random_forest", {}).get("accuracy"),
+                    "f1_prueba": cm.get(cm.get("modelo", ""), {}).get("f1_macro"),
+                    "calibracion": cm.get("calibracion")},
         "hojas": {"modo": e.get("modo"), "accuracy": hm.get("accuracy")},
     }
     OUT.write_text(json.dumps({"backend": BASE, "fecha": datetime.now().isoformat(timespec="seconds"),

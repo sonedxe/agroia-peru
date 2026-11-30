@@ -10,7 +10,7 @@ from src.utils import (BASE, CULTIVO_MODEL, PRODUCTOS_CON_SERIE,  # noqa: E402
                        UMBRAL_ALTERNATIVA, mejor_alternativa_con_precio)
 
 # Form defaults in frontend/src/pages/Cultivo.jsx (DEF).
-DEFAULTS_FORM = {"N": 80, "P": 45, "K": 45, "temperature": 24, "humidity": 75, "ph": 6.5, "rainfall": 180}
+DEFAULTS_FORM = {"N": 90, "P": 42, "K": 43, "temperature": 21, "humidity": 82, "ph": 6.5, "rainfall": 200}
 
 
 class AlternativaTest(unittest.TestCase):
@@ -18,7 +18,8 @@ class AlternativaTest(unittest.TestCase):
         ranking = [{"cultivo": "jute", "prob": 0.6}, {"cultivo": "coffee", "prob": 0.2},
                    {"cultivo": "banana", "prob": 0.15}, {"cultivo": "rice", "prob": 0.05}]
         self.assertEqual(mejor_alternativa_con_precio(ranking),
-                         {"cultivo": "banana", "producto": "platano", "prob": 0.15, "adecuada": True})
+                         {"cultivo": "banana", "producto": "platano", "prob": 0.15,
+                          "nombre": "plátano", "adecuada": True})
 
     def test_low_probability_alternative_is_flagged_as_not_suitable(self):
         ranking = [{"cultivo": "jute", "prob": 0.97}, {"cultivo": "rice", "prob": 0.03}]
@@ -50,6 +51,11 @@ class EndpointCultivoTest(unittest.TestCase):
     def tearDownClass(cls):
         if cls.parche:
             cls.parche.stop()
+
+    def test_default_form_recommends_a_crop_with_prices_directly(self):
+        r = self.main.cultivo_predecir(self.main.CultivoIn(**DEFAULTS_FORM))
+        self.assertIsNotNone(r["producto_serie"], r)
+        self.assertEqual(r["fuera_de_rango"], [])
 
     def test_default_form_always_leads_to_a_product_with_prices(self):
         main = self.main

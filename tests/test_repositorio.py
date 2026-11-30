@@ -17,3 +17,16 @@ class SinPicklesVersionadosTest(unittest.TestCase):
     def test_gitignore_excludes_pickles(self):
         r = subprocess.run(["git", "check-ignore", "-q", "models/cualquiera.pkl"], cwd=BASE)
         self.assertEqual(r.returncode, 0)
+
+
+class DemoNoPisaDatosRealesTest(unittest.TestCase):
+    def test_make_demo_data_only_writes_the_sample_bulletin(self):
+        import sys
+        import tempfile
+        from unittest import mock
+        sys.path.insert(0, str(BASE))
+        from scripts import make_demo_data
+        tmp = Path(tempfile.mkdtemp())
+        with mock.patch.object(make_demo_data, "DATA", tmp):
+            make_demo_data.main()
+        self.assertEqual([p.name for p in tmp.iterdir()], ["boletin_midagri_ejemplo.txt"])

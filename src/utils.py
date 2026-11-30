@@ -40,6 +40,16 @@ MAPA_CULTIVO_PRODUCTO = {
     "coffee": "cafe",
 }
 
+# Display names (Spanish) for the crop-recommendation classes.
+NOMBRES_CULTIVO = {
+    "rice": "arroz", "maize": "maíz", "chickpea": "garbanzo", "kidneybeans": "frijol rojo",
+    "pigeonpeas": "frijol de palo (gandul)", "mothbeans": "frijol moth", "mungbean": "frijol mungo",
+    "blackgram": "frijol negro (urad)", "lentil": "lenteja", "pomegranate": "granada",
+    "banana": "plátano", "mango": "mango", "grapes": "uva", "watermelon": "sandía",
+    "muskmelon": "melón", "apple": "manzana", "orange": "naranja", "papaya": "papaya",
+    "coconut": "coco", "cotton": "algodón", "jute": "yute", "coffee": "café",
+}
+
 PRODUCTOS_CON_SERIE = [
     "papa", "cebolla", "tomate", "zanahoria", "ajo", "yuca", "camote", "limon",
     "arroz", "maiz", "frijol", "garbanzo", "lenteja", "palta", "mango", "manzana",
@@ -66,5 +76,6 @@ def mejor_alternativa_con_precio(ranking: list[dict]) -> dict | None:
         prod = cultivo_a_producto(item["cultivo"])
         if prod in PRODUCTOS_CON_SERIE:
             return {"cultivo": item["cultivo"], "producto": prod, "prob": item["prob"],
+                    "nombre": NOMBRES_CULTIVO.get(item["cultivo"], item["cultivo"]),
                     "adecuada": item["prob"] >= UMBRAL_ALTERNATIVA}
     return None

@@ -17,12 +17,12 @@ Media = se nota en la demo o en la exposición · Baja = calidad interna.
 | DT-08 | Media | Precios | El pronóstico no considera eventos externos. El limón tuvo sus picos en los Niños costeros de 2017 y 2023 (S/ 10.33 en sep-2023). | SARIMAX con el índice ICEN (ENFEN) con rezago de 3–6 meses; usarlo solo donde mejore en walk-forward. | Conversación, parte 1 |
 | DT-09 | Media | Precios | El modelo se elige en la misma ventana donde se mide el error, así que la cifra es levemente optimista. | Separar una ventana final solo para reportar, distinta de la de selección. | Parte 1 |
 | DT-10 | Media | Datos | El portal SISAP solo responde por HTTP, sin cifrado ni verificación de integridad. | Mantener el CSV versionado; si MIDAGRI habilita HTTPS, cambiar la URL. | Revisión, parte 1 |
-| DT-11 | Baja | Datos | `scripts/make_demo_data.py` ya no reproduce el `data/cultivo_recomendacion.csv` versionado con las versiones actuales de las librerías. | Desaparece al usar el dataset real de cultivo (parte 3). | Parte 1 |
 | DT-12 | Baja | Frontend | Advertencias de `oxlint`: imports sin usar (`ChartLine` en Precios, `Layers` en Grupos, `TriangleAlert` en Cultivo, `ArrowRight` y `Leaf` en Hojas, `href` en Nav), `setState` dentro de efectos (Precios), un componente creado durante el render (Grupos) y archivos que exportan funciones junto a componentes (`flujo.jsx`, `Nav.jsx`). | Limpiar imports y mover la lógica fuera de los efectos y del render. | Parte 1 y 2 |
 | DT-13 | Baja | Tests | La prueba E2E con navegador (Playwright) vive fuera del repo y las pruebas de endpoints llaman a las funciones directamente porque no está `httpx` para `TestClient`. | Versionar la prueba E2E en `tests/e2e/` y sumar `httpx` como dependencia de desarrollo. | Partes 1 y 2 |
 | DT-14 | Baja | Grupos | Con 22 productos, los grupos dependen de qué productos se incluyan; sumar productos puede moverlos. | Reportar la estabilidad de los grupos (p. ej. remuestreo) si se amplía el catálogo. | Parte 2 |
 | DT-15 | Baja | UI | El pie de página dice "avance Semana 14". | Actualizarlo para la entrega final (Semana 15). | Parte 2 |
-| DT-16 | Media | UI · Cultivo | Los nombres de cultivo del recomendador se muestran en inglés ("jute", "rice", "papaya"). | Mostrar el nombre en español con el mapa de cultivos (parte 3). | Prueba E2E, altas |
+| DT-19 | Media | Cultivo | El recomendador solo conoce los 22 cultivos del dataset de India: nunca sugiere papa, quinua, cebolla, palta ni otros cultivos peruanos clave. | Buscar datos agronómicos peruanos (INIA, MIDAGRI) o declararlo como límite principal en el informe y la exposición. | Parte 3 |
+| DT-20 | Baja | Cultivo | Con valores fuera de rango la tarjeta sigue mostrando el porcentaje (p. ej. 98%), aunque el texto aclara que no es fiable. | Atenuar o esconder el porcentaje cuando hay valores fuera de rango. | Parte 3 |
 | DT-17 | Media | Instalación | Como los `.pkl` ya no se versionan, una instalación nueva necesita internet para entrenar el modelo de hojas (baja un subset de PlantVillage de Hugging Face, ~5 min); sin él, Hojas queda en modo demo. | Documentado en el manual; evaluar un formato sin pickle (parte 4) para poder versionar el modelo. | Altas |
 
 ## Resueltos
@@ -33,6 +33,8 @@ Media = se nota en la demo o en la exposición · Baja = calidad interna.
 | DT-02 | Con los valores por defecto el recomendador sugería "jute" (sin precio en Lima) y el flujo se cortaba. | La API devuelve `alternativa`: el mejor cultivo del ranking que sí tiene precio; Cultivo, Precios y Grupos la siguen. Probado con clics en el navegador; commit `5ae572f`. |
 | DT-03 | `docs/evidencia_smoke.json` solo guardaba códigos HTTP: no demostraba con qué datos ni modelos se probó. | El smoke ahora registra fecha, fuente de datos y cifras clave de cada modelo (bloque `hechos`). |
 | DT-18 | La prueba del flujo de Cultivo se saltaba en instalaciones nuevas (sin modelo entrenado). | Ahora entrena un modelo temporal si falta, así siempre corre. |
+| DT-11 | `make_demo_data.py` generaba un CSV de cultivo sintético no reproducible (y podía pisar el real). | El CSV es el dataset real (descarga con SHA-256 verificado) y el script solo escribe el boletín; una prueba lo protege. |
+| DT-16 | Nombres de cultivo en inglés en la interfaz. | La API devuelve `nombre` en español y la interfaz lo usa (también las variables en la sección técnica). |
 | — | Pronóstico desde un mes ya pasado (datos hasta 2025-12). | Descarga hasta el último mes completo; commit `4fd3582`. |
 | — | Rango de la regla simple llegaba a "S/ 0.01". | Banda multiplicativa en escala log; commit `4fd3582`. |
 | — | `make_demo_data.py` podía pisar los precios reales con datos sintéticos. | Ya no genera precios; commit `39900bf`. |

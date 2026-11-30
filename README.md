@@ -4,7 +4,7 @@
 
 ## Hilo conductor: el cultivo
 
-1. El usuario ingresa condiciones de su terreno → el sistema **recomienda un cultivo** (Random Forest).
+1. El usuario ingresa condiciones de su terreno → el sistema **recomienda un cultivo** (Random Forest elegido por validación cruzada entre 3 modelos).
 2. Ve el **pronóstico de precio** mayorista de ese cultivo (baseline estacional vs SARIMA vs Holt-Winters, gana el de menor error).
 3. Consulta **a qué grupo pertenece** el producto según comportamiento de su precio — riesgo y estacionalidad (K-Means vs jerárquico, k por silhouette, PCA).
 4. Sube una **foto de una hoja** para detectar enfermedades (MobileNetV2, transferencia de aprendizaje).
@@ -19,14 +19,15 @@ agroia-peru/
 │   └── src/pages/              # Inicio | Cultivo | Precios | Grupos | Hojas | Resumen
 ├── requirements.txt            # backend + entrenamiento (versiones fijadas)
 ├── src/
-│   ├── cultivo.py          # Módulo 1: predicción (RF vs LogReg) — entrenar/predecir/evaluar
+│   ├── cultivo.py          # Módulo 1: predicción (LogReg vs RF vs HistGB) — entrenar/predecir/evaluar
 │   ├── precios.py          # Módulo 2: series temporales (baseline, SARIMA, Holt-Winters)
 │   ├── grupos.py           # Módulo 4: clustering (K-Means vs jerárquico sobre medidas de precio + PCA)
 │   ├── hojas.py            # Módulo 3: imágenes (sklearn real; h5 opcional; demo solo fallback)
 │   ├── resumen.py          # Módulo 5: resumen (TextRank extractivo + ROUGE-1)
 │   └── utils.py
 ├── scripts/
-│   ├── make_demo_data.py   # Genera CSV demo de cultivo + boletín de ejemplo
+│   ├── make_demo_data.py   # Escribe el boletín de ejemplo (no toca datos reales)
+│   ├── descargar_cultivo.py # Descarga el Crop Recommendation dataset (SHA-256 verificado)
 │   ├── descargar_precios.py # Descarga precios reales de MIDAGRI (SISAP)
 │   ├── train_cultivo.py
 │   ├── train_precios.py
@@ -51,10 +52,9 @@ cd agroia-peru
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Datos: demo de cultivo + boletín (sintéticos). Los precios son reales y ya
-#    vienen en data/precios_midagri.csv; para actualizarlos desde MIDAGRI:
-#    python scripts/descargar_precios.py
-python scripts/make_demo_data.py
+# 1. Datos: los datos reales ya vienen en data/ (precios MIDAGRI y cultivos).
+#    Para volver a descargarlos: python scripts/descargar_precios.py
+#                                python scripts/descargar_cultivo.py
 
 # 2. Entrenar módulos tabulares + series + clustering (rápido, sin GPU)
 python scripts/train_cultivo.py
@@ -79,7 +79,7 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 
 | Módulo | Fuente | Estado |
 |---|---|---|
-| Predicción | Crop Recommendation Dataset (Kaggle, origen indio — va como limitación) | Estructura replicada en `data/cultivo_recomendacion.csv` (demo sintético) |
+| Predicción | Crop Recommendation dataset (Figshare/Kaggle, CC BY 4.0, origen India — va como limitación) | **Real**: `data/cultivo_recomendacion.csv`, 2200 filas |
 | Series + Clustering | Precios mayoristas MIDAGRI (SISAP) | **Real**: `data/precios_midagri.csv`, 22 productos, 2010–2026 (hasta octubre) |
 | Imágenes | PlantVillage (GitHub/Kaggle, fotos de laboratorio — limitación declarada) | Pendiente de descarga; subset 3–5 cultivos |
 | Resumen | Boletines MIDAGRI / INIA en PDF | Ejemplo en `data/boletin_midagri_ejemplo.txt` |
@@ -88,7 +88,7 @@ cd frontend && npm install && npm run dev       # http://localhost:5173
 
 | Módulo | Técnica | Evaluación |
 |---|---|---|
-| Predicción | Random Forest vs Regresión Logística | Accuracy, F1 macro, matriz de confusión, importancia de variables |
+| Predicción | LogReg vs Random Forest vs HistGB (validación cruzada) | F1 en CV y en prueba aparte, calibración (ECE), importancia por permutación |
 | Series | Baseline vs SARIMA (orden por AIC) vs Holt-Winters | MAE, RMSE, MAPE walk-forward + intervalo de confianza |
 | Imágenes | MobileNetV2 (transfer learning) | Accuracy, matriz de confusión, umbral de confianza 0.70 |
 | Clustering | K-Means vs jerárquico (Ward), k=2..6 por silhouette + PCA | Silhouette, método del codo, interpretación de grupos |

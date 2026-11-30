@@ -6,7 +6,8 @@ cd "$(dirname "$0")"
 [ -d .venv ] || python3 -m venv .venv
 source .venv/bin/activate
 pip install --no-cache-dir -q -r requirements.txt
-[ -f data/cultivo_recomendacion.csv ] || python scripts/make_demo_data.py
+[ -f data/cultivo_recomendacion.csv ] || python scripts/descargar_cultivo.py
+[ -f data/boletin_midagri_ejemplo.txt ] || python scripts/make_demo_data.py
 [ -f data/precios_midagri.csv ] || python scripts/descargar_precios.py
 [ -f models/rf_cultivo.pkl ] || python scripts/train_cultivo.py
 [ -f models/precios_papa.json ] || python scripts/train_precios.py
