@@ -75,12 +75,29 @@ CLASES_ENA = {
 NOMBRE_A_CLASE = {n: c for c, nombres in CLASES_ENA.items() for n in nombres}
 
 
-def valor_en(grilla: np.ndarray, lat: float, lon: float) -> float:
-    """Value of a global lat/lon grid (row 0 = 90°N, col 0 = 180°W) at a point."""
+NODATA = -1e30  # WorldClim float GeoTIFFs use about -3.4e38 for no data (sea cells)
+
+
+def valor_en(grilla: np.ndarray, lat: float, lon: float, radio: int = 3) -> float:
+    """Value of a global lat/lon grid (row 0 = 90°N, col 0 = 180°W) at a point.
+
+    If the cell has no data (e.g. a coastal district capital that falls on a sea
+    cell), the nearest valid cell within `radio` cells is used; NaN if none.
+    """
     res = 180.0 / grilla.shape[0]
     fila = min(int((90.0 - lat) / res), grilla.shape[0] - 1)
     col = min(int((lon + 180.0) / res), grilla.shape[1] - 1)
-    return float(grilla[fila, col])
+    if grilla[fila, col] > NODATA:
+        return float(grilla[fila, col])
+    f0, f1 = max(fila - radio, 0), min(fila + radio + 1, grilla.shape[0])
+    c0, c1 = max(col - radio, 0), min(col + radio + 1, grilla.shape[1])
+    ventana = grilla[f0:f1, c0:c1]
+    validas = np.argwhere(ventana > NODATA)
+    if not len(validas):
+        return float("nan")
+    d = np.hypot(validas[:, 0] + f0 - fila, validas[:, 1] + c0 - col)
+    i, j = validas[np.argmin(d)]
+    return float(ventana[i, j])
 
 
 def construir_tabla(ena: pd.DataFrame, ubigeo: pd.DataFrame, muestreador) -> pd.DataFrame:
@@ -111,7 +128,7 @@ def construir_tabla(ena: pd.DataFrame, ubigeo: pd.DataFrame, muestreador) -> pd.
     tabla = tabla.dropna(subset=["latitud", "longitud", "altitud"])  # a few districts lack coordinates
     clima = pd.DataFrame([{BIOCLIM[k]: v for k, v in muestreador(la, lo).items()}
                           for la, lo in zip(tabla["latitud"], tabla["longitud"])])
-    tabla = pd.concat([tabla.reset_index(drop=True), clima], axis=1)
+    tabla = pd.concat([tabla.reset_index(drop=True), clima], axis=1).dropna(subset=list(BIOCLIM.values()))
     columnas = (["ubigeo", "departamento", "provincia", "distrito", "region_natural", "latitud", "longitud",
                  "altitud"] + list(BIOCLIM.values()) + ["riego_pct", "n_parcelas", "area_ha_objetivo"] +
                 [f"share_{c}" for c in CLASES_ENA])

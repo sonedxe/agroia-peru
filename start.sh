@@ -8,6 +8,7 @@ source .venv/bin/activate
 pip install --no-cache-dir -q -r requirements.txt
 [ -f data/boletin_midagri_ejemplo.txt ] || python scripts/make_demo_data.py
 [ -f data/precios_midagri.csv ] || python scripts/descargar_precios.py
+[ -f data/cultivo_peru_distritos.csv ] || python scripts/descargar_cultivo_peru.py
 [ -f models/cultivo_peru.pkl ] || python scripts/train_cultivo.py
 [ -f models/precios_papa.json ] || python scripts/train_precios.py
 [ -f models/grupos.json ] || python scripts/train_grupos.py

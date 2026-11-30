@@ -52,6 +52,20 @@ class EndpointCultivoTest(unittest.TestCase):
         if cls.parche:
             cls.parche.stop()
 
+    def test_unknown_district_is_404_and_incomplete_or_mixed_input_is_422(self):
+        from fastapi import HTTPException
+        main = self.main
+        for entrada, codigo in [(dict(ubigeo="999999"), 404), (dict(altitud=3000), 422),
+                                (dict(ubigeo="210101", altitud=3000), 422)]:
+            with self.assertRaises(HTTPException, msg=entrada) as ctx:
+                main.cultivo_predecir(main.CultivoIn(**entrada))
+            self.assertEqual(ctx.exception.status_code, codigo, entrada)
+
+    def test_districts_endpoint_lists_departments(self):
+        d = self.main.cultivo_distritos()
+        self.assertGreater(len(d), 1000)
+        self.assertEqual(set(d[0]), {"ubigeo", "departamento", "provincia", "distrito"})
+
     def test_default_form_recommends_a_crop_with_prices_directly(self):
         r = self.main.cultivo_predecir(self.main.CultivoIn(**DEFAULTS_FORM))
         self.assertIsNotNone(r["producto_serie"], r)
@@ -67,27 +81,6 @@ class EndpointCultivoTest(unittest.TestCase):
         else:
             self.assertIsNone(r["alternativa"])
         self.assertNotIn("ranking", r)  # internal detail, not part of the API response
-
-
-class ValidacionEntradaTest(unittest.TestCase):
-    def test_unknown_district_is_404_and_incomplete_manual_is_422(self):
-        from fastapi import HTTPException
-
-        from backend import main
-        if not main.CULTIVO_MODEL.exists():
-            self.skipTest("train the model first: python scripts/train_cultivo.py")
-        with self.assertRaises(HTTPException) as ctx:
-            main.cultivo_predecir(main.CultivoIn(ubigeo="999999"))
-        self.assertEqual(ctx.exception.status_code, 404)
-        with self.assertRaises(HTTPException) as ctx:
-            main.cultivo_predecir(main.CultivoIn(altitud=3000))
-        self.assertEqual(ctx.exception.status_code, 422)
-
-    def test_districts_endpoint_lists_departments(self):
-        from backend import main
-        d = main.cultivo_distritos()
-        self.assertGreater(len(d), 1000)
-        self.assertEqual(set(d[0]), {"ubigeo", "departamento", "provincia", "distrito"})
 
 
 if __name__ == "__main__":

@@ -69,6 +69,13 @@ class MuestreoTest(unittest.TestCase):
         self.assertEqual(dcp.valor_en(grilla, lat=85.0, lon=-175.0), 0.0)
         self.assertEqual(dcp.valor_en(grilla, lat=-85.0, lon=175.0), float(18 * 36 - 1))
 
+    def test_nodata_pixel_takes_nearest_valid_neighbour(self):
+        grilla = np.full((18, 36), 5.0, dtype=np.float32)
+        grilla[0, 0] = -3.4e38  # WorldClim nodata (e.g. a sea cell)
+        grilla[0, 1] = 7.0
+        self.assertEqual(dcp.valor_en(grilla, lat=85.0, lon=-175.0), 7.0)
+        self.assertTrue(np.isnan(dcp.valor_en(np.full((18, 36), -3.4e38, dtype=np.float32), 0.0, 0.0)))
+
 
 if __name__ == "__main__":
     unittest.main()

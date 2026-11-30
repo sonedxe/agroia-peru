@@ -116,7 +116,10 @@ def cultivo_predecir(d: CultivoIn):
     if not CULTIVO_MODEL.exists():
         raise HTTPException(404, "Modelo de cultivo no entrenado")
     entrada = d.model_dump()
-    if not d.ubigeo and None in (d.altitud, d.temp_media, d.lluvia_anual, d.region_natural):
+    manuales = (d.altitud, d.temp_media, d.lluvia_anual, d.region_natural)
+    if d.ubigeo and any(v is not None for v in manuales):
+        raise HTTPException(422, "Envía un ubigeo o las condiciones a mano, no ambos")
+    if not d.ubigeo and None in manuales:
         raise HTTPException(422, "Envía un ubigeo, o altitud, temp_media, lluvia_anual y region_natural")
     try:
         r = M_cultivo.predecir(entrada, CULTIVO_MODEL)
