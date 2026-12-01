@@ -1,0 +1,81 @@
+{
+  "producto": "melon",
+  "modelo": "sarimax_nino",
+  "baseline": {
+    "mae": 0.3429,
+    "rmse": 0.4398,
+    "mape": 24.14
+  },
+  "sarima": {
+    "mae": 0.1715,
+    "rmse": 0.2164,
+    "mape": 12.58
+  },
+  "holt_winters": {
+    "mae": 0.2389,
+    "rmse": 0.2861,
+    "mape": 18.68
+  },
+  "sarimax_nino": {
+    "mae": 0.1732,
+    "rmse": 0.2178,
+    "mape": 12.73
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 0.4971,
+      "rmse": 0.6285,
+      "mape": 39.45
+    },
+    "sarima": {
+      "mae": 0.362,
+      "rmse": 0.4557,
+      "mape": 25.9
+    },
+    "holt_winters": {
+      "mae": 0.3798,
+      "rmse": 0.5121,
+      "mape": 27.99
+    },
+    "sarimax_nino": {
+      "mae": 0.3568,
+      "rmse": 0.453,
+      "mape": 25.34
+    }
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "horizonte": 6,
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
+  },
+  "config": {
+    "order": [
+      1,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_log_baseline": 0.42424
+  },
+  "n_obs": 202,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
+}

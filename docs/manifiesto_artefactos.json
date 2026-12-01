@@ -1,42 +1,202 @@
 {
-  "data/cultivo_recomendacion.csv": {
-    "md5": "6b60b1b7ee2f69745132f219bcd8f9f2",
-    "bytes": 114028
+  "data/boletin_02_palca.txt": {
+    "md5": "0be8c9141db4947bb8db953d0d9b8553",
+    "bytes": 2234
+  },
+  "data/boletin_03_papa.txt": {
+    "md5": "68b1e511c1c60ab64a89627618d561a7",
+    "bytes": 2297
+  },
+  "data/boletin_midagri_ejemplo.txt": {
+    "md5": "5ad135565120a189a154c6cc73ddb130",
+    "bytes": 1879
   },
   "data/cultivo_manifest.json": {
     "md5": "35c9fb01db03537465f633839146b6a9",
     "bytes": 1054
   },
+  "data/cultivo_peru_distritos.csv": {
+    "md5": "bbfa4d1e8bd0dc2bc6af6e7292bdb655",
+    "bytes": 491201
+  },
+  "data/cultivo_peru_fuente.json": {
+    "md5": "debc776323d6e036513fb87ad16039a4",
+    "bytes": 3332
+  },
+  "data/ecocrop_17.csv": {
+    "md5": "b5731c1cbc94d83955fda5841913dcfe",
+    "bytes": 1516
+  },
+  "data/enso_fuente.json": {
+    "md5": "a8dc5ad15722698a7a0c69a72875337f",
+    "bytes": 314
+  },
+  "data/enso_nino12.csv": {
+    "md5": "b66d3c5430e7230523a80d2f1348ebce",
+    "bytes": 11823
+  },
   "data/precios_midagri.csv": {
-    "md5": "98be862b5b0f7cdcb788eb2dc28fbd2d",
-    "bytes": 60154
+    "md5": "5ff59903d0f67a3abb3c9ec96d939ae4",
+    "bytes": 307309
   },
-  "models/rf_cultivo.pkl": {
-    "md5": "5e339c4d672f7366f3971ab510fface8",
-    "bytes": 3021115
+  "data/precios_midagri_fuente.json": {
+    "md5": "0efd229e71d8d68bfd23cc1c90f6de6e",
+    "bytes": 5154
   },
-  "models/rf_cultivo.json": {
-    "md5": "4138c2d4520ddd788b97ce09884f69dc",
-    "bytes": 3975
+  "data/precios_referencia_boletines.csv": {
+    "md5": "32370228af9f7bd73f748199112b3fd9",
+    "bytes": 1324
   },
-  "models/hojas_sklearn.pkl": {
-    "md5": "38bfb4045e2d43350b52006e5eb256c1",
-    "bytes": 8683458
+  "data/precios_sisap_variedades.csv": {
+    "md5": "b5499cee9283ec6fe0207effc8497e71",
+    "bytes": 1062937
   },
-  "models/hojas_sklearn.json": {
-    "md5": "318ef4b919f1ddd9ba40928f0a756e0a",
-    "bytes": 8181
+  "data/resumen_corpus.jsonl": {
+    "md5": "a689af3ef96b827ef7002765e5b00e56",
+    "bytes": 2769251
   },
-  "models/kmeans_grupos.pkl": {
-    "md5": "cce703086a83922d17cff2853e4f35c4",
-    "bytes": 5946
+  "data/resumenes_extractivos.txt": {
+    "md5": "94429fa57abe81c5e14cb6c72e9690b0",
+    "bytes": 1482
   },
-  "models/kmeans_grupos.json": {
-    "md5": "00a27c18d319a782b6dc9edd10435126",
-    "bytes": 1791
+  "data/resumenes_referencia.txt": {
+    "md5": "5aa711868734ad0ef400dc96d01fcea9",
+    "bytes": 1661
+  },
+  "docs/pdf/AgroIA_Informe_Tecnico.pdf": {
+    "md5": "856341079ecae467ce4ccf41ffa4b731",
+    "bytes": 732417
+  },
+  "docs/pdf/AgroIA_Manual_Instalacion.pdf": {
+    "md5": "7352632680a1f8b083ca4d85cf2cf288",
+    "bytes": 459276
+  },
+  "docs/pdf/AgroIA_Manual_Usuario.pdf": {
+    "md5": "4d359348cf162e435a36a8d2671ea1be",
+    "bytes": 1597174
+  },
+  "models/cultivo_peru.json": {
+    "md5": "cfbb25aa55253b1c58a5baae0098057b",
+    "bytes": 3389
+  },
+  "models/grupos.json": {
+    "md5": "53093305bd32948a134189bfb29f1aa9",
+    "bytes": 7184
+  },
+  "models/hojas.json": {
+    "md5": "6a13faa93b520a83c7c93e7c302630c6",
+    "bytes": 4906
+  },
+  "models/hojas_cabeza.npz": {
+    "md5": "5897db454260292e631b7d1c3b3aa881",
+    "bytes": 247348
+  },
+  "models/mobilenetv2_features.json": {
+    "md5": "c3ef8edc5442a9752bd50f6555b12e87",
+    "bytes": 572
+  },
+  "models/mobilenetv2_features.onnx": {
+    "md5": "8bc093e2695244c8802c05c9d5798aaf",
+    "bytes": 8877463
+  },
+  "models/precios_ajo.json": {
+    "md5": "b5b50f431e7872b95a2a0a31eff83b68",
+    "bytes": 1371
+  },
+  "models/precios_arroz.json": {
+    "md5": "4f930bdd532f1109532913686f4f32db",
+    "bytes": 1366
+  },
+  "models/precios_camote.json": {
+    "md5": "086588b60c24f5f40ad85da566e0cf6d",
+    "bytes": 1373
+  },
+  "models/precios_cebolla.json": {
+    "md5": "bc11245731e542ae45e3864bac7ba61a",
+    "bytes": 1377
+  },
+  "models/precios_frijol.json": {
+    "md5": "6d4d3dd1360632d96ccc80ff282a4608",
+    "bytes": 1371
+  },
+  "models/precios_garbanzo.json": {
+    "md5": "a3fe94b49c4a18e6df9879d95afdf5bf",
+    "bytes": 1368
+  },
+  "models/precios_lenteja.json": {
+    "md5": "31c6ec95f3d5f4c3a6df0f8dd2ad396f",
+    "bytes": 1370
+  },
+  "models/precios_limon.json": {
+    "md5": "297b2d0c634965be686af1c13561c9fb",
+    "bytes": 1373
+  },
+  "models/precios_maiz.json": {
+    "md5": "8811f03415b62829c4948fac719f450f",
+    "bytes": 1362
+  },
+  "models/precios_mango.json": {
+    "md5": "7cac8dbc784430543906604952f456f0",
+    "bytes": 1372
+  },
+  "models/precios_manzana.json": {
+    "md5": "1c6eca763541848184ef8c753266b4a5",
+    "bytes": 1365
+  },
+  "models/precios_melon.json": {
+    "md5": "e9c9eb4092523620807b078a7c51310f",
+    "bytes": 1371
   },
   "models/precios_metricas.json": {
-    "md5": "2c25d2a0a10535995fd94db67b7c4a2e",
-    "bytes": 32482
+    "md5": "6fc8f8a0e11ee2cee99ff65947173858",
+    "bytes": 33944
+  },
+  "models/precios_naranja.json": {
+    "md5": "08ba2bbfb0275c815cb420db1f5158f2",
+    "bytes": 1360
+  },
+  "models/precios_palta.json": {
+    "md5": "6224ba50fdad8c9949b3cfa2c47ec3de",
+    "bytes": 1364
+  },
+  "models/precios_papa.json": {
+    "md5": "6f9b8b82a70c0cf39df32a2472ad61cb",
+    "bytes": 1367
+  },
+  "models/precios_papaya.json": {
+    "md5": "b51e428683df592266dfbd249ddda686",
+    "bytes": 1375
+  },
+  "models/precios_platano.json": {
+    "md5": "3701d6c60a81e8c630b7ae1c0b62d080",
+    "bytes": 1374
+  },
+  "models/precios_sandia.json": {
+    "md5": "c08903d9927a32d271313d68414341e1",
+    "bytes": 1365
+  },
+  "models/precios_tomate.json": {
+    "md5": "9f6af157e69b1c85007155f25ae5c4cf",
+    "bytes": 1369
+  },
+  "models/precios_uva.json": {
+    "md5": "709a0b648eaf06bddccc57e8be527f2e",
+    "bytes": 1364
+  },
+  "models/precios_yuca.json": {
+    "md5": "11db80b2c90f1d3c1ea5bef9e1bd2c45",
+    "bytes": 1371
+  },
+  "models/precios_zanahoria.json": {
+    "md5": "6531e6d2f5a852eb5efa736bd2682fa6",
+    "bytes": 1373
+  },
+  "models/resumen.json": {
+    "md5": "26b1f348f9c8bb181cd4a29c16f2546d",
+    "bytes": 1010
+  },
+  "models/rouge_resumen.json": {
+    "md5": "9b5179bd368f2a7484abfecc1968768e",
+    "bytes": 6543
   }
 }

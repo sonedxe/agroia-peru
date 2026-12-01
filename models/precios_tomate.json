@@ -1,0 +1,81 @@
+{
+  "producto": "tomate",
+  "modelo": "sarima",
+  "baseline": {
+    "mae": 0.5895,
+    "rmse": 0.6967,
+    "mape": 23.15
+  },
+  "sarima": {
+    "mae": 0.5277,
+    "rmse": 0.6687,
+    "mape": 20.24
+  },
+  "holt_winters": {
+    "mae": 0.7384,
+    "rmse": 0.9015,
+    "mape": 28.18
+  },
+  "sarimax_nino": {
+    "mae": 0.5324,
+    "rmse": 0.6729,
+    "mape": 20.53
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 1.0074,
+      "rmse": 1.2344,
+      "mape": 41.63
+    },
+    "sarima": {
+      "mae": 0.6366,
+      "rmse": 0.7618,
+      "mape": 24.83
+    },
+    "holt_winters": {
+      "mae": 1.0187,
+      "rmse": 1.1671,
+      "mape": 41.1
+    },
+    "sarimax_nino": {
+      "mae": 0.6397,
+      "rmse": 0.7548,
+      "mape": 25.57
+    }
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "horizonte": 6,
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
+  },
+  "config": {
+    "order": [
+      2,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      1,
+      1,
+      1,
+      12
+    ],
+    "rmse_log_baseline": 0.497969
+  },
+  "n_obs": 147,
+  "serie_inicio": "2014-08-01",
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
+}

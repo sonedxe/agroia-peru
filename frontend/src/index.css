@@ -1,3 +1,20 @@
+/* Self-hosted fonts (SIL Open Font License 1.1, see public/fonts/OFL-*.txt): the app
+   works offline and makes no request to third-party font servers. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/fraunces-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* AgroIA Perú — sistema visual v3 "cuaderno de campo"
    Regla: una pregunta por pantalla; la respuesta domina; lo técnico se despliega.
    Display Fraunces · UI Inter · Iconos Lucide · Sin gradientes ni sombras en todo. */
@@ -66,7 +83,8 @@ a { color: var(--verde-700); }
 }
 .marca b { font-family: var(--display); font-weight: 640; font-size: 1.06rem; letter-spacing: -0.01em; }
 
-.pasos { display: flex; align-items: center; gap: 0.15rem; margin: 0 auto; padding: 0; list-style: none; overflow-x: auto; }
+.barra-int > nav { min-width: 0; margin: 0 auto; }
+.pasos { display: flex; align-items: center; gap: 0.15rem; margin: 0; padding: 0; list-style: none; overflow-x: auto; }
 .pasos li { display: flex; align-items: center; flex-shrink: 0; }
 .pasos li + li::before { content: ""; width: 18px; height: 1px; background: var(--linea-fuerte); }
 .pasos a {
@@ -167,7 +185,12 @@ legend {
   font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.09em;
   font-weight: 700; color: var(--verde-700); padding: 0 0.5rem;
 }
-label.campo { display: block; font-size: 0.85rem; font-weight: 600; margin: 0.75rem 0 0.3rem; }
+label.campo, div.campo { display: block; font-size: 0.85rem; font-weight: 600; margin: 0.75rem 0 0.3rem; }
+.selector-foto { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin: 0.2rem 0 0.3rem; }
+.selector-foto label { cursor: pointer; }
+.nombre-foto { font-size: 0.85rem; color: var(--tinta-3); overflow-wrap: anywhere; }
+input[type="file"].oculto-accesible { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.oculto-accesible:focus-visible + label { outline: 2px solid var(--verde-700); outline-offset: 2px; }
 .ayuda { display: block; font-size: 0.78rem; color: var(--tinta-3); margin-top: 0.22rem; }
 .error-linea { display: block; font-size: 0.79rem; color: #9d0208; font-weight: 600; margin-top: 0.22rem; }
 
@@ -256,6 +279,9 @@ table.datos tbody tr:hover { background: var(--verde-050); }
 .estado.fallo { background: var(--error-bg); border-color: var(--error-bd); }
 .estado.fallo > svg { color: #9d0208; }
 .estado b { display: block; margin-bottom: 0.15rem; }
+/* Status blocks keep dark text even inside the dark answer card. */
+.estado, .respuesta .estado { color: var(--tinta); }
+.respuesta .estado { margin-top: 1rem; }
 
 .badge {
   display: inline-flex; align-items: center; gap: 0.3rem;
@@ -347,17 +373,32 @@ ul.frase li { margin-bottom: 0.3rem; }
 .tip .t { font-weight: 700; margin-bottom: 0.15rem; color: #fff; }
 
 /* ============ Responsive ============ */
-@media (max-width: 860px) {
+/* Below ~1000px the logo, five steps and the crop chip no longer fit in one row:
+   the step bar moves to its own row. */
+@media (max-width: 1000px) {
   .barra-int { flex-wrap: wrap; gap: 0.6rem; padding: 0.5rem 1rem; }
-  .pasos { order: 3; width: 100%; margin: 0; padding-bottom: 0.3rem; }
+  .barra-int > nav { order: 3; width: 100%; margin: 0; }
+  .pasos { padding-bottom: 0.3rem; }
   .pasos a { font-size: 0.8rem; padding: 0.35rem 0.45rem; }
   .pasos li + li::before { width: 8px; }
   .chip-cultivo { margin-left: auto; }
+}
+
+@media (max-width: 860px) {
   main { padding: 1.4rem 1rem 3rem; }
   .grid2, .grid3, .grid4, .registro { grid-template-columns: 1fr; }
   .registro > div { padding: 0.4rem 0; }
   .respuesta { padding: 1.25rem 1.15rem; }
   .grupo { grid-template-columns: 26px 1fr; }
+}
+
+/* Narrow phones: only the current step keeps its label (all keep an aria-label);
+   wide metric tables scroll inside their card instead of widening the page. */
+@media (max-width: 560px) {
+  table.datos { display: block; overflow-x: auto; white-space: nowrap; }
+  .pasos li + li { flex: 1; }
+  .pasos li + li::before { flex: 1; min-width: 6px; }
+  .pasos a:not([aria-current="step"]) .etq { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,111 +1,147 @@
 # Manual de instalación — AgroIA Perú
 
+Tiempo estimado: 10 a 15 minutos (la mayor parte es la descarga de dependencias).
+
 ## 1. Requisitos
 
-| Requisito | Detalle |
-|---|---|
-| SO | **macOS 12+ o Linux** (verificado). Windows nativo **no verificado**; usar WSL2. |
-| Python | 3.11 recomendado, 3.14 verificado (desarrollo y smoke 17/17 en macOS) |
-| RAM / disco | 4 GB RAM, 2 GB libres (datasets demo + modelos < 50 MB) |
-| GPU | **No necesaria**, salvo para entrenar el módulo de imágenes (usar Google Colab) |
-| Internet | Solo para instalar dependencias y descargar PlantVillage (módulo de imágenes) |
+| Necesitas | Versión | Cómo comprobarlo |
+|---|---|---|
+| Python | **3.12 o superior** (numpy y scipy no instalan en 3.11) | Linux/macOS: `python3 --version` · Windows: `py --version` |
+| Node.js | **20.19+ o 22.12+** (lo pide Vite) | `node --version` |
+| Git | cualquiera | `git --version` |
+| Internet | solo para instalar | — |
 
-> ⚠️ El proyecto se desarrolló y verificó con Python 3.14 en macOS. Si usas 3.14 y algún
-> paquete falla al compilar, preferí Python 3.11 (más compatible con `tensorflow`).
+No hace falta GPU. Ocupa unos 2 GB en disco con las dependencias.
 
-## 2. Instalación paso a paso
+**Si usas Windows** y te falta algo, instálalo desde su página oficial:
+[python.org](https://www.python.org/downloads/) (en el instalador marca **"Add python.exe to PATH"**),
+[nodejs.org](https://nodejs.org/) (versión LTS) y [git-scm.com](https://git-scm.com/download/win).
+
+## 2. Descargar el proyecto
 
 ```bash
-# 1. Clonar / copiar el proyecto
+git clone https://github.com/sonedxe/agroia-peru.git
 cd agroia-peru
+git checkout feat/datos-reales   # versión con datos reales (mientras no esté en main)
+```
 
-# 2. Crear entorno virtual
+## 3. Instalar y arrancar en Linux o macOS
+
+### Opción rápida
+
+```bash
+bash start.sh
+```
+
+Crea el entorno, instala todo, genera el único modelo que falta y levanta la app.
+Cuando veas `Local: http://localhost:5173/`, ya está.
+
+### Paso a paso
+
+**1. Entorno de Python e instalación** (una sola vez)
+
+```bash
 python3 -m venv .venv
-source .venv/bin/activate        # Windows/WSL2: .venv\Scripts\activate
-
-# 3. Instalar dependencias (usa --no-cache-dir si tienes poco disco)
+source .venv/bin/activate
 pip install -r requirements.txt
-
-# 4. Generar datos (aumentación temporal declarada, ver informe §4)
-python scripts/make_demo_data.py
-
-# 5. Entrenar módulos rápidos (sin GPU, ~1–2 minutos en total)
-python scripts/train_cultivo.py    # → models/rf_cultivo.pkl + .json
-python scripts/train_precios.py    # → models/sarima_<producto>.pkl + .json
-python scripts/train_grupos.py     # → models/kmeans_grupos.pkl + .json
-
-# 6. Ejecutar la aplicación
-Opción A (recomendada): `bash start.sh` — crea el venv, instala, genera datos,
-entrena lo que falte y levanta backend (:8000) y frontend (:5173).
-En máquina limpia, `start.sh` ejecuta `train_hojas.py` una sola vez
-(descarga ~1500 imágenes PlantVillage, ~3 min) o reutiliza
-`models/hojas_sklearn.pkl` si ya está incluido en el repo.
-
-Opción B (dos terminales, entorno activado en ambas)
-# Terminal 1 — backend
-uvicorn backend.main:app --reload --port 8000
-# Terminal 2 — frontend
-cd frontend && npm install && npm run dev
 ```
 
-Abren: frontend `http://localhost:5173` · API y docs Swagger `http://localhost:8000/docs`.
-
-## 3. Verificación de la instalación
+**2. Generar el modelo de cultivos** (una sola vez, ~1 minuto)
 
 ```bash
-python scripts/verificar_coherencia.py   # 18 PASS / 0 FAIL
+python scripts/train_cultivo.py
 ```
 
+Los demás modelos y todos los datos reales ya vienen en el repositorio.
 
-- Al abrir la app, la sección **Inicio** muestra el estado de los modelos:
-  `rf_cultivo.pkl ✅`, `sarima_*.pkl ✅`, `kmeans_grupos.pkl ✅`,
-  hojas en modo `sklearn_real` ✅ (modelo real incluido en `models/`).
-  Solo `mobilenet_hojas.h5` queda ⏳ pendiente/opcional (requiere Colab con GPU).
-- Prueba rápida: en **Cultivo**, acepta los valores por defecto y pulsa
-  *Recomendar cultivo* → debe responder un cultivo con su confianza.
-- Prueba rápida: en **Resumen → Ejemplo MIDAGRI → Resumir** → debe devolver
-  3 frases.
-
-## 4. Módulo de imágenes (modelo sklearn_real YA incluido)
-
-El modelo principal de hojas **ya viene entrenado** en el repositorio:
-`models/hojas_sklearn.pkl` + `models/hojas_sklearn.json`
-(clasificador RandomForest sobre HSV 512 + LBP 59 + momentos, entrenado con
-subset real de PlantVillage: 26 clases × ~300 imágenes, partición 80/20,
-accuracy 0.9263 en test de laboratorio, cobertura ≥0.70 de 0.952).
-La app arranca en modo `sklearn_real` sin necesidad de entrenar nada.
-
-`scripts/train_hojas.py` es **opcional**: solo se usa para reentrenar o
-regenerar ese modelo (descarga el subset de HuggingFace `DScomp380/plant_village`,
-~1500 imágenes, sin GPU, unos minutos):
+**3. Arrancar** (dos terminales, cada vez que quieras usar la app)
 
 ```bash
-python scripts/train_hojas.py
-# → regenera models/hojas_sklearn.pkl + .json
+# Terminal 1 — servidor (con el entorno activado)
+uvicorn backend.main:app --port 8000
+
+# Terminal 2 — pantalla
+cd frontend
+npm install        # solo la primera vez
+npm run dev
 ```
 
-Solo MobileNetV2 (`models/mobilenet_hojas.h5`) sigue siendo opcional y requiere
-GPU (Google Colab). Si existe el `.h5` y `tensorflow` está instalado, tiene
-prioridad sobre el modelo sklearn; en caso contrario se usa `sklearn_real`.
-El modo DEMO heurístico solo aparece si se borran ambos archivos de `models/`.
+Abre **http://localhost:5173** en el navegador.
 
-## 5. Solución de problemas
+## 4. Instalar y arrancar en Windows
 
-| Problema | Causa probable / solución |
+`start.sh` no funciona en Windows: sigue estos pasos en **PowerShell** (menú Inicio → "PowerShell"),
+dentro de la carpeta `agroia-peru`.
+
+**1. Entorno de Python e instalación** (una sola vez)
+
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Si PowerShell responde que **"la ejecución de scripts está deshabilitada"**, ejecuta una vez
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, responde **S** y vuelve a activar el entorno.
+
+**2. Generar el modelo de cultivos** (una sola vez, ~1 minuto)
+
+```powershell
+python scripts\train_cultivo.py
+```
+
+**3. Arrancar** (dos ventanas de PowerShell, cada vez que quieras usar la app)
+
+```powershell
+# Ventana 1 — servidor
+.venv\Scripts\Activate.ps1
+uvicorn backend.main:app --port 8000
+
+# Ventana 2 — pantalla
+cd frontend
+npm install        # solo la primera vez
+npm run dev
+```
+
+Abre **http://localhost:5173** en el navegador.
+
+## 5. Comprobar que funciona
+
+1. La página de inicio muestra tres cifras (88%, 12% y 49%), no guiones.
+2. En **Cultivo**, pulsa *Ver mi recomendación*: debe responder un cultivo para Puno.
+3. Prueba automática del servidor (con el entorno activado y el servidor encendido):
+
+   ```bash
+   python scripts/smoke.py      # Windows: python scripts\smoke.py · debe terminar en "14/14 en verde"
+   ```
+
+Para probar el módulo de hojas puedes usar las fotos de `tests/e2e/fixtures/`.
+
+## 6. Problemas comunes
+
+| Lo que ves | Qué hacer |
 |---|---|
-| `ModuleNotFoundError: pandas` | Olvidaste activar el venv (`source .venv/bin/activate`) |
-| `Modelo no entrenado` en la app | Ejecuta los scripts de `scripts/` en orden |
-| `No space left on device` al instalar | Instala con `pip install --no-cache-dir -r requirements.txt` |
-| `multi_class` / error en sklearn | Actualiza sklearn: `pip install -U scikit-learn` (el código ya es compatible con ≥1.3) |
-| SARIMA no converge (warning) | Es solo un aviso; el modelo igual se guarda. Si persiste, reduce a `order=(1,1,1)` sin estacional |
-| Puerto 8000/5173 ocupado | `uvicorn backend.main:app --port 8001` / `npm run dev -- --port 5174` (y ajusta la URL del API en `frontend/src/lib/api.js`) |
-| PDF sin texto extraíble | El PDF es escaneado: usa OCR antes (limitación declarada) |
+| `pip` falla instalando numpy o scipy | Tu Python es anterior a 3.12: instala 3.12 o superior y crea el entorno de nuevo |
+| `ModuleNotFoundError` | No activaste el entorno: `source .venv/bin/activate` (Windows: `.venv\Scripts\Activate.ps1`) |
+| Windows: `python` o `py` "no se reconoce como un comando" | Reinstala Python marcando **"Add python.exe to PATH"** y abre una ventana nueva de PowerShell |
+| Windows: "la ejecución de scripts está deshabilitada" | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (una sola vez) |
+| La app dice **"No hay conexión con el servidor"** | El servidor (terminal o ventana 1) no está encendido o falló al arrancar: revisa esa terminal |
+| La página de inicio muestra guiones (—) | Igual que arriba: el servidor no responde |
+| `Address already in use` / puerto ocupado | Cierra lo que use el puerto 8000 o 5173. La app necesita exactamente esos puertos |
+| `npm: command not found` o error de Vite al arrancar | Instala Node.js 20.19+ o 22.12+ |
+| Cultivo muestra "Modelo de cultivo no entrenado" | Falta el paso 2: `python scripts/train_cultivo.py` |
 
-## 6. Estructura de artefactos generados
+## 7. Opcional: volver a descargar datos o reentrenar
 
-```
-data/    cultivo_recomendacion.csv (1700×8, 17 clases) + cultivo_manifest.json · precios_midagri.csv (1410 filas) · precios_referencia_boletines.csv (12 referencias, no aplicadas) · boletin_*.txt (3 boletines)
-models/  rf_cultivo.pkl/.json · sarima_<prod>.pkl/.json · kmeans_grupos.pkl/.json
-         hojas_sklearn.pkl/.json (modelo real incluido) · rouge_resumen.json (evaluación TextRank)
-         mobilenet_hojas.h5 (opcional, solo Colab con GPU)
+Solo si quieres reproducir todo desde cero (necesita internet y más tiempo):
+
+```bash
+python scripts/descargar_precios.py        # precios MIDAGRI (SISAP), ~4 min
+python scripts/descargar_enso.py           # índice El Niño (NOAA)
+python scripts/descargar_cultivo_peru.py   # INEI ENA + WorldClim, ~240 MB
+python scripts/descargar_resumenes.py      # artículos de SciELO Perú
+python scripts/train_precios.py            # varios minutos
+python scripts/train_grupos.py
+python scripts/train_hojas.py              # baja PlantVillage y PlantDoc, ~10 min
+python scripts/evaluar_resumen.py
 ```

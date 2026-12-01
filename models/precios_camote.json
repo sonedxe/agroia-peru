@@ -1,0 +1,81 @@
+{
+  "producto": "camote",
+  "modelo": "holt_winters",
+  "baseline": {
+    "mae": 0.661,
+    "rmse": 0.8014,
+    "mape": 54.37
+  },
+  "sarima": {
+    "mae": 0.5648,
+    "rmse": 0.7365,
+    "mape": 48.16
+  },
+  "holt_winters": {
+    "mae": 0.6837,
+    "rmse": 0.8541,
+    "mape": 56.65
+  },
+  "sarimax_nino": {
+    "mae": 0.5712,
+    "rmse": 0.7423,
+    "mape": 48.89
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 0.7088,
+      "rmse": 0.8667,
+      "mape": 75.65
+    },
+    "sarima": {
+      "mae": 0.5421,
+      "rmse": 0.678,
+      "mape": 55.15
+    },
+    "holt_winters": {
+      "mae": 0.5174,
+      "rmse": 0.6508,
+      "mape": 55.37
+    },
+    "sarimax_nino": {
+      "mae": 0.5184,
+      "rmse": 0.6488,
+      "mape": 52.65
+    }
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "horizonte": 6,
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
+  },
+  "config": {
+    "order": [
+      0,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_log_baseline": 0.79746
+  },
+  "n_obs": 202,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
+}

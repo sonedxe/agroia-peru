@@ -1,0 +1,81 @@
+{
+  "producto": "garbanzo",
+  "modelo": "holt_winters",
+  "baseline": {
+    "mae": 0.4771,
+    "rmse": 0.5271,
+    "mape": 7.58
+  },
+  "sarima": {
+    "mae": 0.1773,
+    "rmse": 0.2451,
+    "mape": 2.79
+  },
+  "holt_winters": {
+    "mae": 0.1593,
+    "rmse": 0.2226,
+    "mape": 2.51
+  },
+  "sarimax_nino": {
+    "mae": 0.1775,
+    "rmse": 0.2452,
+    "mape": 2.79
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 0.2426,
+      "rmse": 0.2971,
+      "mape": 3.35
+    },
+    "sarima": {
+      "mae": 0.2112,
+      "rmse": 0.2678,
+      "mape": 2.92
+    },
+    "holt_winters": {
+      "mae": 0.2062,
+      "rmse": 0.2736,
+      "mape": 2.84
+    },
+    "sarimax_nino": {
+      "mae": 0.2102,
+      "rmse": 0.266,
+      "mape": 2.9
+    }
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "horizonte": 6,
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
+  },
+  "config": {
+    "order": [
+      1,
+      1,
+      0
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_log_baseline": 0.042022
+  },
+  "n_obs": 202,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
+}

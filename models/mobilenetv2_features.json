@@ -1,0 +1,10 @@
+{
+  "fuente": "timm mobilenetv2_100 (ImageNet), export ONNX de onnxmodelzoo",
+  "url": "https://huggingface.co/onnxmodelzoo/mobilenetv2_100_Opset17",
+  "licencia": "Apache-2.0",
+  "sha256_original": "fbfdd0ff7c3404264a44644a8d134e5a488e97a926beffb64c774cc534f90681",
+  "sha256_recortado": "992f9aee487dd600d634485bcd334b14eb8dfaa7ed885fd6ace05ef3fe53575f",
+  "salida": "/global_pool/flatten/Flatten_output_0",
+  "dimension": 1280,
+  "preproceso": "RGB, redimensionar lado corto a 256 (bicúbico), recorte central 224, normalizar con media/desv de ImageNet, NCHW float32"
+}

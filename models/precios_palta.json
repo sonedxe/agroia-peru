@@ -1,0 +1,81 @@
+{
+  "producto": "palta",
+  "modelo": "sarima",
+  "baseline": {
+    "mae": 1.389,
+    "rmse": 1.7094,
+    "mape": 30.09
+  },
+  "sarima": {
+    "mae": 0.3573,
+    "rmse": 0.472,
+    "mape": 7.78
+  },
+  "holt_winters": {
+    "mae": 0.4884,
+    "rmse": 0.6079,
+    "mape": 9.74
+  },
+  "sarimax_nino": {
+    "mae": 0.3597,
+    "rmse": 0.4734,
+    "mape": 7.82
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 1.3488,
+      "rmse": 1.7837,
+      "mape": 27.68
+    },
+    "sarima": {
+      "mae": 0.5889,
+      "rmse": 0.7671,
+      "mape": 11.85
+    },
+    "holt_winters": {
+      "mae": 0.6897,
+      "rmse": 0.8484,
+      "mape": 13.66
+    },
+    "sarimax_nino": {
+      "mae": 0.5901,
+      "rmse": 0.8072,
+      "mape": 12.29
+    }
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "horizonte": 6,
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
+  },
+  "config": {
+    "order": [
+      1,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_log_baseline": 0.326902
+  },
+  "n_obs": 202,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
+}

@@ -1,0 +1,81 @@
+{
+  "producto": "mango",
+  "modelo": "sarimax_nino",
+  "baseline": {
+    "mae": 1.9443,
+    "rmse": 2.3569,
+    "mape": 62.91
+  },
+  "sarima": {
+    "mae": 0.4088,
+    "rmse": 0.4954,
+    "mape": 12.95
+  },
+  "holt_winters": {
+    "mae": 0.5879,
+    "rmse": 0.776,
+    "mape": 16.05
+  },
+  "sarimax_nino": {
+    "mae": 0.3717,
+    "rmse": 0.451,
+    "mape": 11.66
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 1.701,
+      "rmse": 2.0906,
+      "mape": 44.92
+    },
+    "sarima": {
+      "mae": 0.8516,
+      "rmse": 1.0926,
+      "mape": 20.58
+    },
+    "holt_winters": {
+      "mae": 0.9443,
+      "rmse": 1.3683,
+      "mape": 24.78
+    },
+    "sarimax_nino": {
+      "mae": 0.6802,
+      "rmse": 0.8841,
+      "mape": 16.42
+    }
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "horizonte": 6,
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
+  },
+  "config": {
+    "order": [
+      2,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_log_baseline": 0.632196
+  },
+  "n_obs": 202,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
+}

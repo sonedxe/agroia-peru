@@ -13,8 +13,8 @@ async function req(path, opts = {}) {
   } catch (e) {
     if (e.name === "AbortError")
       throw new Error("El servidor tardó demasiado. Revisa tu conexión e inténtalo de nuevo.");
-    if (e instanceof TypeError || e.message?.toLowerCase().includes("fetch") || e.message?.toLowerCase().includes("network") || e.message?.toLowerCase().includes("load failed"))
-      throw new Error("No se pudo conectar con el servidor. Revisa que el backend esté encendido e inténtalo de nuevo.");
+    if (e.message === "Failed to fetch")
+      throw new Error("No se pudo conectar con el backend. ¿Está corriendo uvicorn en el puerto 8000?");
     throw e;
   } finally {
     clearTimeout(t);
@@ -28,6 +28,7 @@ export const api = {
   cultivoPredecir: (v) =>
     req("/api/cultivo/predecir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) }),
   cultivoMetricas: () => req("/api/cultivo/metricas"),
+  cultivoDistritos: () => req("/api/cultivo/distritos"),
   serie: (producto, meses = 24) => req(`/api/precios/serie?producto=${encodeURIComponent(producto)}&meses=${meses}`),
   pronosticar: (producto, pasos) =>
     req("/api/precios/pronosticar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ producto, pasos }) }),
@@ -51,6 +52,7 @@ export const api = {
   rouge: (referencia, candidato) =>
     req("/api/resumen/rouge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ referencia, candidato }) }),
   ejemplo: () => req("/api/resumen/ejemplo"),
+  resumenMetricas: () => req("/api/resumen/metricas"),
   historial: (limite = 20) => req(`/api/historial?limite=${limite}`),
   borrarHistorial: () => req("/api/historial", { method: "DELETE" }),
 };

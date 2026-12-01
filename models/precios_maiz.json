@@ -1,0 +1,81 @@
+{
+  "producto": "maiz",
+  "modelo": "holt_winters",
+  "baseline": {
+    "mae": 0.1443,
+    "rmse": 0.164,
+    "mape": 9.13
+  },
+  "sarima": {
+    "mae": 0.1128,
+    "rmse": 0.1406,
+    "mape": 7.05
+  },
+  "holt_winters": {
+    "mae": 0.1041,
+    "rmse": 0.1276,
+    "mape": 6.47
+  },
+  "sarimax_nino": {
+    "mae": 0.1064,
+    "rmse": 0.1325,
+    "mape": 6.66
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 0.16,
+      "rmse": 0.2038,
+      "mape": 10.15
+    },
+    "sarima": {
+      "mae": 0.1461,
+      "rmse": 0.1938,
+      "mape": 9.3
+    },
+    "holt_winters": {
+      "mae": 0.1295,
+      "rmse": 0.1689,
+      "mape": 8.2
+    },
+    "sarimax_nino": {
+      "mae": 0.1469,
+      "rmse": 0.1904,
+      "mape": 9.35
+    }
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "horizonte": 6,
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
+  },
+  "config": {
+    "order": [
+      0,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_log_baseline": 0.120112
+  },
+  "n_obs": 202,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
+}

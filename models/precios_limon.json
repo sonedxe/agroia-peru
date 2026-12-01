@@ -1,0 +1,81 @@
+{
+  "producto": "limon",
+  "modelo": "holt_winters",
+  "baseline": {
+    "mae": 0.5733,
+    "rmse": 0.7603,
+    "mape": 31.39
+  },
+  "sarima": {
+    "mae": 0.3318,
+    "rmse": 0.4833,
+    "mape": 19.58
+  },
+  "holt_winters": {
+    "mae": 0.4449,
+    "rmse": 0.7149,
+    "mape": 27.21
+  },
+  "sarimax_nino": {
+    "mae": 0.3359,
+    "rmse": 0.507,
+    "mape": 20.73
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 1.7864,
+      "rmse": 2.826,
+      "mape": 82.14
+    },
+    "sarima": {
+      "mae": 1.2077,
+      "rmse": 1.8595,
+      "mape": 50.74
+    },
+    "holt_winters": {
+      "mae": 1.0013,
+      "rmse": 1.7436,
+      "mape": 44.44
+    },
+    "sarimax_nino": {
+      "mae": 1.2204,
+      "rmse": 1.7201,
+      "mape": 58.93
+    }
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "horizonte": 6,
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
+  },
+  "config": {
+    "order": [
+      2,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_log_baseline": 0.727187
+  },
+  "n_obs": 202,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
+}

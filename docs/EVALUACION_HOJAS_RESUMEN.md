@@ -1,5 +1,11 @@
 # Evaluación — Hojas (imágenes) y Resumen (boletines)
 
+> **Registro histórico (rama `main` anterior a la unificación).** Las cifras de
+> esta línea corresponden a `hojas_sklearn.*`. En `final/v1.0` rigen
+> `models/hojas.json` (accuracy 0.9165, 11 clases, campo incluido) y
+> `models/resumen.json` (90 artículos de SciELO Perú); ver
+> `docs/informe-tecnico.md`.
+
 Fecha: 2026-11-30 · Responsable misión C · Artefactos verificables en `models/` y `data/`.
 
 ## 1. Hojas — clasificador `sklearn_real` (modelo principal local)

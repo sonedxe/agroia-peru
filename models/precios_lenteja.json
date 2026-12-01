@@ -1,0 +1,81 @@
+{
+  "producto": "lenteja",
+  "modelo": "holt_winters",
+  "baseline": {
+    "mae": 0.4312,
+    "rmse": 0.4998,
+    "mape": 6.99
+  },
+  "sarima": {
+    "mae": 0.3329,
+    "rmse": 0.4333,
+    "mape": 5.39
+  },
+  "holt_winters": {
+    "mae": 0.2999,
+    "rmse": 0.3912,
+    "mape": 4.85
+  },
+  "sarimax_nino": {
+    "mae": 0.3493,
+    "rmse": 0.4234,
+    "mape": 5.65
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 1.6412,
+      "rmse": 1.8062,
+      "mape": 20.63
+    },
+    "sarima": {
+      "mae": 0.7041,
+      "rmse": 1.0322,
+      "mape": 9.24
+    },
+    "holt_winters": {
+      "mae": 0.5739,
+      "rmse": 0.8857,
+      "mape": 7.44
+    },
+    "sarimax_nino": {
+      "mae": 0.976,
+      "rmse": 1.5005,
+      "mape": 12.74
+    }
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "horizonte": 6,
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
+  },
+  "config": {
+    "order": [
+      1,
+      1,
+      0
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_log_baseline": 0.214061
+  },
+  "n_obs": 202,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
+}

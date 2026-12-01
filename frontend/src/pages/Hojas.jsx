@@ -1,82 +1,38 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, FileText, Leaf, Upload } from "lucide-react";
+import { useEffect, useState } from "react";
+import { FileText, Upload } from "lucide-react";
 import { api } from "../lib/api";
-import { useFlujo } from "../flujo";
 import { VLink } from "../lib/Nav";
 import Estado from "../lib/Estado";
 
-const esSana = (c) => /sano|sana/i.test(c || "");
-const esOtra = (c) => /otra hoja|no cubierta/i.test(c || "");
-
-const NOMBRE = {
-  "No es una hoja": "No parece una hoja",
-  "Otra hoja (no cubierta)": "Cultivo o enfermedad no cubierta",
-  "Papa tizon temprano": "Papa: tizón temprano",
-  "Papa tizon tardio": "Papa: tizón tardío",
-  "Papa sana": "Papa sana",
-  "Maiz roya comun": "Maíz: roya común",
-  "Maiz tizon norte": "Maíz: tizón del norte",
-  "Maiz mancha gris": "Maíz: mancha gris",
-  "Maiz sano": "Maíz sano",
-  "Manzana sarna": "Manzana: sarna",
-  "Manzana podredumbre negra": "Manzana: podredumbre negra",
-  "Manzana roya cedar": "Manzana: roya cedar",
-  "Manzana sana": "Manzana sana",
-  "Uva podredumbre negra": "Uva: podredumbre negra",
-  "Uva esca": "Uva: esca",
-  "Uva tizon de hoja": "Uva: tizón de hoja",
-  "Uva sana": "Uva sana",
-  "Tomate mancha bacteriana": "Tomate: mancha bacteriana",
-  "Tomate tizon temprano": "Tomate: tizón temprano",
-  "Tomate tizon tardio": "Tomate: tizón tardío",
-  "Tomate moho de hoja": "Tomate: moho de hoja",
-  "Tomate septoriosis": "Tomate: septoriosis",
-  "Tomate arana roja": "Tomate: araña roja",
-  "Tomate mancha diana": "Tomate: mancha diana",
-  "Tomate virus amarillo": "Tomate: virus del amarillamiento",
-  "Tomate mosaico": "Tomate: mosaico",
-  "Tomate sano": "Tomate sano",
+const QUE_HACER = {
+  "Papa sana": "No se ve enfermedad en la foto. Revisa las hojas bajas cada semana, sobre todo después de lluvias.",
+  "Papa tizón temprano": "Coincide con tizón temprano (manchas con anillos). Retira las hojas más afectadas y consulta a tu agencia agraria antes de aplicar nada.",
+  "Papa tizón tardío (rancha)": "Coincide con rancha, que avanza muy rápido con humedad alta. Separa las plantas afectadas y consulta a un técnico el mismo día.",
+  "Tomate sano": "No se ve enfermedad en la foto. Mantén el riego al pie de la planta y la buena ventilación.",
+  "Tomate tizón temprano": "Coincide con tizón temprano. Lleva una muestra a tu agencia agraria: el tratamiento depende de la etapa del cultivo.",
+  "Tomate tizón tardío": "Coincide con tizón tardío, que se propaga rápido con humedad. Separa las plantas afectadas y consulta a un técnico pronto.",
+  "Tomate septoriosis": "Coincide con septoriosis (manchas pequeñas con centro claro). Retira las hojas bajas afectadas y evita mojar el follaje.",
+  "Maíz sana": "No se ve enfermedad en la foto. Sigue revisando las hojas bajas durante la campaña.",
+  "Maíz roya común": "Coincide con roya común. Revisa si hay pústulas en las hojas bajas y consulta el umbral de daño antes de fumigar.",
+  "Maíz tizón foliar": "Coincide con tizón foliar (lesiones alargadas). Consulta a un técnico sobre variedades resistentes y manejo de rastrojo.",
+  "Maíz mancha gris": "Coincide con mancha gris. Favorecen la humedad y el rastrojo; consulta a un técnico antes de decidir un tratamiento.",
 };
 
-const QUE_HACER = {
-  "Papa tizon temprano": "Manchas marrones con anillos. Retira hojas afectadas, mejora ventilación y consulta fungicida con tu agencia agraria.",
-  "Papa tizon tardio": "Avanza rápido con humedad alta. Separa plantas afectadas y consulta a un técnico el mismo día.",
-  "Papa sana": "No se ve enfermedad. Mantén riego parejo y revisa hojas nuevas cada semana.",
-  "Maiz roya comun": "Pústulas marrones. Revisa hojas bajas y consulta el umbral de daño antes de fumigar.",
-  "Maiz tizon norte": "Lesiones alargadas grisáceas. Rota cultivo y consulta manejo antes de aplicar.",
-  "Maiz mancha gris": "Manchas grises alargadas. Retira rastrojos y consulta manejo con tu técnico.",
-  "Maiz sano": "No se ve enfermedad. Vigila humedad y nutrientes.",
-  "Manzana sarna": "Manchas oliváceas en hoja y fruto. Retira hojas caídas y consulta el plan de fungicidas de tu zona.",
-  "Manzana podredumbre negra": "Manchas oscuras. Poda lo afectado y consulta manejo preventivo.",
-  "Manzana roya cedar": "Manchas anaranjadas. Revisa el cedro cercano (hospedero) y consulta control.",
-  "Manzana sana": "No se ve enfermedad. Mantén poda y ventilación.",
-  "Uva podredumbre negra": "Retira racimos afectados y consulta el manejo permitido en tu zona.",
-  "Uva esca": "Hojas con zonas necróticas; no hay cura rápida. Consulta poda y manejo a un técnico.",
-  "Uva tizon de hoja": "Manchas por Isariopsis. Retira hojas afectadas y mejora ventilación; consulta fungicida.",
-  "Uva sana": "No se ve enfermedad. Mantén poda sanitaria y revisa brotes nuevos.",
-  "Tomate mancha bacteriana": "Manchas oscuras con halo. Evita mojar hojas y consulta manejo bacteriano.",
-  "Tomate tizon temprano": "Retira hojas bajas afectadas y consulta antes de aplicar.",
-  "Tomate tizon tardio": "Avanza rápido con humedad. Separa plantas y consulta hoy a un técnico.",
-  "Tomate moho de hoja": "Manchas amarillas con pelusa. Baja humedad, ventila y consulta manejo.",
-  "Tomate septoriosis": "Manchas pequeñas con puntos. Retira hojas afectadas y consulta fungicida.",
-  "Tomate arana roja": "Punteado fino y telaraña. Revisa el envés y consulta acaricida autorizado.",
-  "Tomate mancha diana": "Manchas con anillos concéntricos. Retira hojas y consulta manejo.",
-  "Tomate virus amarillo": "Hojas enrolladas y amarillas: no se cura. Elimina plantas afectadas y controla mosca blanca.",
-  "Tomate mosaico": "Mosaico verde: virus. Elimina plantas afectadas y desinfecta herramientas.",
-  "Tomate sano": "No se ve enfermedad. Mantén riego y ventilación; revisa hojas nuevas cada semana.",
+const NOMBRE_MODELO = {
+  logreg_mobilenet_mixto: "MobileNetV2 + regresión logística, con fotos de campo",
+  logreg_mobilenet: "MobileNetV2 + regresión logística, solo laboratorio",
+  logreg_color_textura: "Color y textura + regresión logística",
+  rf_color_textura: "Color y textura + Random Forest (referencia, no desplegable)",
 };
 
 export default function Hojas() {
   const [estado, setEstado] = useState(null);
-  const { cultivo } = useFlujo();
-  const CUBIERTOS = ["Tomate", "Papa", "Maíz", "Manzana", "Uva"];
-  const noCubierto = cultivo && !CUBIERTOS.includes(cultivo.cultivo_es);
   const [metricas, setMetricas] = useState(null);
   const [prev, setPrev] = useState(null);
+  const [nombreFoto, setNombreFoto] = useState("");
   const [r, setR] = useState(null);
   const [err, setErr] = useState("");
   const [cargando, setCargando] = useState(false);
-  const resRef = useRef(null);
 
   useEffect(() => {
     api.hojasEstado().then((e) => {
@@ -89,175 +45,82 @@ export default function Hojas() {
 
   const subir = async (f) => {
     if (!f) return;
-    const TIPOS = ["image/jpeg", "image/png", "image/webp"];
-    if (!TIPOS.includes(f.type)) {
-      setErr("Ese archivo no es una foto válida. Usa JPG, PNG o WEBP.");
-      return;
-    }
-    if (f.size > 8 * 1024 * 1024) {
-      setErr("La foto pesa más de 8 MB. Usa una más liviana o tómala de nuevo.");
-      return;
-    }
+    setNombreFoto(f.name);
     if (prev) URL.revokeObjectURL(prev);
     setPrev(URL.createObjectURL(f));
     setCargando(true); setErr(""); setR(null);
-    try {
-      const out = await api.hojas(f);
-      setR(out);
-      setTimeout(() => resRef.current?.focus(), 60);
-    }
+    try { setR(await api.hojas(f)); }
     catch (e) { setErr(e.message); }
     finally { setCargando(false); }
   };
 
-  const esDemo = estado?.modo === "demo_heuristico";
+  const sinModelo = estado?.modo === "sin_modelo";
 
-  const probarEjemplo = async () => {
-    try {
-      const resp = await fetch("/hoja_ejemplo.jpg");
-      const blob = await resp.blob();
-      const f = new File([blob], "hoja_ejemplo.jpg", { type: "image/jpeg" });
-      await subir(f);
-    } catch {
-      setErr("No se pudo cargar la hoja de ejemplo.");
-    }
-  };
+  // Measured on PlantDoc test photos (never used to train): accuracy among "probable" answers.
+  const aciertoCampo = metricas?.campo_regla_final?.accuracy_confiables == null
+    ? null : Math.round(metricas.campo_regla_final.accuracy_confiables * 100);
 
   return (
     <div className="pagina">
       <header className="cabeza">
         <h1>¿Qué le pasa a mi planta?</h1>
         <p className="proposito">
-          Sube una foto clara de una sola hoja. Sirve para <b>tomate, papa, maíz, manzana y uva</b>:
-          compara lo que ve con 20 enfermedades y 5 estados sanos, y te dice cuánto confía.
-          Si tu cultivo es otro (arroz, café, cacao, palta), este módulo todavía no lo cubre.
+          Sube una foto clara de una sola hoja de papa, tomate o maíz. El sistema la
+          compara con 11 casos (hoja sana y enfermedades comunes) y te dice cuánto confía.
         </p>
       </header>
 
-      {esDemo && (
-        <Estado tipo="aviso" titulo="Modelo no disponible en este equipo">
-          No se encontró el modelo de hojas. Reinstala los archivos de
-          <span className="mono">models/</span> y recarga.
+      {sinModelo && (
+        <Estado tipo="aviso" titulo="Falta el modelo">
+          Este equipo no tiene el modelo de hojas (se genera con{" "}
+          <span className="mono">scripts/train_hojas.py</span>).
         </Estado>
-      )}
-
-      {noCubierto && (
-        <Estado tipo="aviso" titulo={`Tu cultivo (${cultivo.cultivo_es}) no está cubierto`}>
-          Este módulo solo reconoce hojas de tomate, papa, maíz, manzana y uva. Para
-          {" "}{cultivo.cultivo_es} no puede dar un resultado válido: consulta a tu
-          agencia agraria o a un técnico.
-        </Estado>
-      )}
-
-      {estado?.cobertura && (
-        <details className="tecnico" style={{ marginBottom: "1rem" }}>
-          <summary>Cobertura real: qué cultivos y cuántas enfermedades</summary>
-          <div className="cuerpo">
-            <table className="datos">
-              <thead><tr><th style={{ textAlign: "left" }}>Cultivo</th><th>Enfermedades</th><th>Estado</th></tr></thead>
-              <tbody>
-                {estado.cobertura.map((c) => (
-                  <tr key={c.cultivo}>
-                    <td style={{ textAlign: "left" }}>{c.cultivo}</td>
-                    <td>{c.enfermedades}</td>
-                    <td>{c.estado}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p style={{ fontSize: "0.85rem", color: "var(--tinta-3)", marginBottom: 0 }}>
-              No se muestran resultados para cultivos fuera de esta tabla: preferimos
-              decir “próximamente” antes que inventar un diagnóstico.
-            </p>
-          </div>
-        </details>
       )}
 
       <div className="tarjeta">
-        <label className="campo" htmlFor="foto-hoja">
-          <Upload aria-hidden="true" size={16} style={{ verticalAlign: -3, marginRight: 6 }} />
-          Foto de la hoja (JPG, PNG o WEBP · máximo 8 MB)
-        </label>
-        <input id="foto-hoja" name="foto" type="file" accept="image/jpeg,image/png,image/webp"
-          style={{ position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden" }}
-          disabled={noCubierto}
-          onChange={(e) => subir(e.target.files[0])} />
-        <label htmlFor="foto-hoja" className="btn sec" style={{ display: "inline-flex", marginTop: "0.5rem", cursor: noCubierto ? "not-allowed" : "pointer", opacity: noCubierto ? 0.45 : 1 }}>
-          <Upload aria-hidden="true" size={16} style={{ marginRight: 6 }} />
-          Elegir foto de mi hoja
-        </label>
+        <div className="campo" id="foto-hoja-titulo">Foto de la hoja (JPG, PNG o WEBP · máximo 8 MB)</div>
+        {/* Native input kept for accessibility; the visible control is a Spanish button. */}
+        <div className="selector-foto">
+          <input id="foto-hoja" name="foto" type="file" accept="image/jpeg,image/png,image/webp"
+            className="oculto-accesible" aria-labelledby="foto-hoja-titulo"
+            onChange={(e) => subir(e.target.files[0])} />
+          <label htmlFor="foto-hoja" className="btn sec">
+            <Upload aria-hidden="true" /> Elegir foto
+          </label>
+          <span className="nombre-foto">{nombreFoto || "Ninguna foto elegida"}</span>
+        </div>
         <span className="ayuda">
           Que se vea una sola hoja, con luz natural y sin sombras fuertes.
-          Si pesa más de 8 MB o no es JPG, PNG o WEBP, te avisaremos antes de enviarla.
         </span>
-        <div style={{ marginTop: "0.7rem" }}>
-          <button type="button" className="btn sec" onClick={probarEjemplo} disabled={cargando || noCubierto}>
-            {cargando ? "Analizando…" : "Probar con una hoja de ejemplo (tomate sano)"}
-          </button>
-          <span className="ayuda" style={{ display: "block", marginTop: "0.3rem" }}>
-            Foto real de laboratorio para que veas cómo funciona sin subir la tuya.
-          </span>
-        </div>
       </div>
 
       {prev && (
         <div className="tarjeta" style={{ display: "flex", gap: "1.2rem", flexWrap: "wrap", alignItems: "flex-start" }}>
           <img className="vista" src={prev} alt="Hoja que subiste para analizar" />
-          <div style={{ flex: 1, minWidth: "240px" }} ref={resRef} tabIndex="-1" aria-live="polite">
+          <div style={{ flex: 1, minWidth: "240px" }}>
             {cargando && <p className="silencio">Analizando la imagen…</p>}
             {err && <Estado tipo="fallo" titulo="No se pudo analizar">{err}</Estado>}
-            {r && (
+            {r && !r.clase && <Estado tipo="aviso" titulo="Sin modelo">{r.advertencia}</Estado>}
+            {r?.clase && (
               <>
                 <div className="rotulo" style={{ color: "var(--tinta-3)", fontSize: "0.72rem", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 700 }}>
                   Resultado
                 </div>
                 <h2 style={{ fontFamily: "var(--display)", fontSize: "1.7rem", color: "var(--verde-950)", marginTop: "0.3rem" }}>
-                  {r.clase === "No es una hoja"
-                    ? "No parece una hoja"
-                    : esOtra(r.clase) && r.es_confiable
-                      ? "Esta hoja no está cubierta"
-                    : esSana(r.clase) && r.es_confiable
-                      ? `Se ve sana: ${NOMBRE[r.clase] || r.clase}`
-                      : r.es_confiable ? (NOMBRE[r.clase] || r.clase) : "No estoy seguro"}
+                  {r.clase}
                 </h2>
                 <p style={{ color: "var(--tinta-2)", marginTop: "0.4rem" }}>
-                  {r.clase === "No es una hoja"
-                    ? r.advertencia
-                    : esOtra(r.clase)
-                      ? "El modelo no la reconoce como una de las 25 clases cubiertas."
-                      : <>Confianza {r.confianza >= 0.995 ? ">99" : Math.round(r.confianza * 100)}%.
-                        {r.es_confiable
-                          ? " El modelo está seguro de esta categoría."
-                          : " No llega al 70% necesario para dar un diagnóstico."}</>}
+                  Confianza {Math.round(r.confianza * 100)}%.
+                  {r.es_confiable
+                    ? ` Es la categoría más probable${aciertoCampo === null ? "." : `: en fotos de campo nuevas, cuando el modelo está así de seguro acierta ${aciertoCampo}% de las veces.`}`
+                    : r.foto_atipica
+                      ? " Esta foto es muy distinta a las de entrenamiento (laboratorio), así que no la tomamos como diagnóstico: consulta a un técnico."
+                      : " Por debajo del 70% no lo tomamos como diagnóstico: consulta a un técnico."}
                 </p>
-                {esOtra(r.clase) && r.es_confiable ? (
-                  <p style={{ marginTop: "0.7rem" }}>
-                    <b>No puedo diagnosticar esta hoja:</b> no es de tomate, papa,
-                    maíz, manzana ni uva, o tiene una enfermedad que no está entre
-                    las 20 que reconozco. Llévala a tu agencia agraria o a un técnico.
-                    No apliques nada basándote en esta app.
-                  </p>
-                ) : r.es_confiable ? (
-                  <>
-                    <p style={{ marginTop: "0.7rem" }}>{QUE_HACER[r.clase] || "Consulta a un técnico agrícola antes de tomar una decisión."}</p>
-                    {esSana(r.clase) && (
-                      <p style={{ fontSize: "0.86rem", color: "var(--tinta-3)" }}>
-                        Esto vale para la hoja de la foto, no para toda la planta:
-                        revisa otras hojas y el tallo antes de dar por sana la parcela.
-                      </p>
-                    )}
-                  </>
-                ) : (
-                  <p style={{ marginTop: "0.7rem" }}>
-                    <b>Qué hacer:</b> toma otra foto de una sola hoja, con luz natural y sin sombras.
-                    Si sigue sin estar seguro, lleva la hoja a tu agencia agraria. No apliques nada basándote en esto.
-                  </p>
-                )}
-                {r.top3.length > 1 && !esOtra(r.clase) && (
-                  <p className="silencio" style={{ marginTop: "0.6rem" }}>
-                    Otras posibilidades: {r.top3.slice(1).map((t) => `${NOMBRE[t.clase] || t.clase} (${t.prob < 0.005 ? '<1' : Math.round(t.prob * 100)}%)`).join(" · ")}
-                  </p>
-                )}
+                <p style={{ marginTop: "0.7rem" }}>{(r.es_confiable && QUE_HACER[r.clase] && `Confírmalo con un técnico antes de aplicar productos. ${QUE_HACER[r.clase]}`) || "Como el resultado no es confiable, no sigas ningún tratamiento por esta foto: lleva una muestra de la hoja a tu agencia agraria o consulta a un técnico."}</p>
+                <p className="silencio" style={{ marginTop: "0.6rem" }}>
+                  Otras posibilidades: {r.top3.slice(1).map((t) => `${t.clase} (${Math.round(t.prob * 100)}%)`).join(" · ")}
+                </p>
               </>
             )}
           </div>
@@ -269,33 +132,45 @@ export default function Hojas() {
         <ul style={{ margin: 0, paddingLeft: "1.1rem", color: "var(--tinta-2)" }}>
           <li><b>Confianza alta (70% o más):</b> la imagen se parece mucho a esa categoría en las fotos de entrenamiento.</li>
           <li><b>Confianza baja:</b> la foto no se parece lo suficiente a ninguna; puede ser otra enfermedad, una plaga o una foto con poca luz.</li>
-          <li>Las fotos de entrenamiento son de laboratorio. En campo, con fondo y luz reales, el acierto baja.</li>
-          <li>El porcentaje es un <b>puntaje del modelo</b>, no una probabilidad calibrada: úsalo para comparar, no como garantía.</li>
-          <li>Si la hoja no es de tomate, papa, maíz, manzana o uva, el resultado no es válido aunque muestre confianza alta.</li>
-          <li>Solo reconozco las 20 enfermedades de la tabla de cobertura. Si tu hoja tiene otra enfermedad distinta, puede que no la nombre: ante la duda, responde “no estoy seguro”.</li>
+          <li>El modelo aprendió con fotos de laboratorio y de campo. En fotos de campo nuevas, con fondo y luz reales, acierta mucho menos que en laboratorio{metricas?.campo ? ` (${Math.round(metricas.campo[metricas.modelo].accuracy * 100)}% de aciertos, contra ${Math.round(metricas.prueba_laboratorio[metricas.modelo].accuracy * 100)}% en laboratorio)` : ""}.</li>
         </ul>
       </div>
 
-      {metricas && (
+      {metricas?.validacion_cruzada && (
         <details className="tecnico">
           <summary>Para el informe: métricas del modelo</summary>
           <div className="cuerpo">
             <p style={{ color: "var(--tinta-2)" }}>
-              Clasificador {metricas.modelo} entrenado con fotos reales de PlantVillage
-              (26 clases: 25 de 5 cultivos + rechazo de no cubiertas).
+              Transferencia de aprendizaje: MobileNetV2 (ImageNet, ONNX) congelada + regresión logística,
+              comparada con medidas de color y textura. Entrenamiento con PlantVillage (laboratorio,
+              {" "}{metricas.n_train} fotos){metricas.n_campo_entrenamiento ? <> y, en el modelo mixto, PlantVillage + PlantDoc (parte de entrenamiento, {metricas.n_campo_entrenamiento} fotos de campo)</> : null}.
+              Regla fija: entre los modelos con F1 de laboratorio de al menos {metricas.piso_lab ?? 0.85} en validación cruzada,
+              el de mejor F1 de campo en validación cruzada. La prueba de laboratorio ({metricas.n_test} fotos) y la
+              parte de prueba de PlantDoc ({metricas.n_campo} fotos de campo que nunca se usan para entrenar ni elegir) solo se reportan.
             </p>
             <table className="datos">
-              <thead><tr><th style={{ textAlign: "left" }}>Indicador</th><th>Valor</th></tr></thead>
+              <thead><tr><th style={{ textAlign: "left" }}>Modelo</th><th>F1 val. cruzada lab</th><th>F1 val. cruzada campo</th><th>F1 laboratorio</th><th>Aciertos campo</th></tr></thead>
               <tbody>
-                <tr><td style={{ textAlign: "left" }}>Aciertos (accuracy)</td><td>{metricas.accuracy}</td></tr>
-                <tr><td style={{ textAlign: "left" }}>F1 macro</td><td>{metricas.f1_macro}</td></tr>
-                <tr><td style={{ textAlign: "left" }}>Casos con confianza ≥ 0.70</td><td>{Math.round(metricas.cobertura_umbral_070 * 100)}%</td></tr>
-                <tr><td style={{ textAlign: "left" }}>Entrenamiento / prueba</td><td>{metricas.n_train} / {metricas.n_test}</td></tr>
+                {Object.entries(NOMBRE_MODELO).map(([k, nombre]) => metricas.validacion_cruzada[k] && (
+                  <tr key={k} style={k === metricas.modelo ? { fontWeight: 600 } : undefined}>
+                    <td style={{ textAlign: "left" }}>{nombre}{k === metricas.modelo ? " (usado)" : ""}</td>
+                    <td>{metricas.validacion_cruzada[k].f1_media}</td>
+                    <td>{metricas.validacion_cruzada[k].f1_campo_cv ?? "—"}</td>
+                    <td>{metricas.prueba_laboratorio[k].f1_macro}</td>
+                    <td>{metricas.campo[k].accuracy}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
             <p style={{ fontSize: "0.85rem", color: "var(--tinta-3)", marginBottom: 0 }}>
-              Clases: {metricas.clases.join(" · ")}. Matriz de confusión en{" "}
-              <span className="mono">models/hojas_sklearn.json</span>.
+              En campo, con el modelo usado: {Math.round(metricas.campo[metricas.modelo].cobertura_umbral * 100)}% de las fotos
+              superan el umbral de 70%, y entre esas acierta {metricas.campo[metricas.modelo].accuracy_confiables === null ? "—" : `${Math.round(metricas.campo[metricas.modelo].accuracy_confiables * 100)}%`}.
+              Con la regla final (confianza ≥ 70% y foto no atípica) en campo
+              {" "}{Math.round(metricas.campo_regla_final.confiables * 100)}% de las fotos se dan como diagnóstico probable y
+              {" "}{metricas.campo_regla_final.accuracy_confiables === null ? "—" : `${Math.round(metricas.campo_regla_final.accuracy_confiables * 100)}%`} de ellas acierta
+              (en laboratorio, {Math.round(metricas.laboratorio_regla_final.confiables * 100)}%, con
+              {" "}{Math.round(metricas.laboratorio_regla_final.accuracy_confiables * 100)}% de aciertos).
+              PlantDoc no tiene papa sana ni maíz sano. Detalle en <span className="mono">models/hojas.json</span>.
             </p>
           </div>
         </details>

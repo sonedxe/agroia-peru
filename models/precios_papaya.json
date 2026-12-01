@@ -1,0 +1,81 @@
+{
+  "producto": "papaya",
+  "modelo": "holt_winters",
+  "baseline": {
+    "mae": 0.4907,
+    "rmse": 0.5763,
+    "mape": 23.43
+  },
+  "sarima": {
+    "mae": 0.3705,
+    "rmse": 0.4601,
+    "mape": 17.29
+  },
+  "holt_winters": {
+    "mae": 0.3608,
+    "rmse": 0.4561,
+    "mape": 16.71
+  },
+  "sarimax_nino": {
+    "mae": 0.3621,
+    "rmse": 0.4546,
+    "mape": 16.78
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 0.4155,
+      "rmse": 0.4686,
+      "mape": 26.99
+    },
+    "sarima": {
+      "mae": 0.2958,
+      "rmse": 0.3711,
+      "mape": 18.52
+    },
+    "holt_winters": {
+      "mae": 0.2855,
+      "rmse": 0.3504,
+      "mape": 17.92
+    },
+    "sarimax_nino": {
+      "mae": 0.2926,
+      "rmse": 0.352,
+      "mape": 18.59
+    }
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "horizonte": 6,
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
+  },
+  "config": {
+    "order": [
+      2,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_log_baseline": 0.277786
+  },
+  "n_obs": 202,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
+}

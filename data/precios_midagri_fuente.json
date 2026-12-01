@@ -1,0 +1,186 @@
+{
+  "fuente": "MIDAGRI - SISAP v2 (precios mayoristas, promedio mensual)",
+  "url": "http://sistemas.midagri.gob.pe/sisap/portal2/mayorista/resumenes/filtrar",
+  "descargado": "2026-11-29",
+  "periodo": "2010-01 a 2026-10",
+  "unidad": "S/ por kg",
+  "productos": {
+    "papa": {
+      "variedad": "Papa Amarilla",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "GMML (Lima)",
+      "codigo_sisap": "0104"
+    },
+    "cebolla": {
+      "variedad": "Cebolla Cabeza Roja",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "GMML (Lima)",
+      "codigo_sisap": "0212"
+    },
+    "tomate": {
+      "variedad": "Tomate",
+      "meses_con_dato": 147,
+      "hasta": "2026-10",
+      "meses_total": 147,
+      "mercado": "GMML (Lima)",
+      "codigo_sisap": "0228"
+    },
+    "zanahoria": {
+      "variedad": "Zanahoria",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "GMML (Lima)",
+      "codigo_sisap": "0230"
+    },
+    "ajo": {
+      "variedad": "Ajo Criollo O Napuri",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "GMML (Lima)",
+      "codigo_sisap": "0204"
+    },
+    "yuca": {
+      "variedad": "Yuca Amarilla",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "GMML (Lima)",
+      "codigo_sisap": "0105"
+    },
+    "camote": {
+      "variedad": "Camote Amarillo",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "GMML (Lima)",
+      "codigo_sisap": "0101"
+    },
+    "limon": {
+      "variedad": "Limon Sutil Bolsa",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "GMML (Lima)",
+      "codigo_sisap": "0611"
+    },
+    "arroz": {
+      "variedad": "Arroz Superior",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "Mercado de Productores Santa Anita (Lima)",
+      "codigo_sisap": "0401"
+    },
+    "maiz": {
+      "variedad": "Maiz Amarillo Duro",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "Mercado de Productores Santa Anita (Lima)",
+      "codigo_sisap": "0404"
+    },
+    "frijol": {
+      "variedad": "Frijol Canario",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "Mercado de Productores Santa Anita (Lima)",
+      "codigo_sisap": "0501"
+    },
+    "garbanzo": {
+      "variedad": "Garbanzo",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "Mercado de Productores Santa Anita (Lima)",
+      "codigo_sisap": "0502"
+    },
+    "lenteja": {
+      "variedad": "Lenteja",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "Mercado de Productores Santa Anita (Lima)",
+      "codigo_sisap": "0504"
+    },
+    "palta": {
+      "variedad": "Palta Fuerte",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "Mercado Mayorista N°2 de Frutas (Lima)",
+      "codigo_sisap": "0626"
+    },
+    "mango": {
+      "variedad": "Mango Haden / Hayde",
+      "meses_con_dato": 182,
+      "hasta": "2026-10",
+      "meses_total": 199,
+      "mercado": "Mercado Mayorista N°2 de Frutas (Lima)",
+      "codigo_sisap": "0615"
+    },
+    "manzana": {
+      "variedad": "Manzana Delicia",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "Mercado Mayorista N°2 de Frutas (Lima)",
+      "codigo_sisap": "0617"
+    },
+    "naranja": {
+      "variedad": "Naranja Valencia",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "Mercado Mayorista N°2 de Frutas (Lima)",
+      "codigo_sisap": "0622"
+    },
+    "papaya": {
+      "variedad": "Papaya",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "Mercado Mayorista N°2 de Frutas (Lima)",
+      "codigo_sisap": "0627"
+    },
+    "platano": {
+      "variedad": "Platano Seda ( Selva)",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "Mercado Mayorista N°2 de Frutas (Lima)",
+      "codigo_sisap": "0629"
+    },
+    "sandia": {
+      "variedad": "Sandia",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "Mercado Mayorista N°2 de Frutas (Lima)",
+      "codigo_sisap": "0633"
+    },
+    "melon": {
+      "variedad": "Melon Coquito",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "Mercado Mayorista N°2 de Frutas (Lima)",
+      "codigo_sisap": "0619"
+    },
+    "uva": {
+      "variedad": "Uva Italia",
+      "meses_con_dato": 202,
+      "hasta": "2026-10",
+      "meses_total": 202,
+      "mercado": "Mercado Mayorista N°2 de Frutas (Lima)",
+      "codigo_sisap": "0637"
+    }
+  },
+  "sha256_csv": "9bbda9c019a151edb721beb17c6c2e1bceb7c923aded95cc47783fadff38a727"
+}

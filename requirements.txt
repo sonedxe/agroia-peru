@@ -14,11 +14,13 @@ fastapi==0.165.0
 uvicorn==0.54.0
 python-multipart==0.0.34
 
-# Solo entrenamiento del módulo de imágenes (descarga subset PlantVillage + features)
+# Módulo de imágenes: inferencia con MobileNetV2 en ONNX (CPU)
+onnxruntime==1.32.0
+
+# Solo entrenamiento del módulo de imágenes (descarga PlantVillage + medidas de comparación)
 datasets==5.2.0
 scikit-image==0.26.0
 pyarrow==26.0.1
+# Solo para preparar el extractor (scripts/preparar_mobilenet.py); la app no lo necesita
+onnx==1.23.2
 
-# Solo para el modelo opcional MobileNetV2 (Google Colab con GPU).
-# No es necesario para ejecutar la plataforma.
-# tensorflow>=2.15

@@ -1,0 +1,173 @@
+{
+  "clases": [
+    "papa",
+    "maiz_amilaceo",
+    "maiz_amarillo_duro",
+    "arroz",
+    "cafe",
+    "cacao",
+    "platano",
+    "yuca",
+    "palta",
+    "quinua",
+    "trigo",
+    "cebada",
+    "haba",
+    "arveja",
+    "vid",
+    "citricos",
+    "mango",
+    "cana_azucar"
+  ],
+  "modelos": {
+    "distrito": "bosque_distrito",
+    "manual": "bosque_manual"
+  },
+  "validacion_cruzada": {
+    "frecuencia_global": {
+      "modo": "ambos",
+      "referencia": true,
+      "acierto_top3": 0.525,
+      "pr_auc_macro": 0.1097
+    },
+    "frecuencia_region": {
+      "modo": "ambos",
+      "referencia": true,
+      "acierto_top3": 0.5988,
+      "pr_auc_macro": 0.2351
+    },
+    "bosque_distrito": {
+      "modo": "distrito",
+      "referencia": false,
+      "acierto_top3": 0.7451,
+      "pr_auc_macro": 0.3697
+    },
+    "logistica_distrito": {
+      "modo": "distrito",
+      "referencia": false,
+      "acierto_top3": 0.7437,
+      "pr_auc_macro": 0.3127
+    },
+    "bosque_manual": {
+      "modo": "manual",
+      "referencia": false,
+      "acierto_top3": 0.7343,
+      "pr_auc_macro": 0.3735
+    },
+    "logistica_manual": {
+      "modo": "manual",
+      "referencia": false,
+      "acierto_top3": 0.7205,
+      "pr_auc_macro": 0.3146
+    }
+  },
+  "prueba": {
+    "frecuencia_global": {
+      "acierto_top3": 0.6271,
+      "pr_auc_macro": 0.1404
+    },
+    "frecuencia_region": {
+      "acierto_top3": 0.7051,
+      "pr_auc_macro": 0.2642
+    },
+    "bosque_distrito": {
+      "acierto_top3": 0.878,
+      "pr_auc_macro": 0.4779
+    },
+    "logistica_distrito": {
+      "acierto_top3": 0.8169,
+      "pr_auc_macro": 0.4206
+    },
+    "bosque_manual": {
+      "acierto_top3": 0.8949,
+      "pr_auc_macro": 0.4653
+    },
+    "logistica_manual": {
+      "acierto_top3": 0.8169,
+      "pr_auc_macro": 0.4153
+    }
+  },
+  "departamentos_prueba": [
+    "AMAZONAS",
+    "HUANCAVELICA",
+    "JUNIN",
+    "MADRE DE DIOS",
+    "TUMBES"
+  ],
+  "departamentos_entrenamiento": [
+    "ANCASH",
+    "APURIMAC",
+    "AREQUIPA",
+    "AYACUCHO",
+    "CAJAMARCA",
+    "CALLAO",
+    "CUSCO",
+    "HUANUCO",
+    "ICA",
+    "LA LIBERTAD",
+    "LAMBAYEQUE",
+    "LIMA",
+    "LORETO",
+    "MOQUEGUA",
+    "PASCO",
+    "PIURA",
+    "PUNO",
+    "SAN MARTIN",
+    "TACNA",
+    "UCAYALI"
+  ],
+  "n_distritos": 1679,
+  "n_entrenamiento": 1384,
+  "n_prueba": 295,
+  "folds": 5,
+  "umbral_share": 0.1,
+  "min_distritos": 50,
+  "positivos_por_clase": {
+    "papa": 849,
+    "maiz_amilaceo": 792,
+    "maiz_amarillo_duro": 283,
+    "arroz": 141,
+    "cafe": 175,
+    "cacao": 136,
+    "platano": 208,
+    "yuca": 74,
+    "palta": 265,
+    "quinua": 89,
+    "trigo": 266,
+    "cebada": 239,
+    "haba": 218,
+    "arveja": 96,
+    "vid": 57,
+    "citricos": 76,
+    "mango": 53,
+    "cana_azucar": 51
+  },
+  "importancia_variables": {
+    "altitud": 0.1899,
+    "temp_media": 0.1297,
+    "temp_max_calido": 0.1138,
+    "temp_min_frio": 0.1222,
+    "lluvia_anual": 0.1088,
+    "lluvia_mes_seco": 0.0739,
+    "estacionalidad_lluvia": 0.0862,
+    "riego_pct": 0.1065,
+    "costa": 0.0068,
+    "sierra": 0.0439,
+    "selva": 0.0184
+  },
+  "rangos_manual": {
+    "altitud": [
+      5.0,
+      4394.0
+    ],
+    "temp_media": [
+      1.93,
+      27.16
+    ],
+    "lluvia_anual": [
+      0.0,
+      5221.0
+    ]
+  },
+  "fuente": "INEI ENA 2019 + WorldClim 2.1 + ubigeo-peru-aumentado (ver data/cultivo_peru_fuente.json)"
+}

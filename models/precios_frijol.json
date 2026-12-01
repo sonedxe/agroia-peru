@@ -1,0 +1,81 @@
+{
+  "producto": "frijol",
+  "modelo": "sarimax_nino",
+  "baseline": {
+    "mae": 1.6448,
+    "rmse": 1.9474,
+    "mape": 24.0
+  },
+  "sarima": {
+    "mae": 0.7477,
+    "rmse": 0.9983,
+    "mape": 10.71
+  },
+  "holt_winters": {
+    "mae": 0.7336,
+    "rmse": 0.948,
+    "mape": 10.55
+  },
+  "sarimax_nino": {
+    "mae": 0.7431,
+    "rmse": 0.9959,
+    "mape": 10.65
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 1.7269,
+      "rmse": 1.9335,
+      "mape": 18.49
+    },
+    "sarima": {
+      "mae": 0.7355,
+      "rmse": 0.8903,
+      "mape": 7.95
+    },
+    "holt_winters": {
+      "mae": 0.7424,
+      "rmse": 0.9175,
+      "mape": 7.96
+    },
+    "sarimax_nino": {
+      "mae": 0.7003,
+      "rmse": 0.8607,
+      "mape": 7.58
+    }
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "horizonte": 6,
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
+  },
+  "config": {
+    "order": [
+      0,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_log_baseline": 0.234066
+  },
+  "n_obs": 202,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
+}

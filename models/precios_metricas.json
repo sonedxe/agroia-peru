@@ -1,2042 +1,1784 @@
 {
   "papa": {
     "producto": "papa",
+    "modelo": "sarima",
     "baseline": {
-      "mae": 0.1117,
-      "rmse": 0.1489,
-      "mape": 6.36
+      "mae": 0.5348,
+      "rmse": 0.697,
+      "mape": 21.97
     },
     "sarima": {
-      "mae": 0.1033,
-      "rmse": 0.1277,
-      "mape": 5.98
+      "mae": 0.4597,
+      "rmse": 0.5389,
+      "mape": 19.17
     },
-    "n_obs": 94,
-    "order": [
-      0,
-      1,
-      1
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "aic": -53.63,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -46.7,
-        "estable": true
+    "holt_winters": {
+      "mae": 0.5921,
+      "rmse": 0.7016,
+      "mape": 24.13
+    },
+    "sarimax_nino": {
+      "mae": 0.4603,
+      "rmse": 0.5499,
+      "mape": 19.11
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 1.0643,
+        "rmse": 1.4367,
+        "mape": 42.43
       },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -51.64,
-        "estable": true
+      "sarima": {
+        "mae": 0.6538,
+        "rmse": 0.8112,
+        "mape": 22.31
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -48.7,
-        "estable": true
+      "holt_winters": {
+        "mae": 0.8963,
+        "rmse": 1.0051,
+        "mape": 33.48
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -53.63,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -47.89,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -52.41,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -46.7,
-        "estable": true
+      "sarimax_nino": {
+        "mae": 0.6717,
+        "rmse": 0.8212,
+        "mape": 23.52
       }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
-  },
-  "arroz": {
-    "producto": "arroz",
-    "baseline": {
-      "mae": 0.4708,
-      "rmse": 0.5359,
-      "mape": 13.95
     },
-    "sarima": {
-      "mae": 0.1581,
-      "rmse": 0.2017,
-      "mape": 5.09
-    },
-    "n_obs": 94,
-    "order": [
-      0,
-      1,
-      1
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "aic": -6.74,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 2.28,
-        "estable": true
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
       },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -5.28,
-        "estable": true
-      },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 0.54,
-        "estable": true
-      },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -6.74,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 7.26,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 4.96,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 2.28,
-        "estable": true
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
       }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
-  },
-  "palta": {
-    "producto": "palta",
-    "baseline": {
-      "mae": 0.9083,
-      "rmse": 1.1512,
-      "mape": 15.41
     },
-    "sarima": {
-      "mae": 0.2688,
-      "rmse": 0.3283,
-      "mape": 4.46
+    "config": {
+      "order": [
+        2,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.496458
     },
-    "n_obs": 94,
-    "order": [
-      1,
-      1,
-      1
-    ],
-    "seasonal_order": [
-      1,
-      1,
-      1,
-      12
-    ],
-    "aic": 49.45,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 49.45,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 54.46,
-        "estable": true
-      },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 49.59,
-        "estable": true
-      },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 53.91,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 70.31,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 71.16,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 49.45,
-        "estable": true
-      }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
   },
   "cebolla": {
     "producto": "cebolla",
+    "modelo": "holt_winters",
     "baseline": {
-      "mae": 0.6442,
-      "rmse": 0.8007,
-      "mape": 21.54
+      "mae": 0.4576,
+      "rmse": 0.5875,
+      "mape": 29.86
     },
     "sarima": {
-      "mae": 0.2658,
-      "rmse": 0.3347,
-      "mape": 8.9
+      "mae": 0.3992,
+      "rmse": 0.5028,
+      "mape": 26.94
     },
-    "n_obs": 94,
-    "order": [
-      0,
-      1,
-      1
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "aic": 20.23,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 28.77,
-        "estable": true
+    "holt_winters": {
+      "mae": 0.4016,
+      "rmse": 0.4872,
+      "mape": 27.64
+    },
+    "sarimax_nino": {
+      "mae": 0.4057,
+      "rmse": 0.5079,
+      "mape": 27.14
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 1.2607,
+        "rmse": 1.7976,
+        "mape": 60.44
       },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 22.22,
-        "estable": true
+      "sarima": {
+        "mae": 1.1293,
+        "rmse": 1.5234,
+        "mape": 68.77
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 26.79,
-        "estable": true
+      "holt_winters": {
+        "mae": 1.0753,
+        "rmse": 1.4573,
+        "mape": 62.98
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 20.23,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 32.42,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 25.05,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 28.77,
-        "estable": true
+      "sarimax_nino": {
+        "mae": 1.1504,
+        "rmse": 1.5584,
+        "mape": 69.28
       }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        1,
+        1,
+        0
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.779966
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
   },
   "tomate": {
     "producto": "tomate",
+    "modelo": "sarima",
     "baseline": {
-      "mae": 0.4517,
-      "rmse": 0.5389,
-      "mape": 12.7
+      "mae": 0.5895,
+      "rmse": 0.6967,
+      "mape": 23.15
     },
     "sarima": {
-      "mae": 0.1403,
-      "rmse": 0.1859,
-      "mape": 3.9
+      "mae": 0.5277,
+      "rmse": 0.6687,
+      "mape": 20.24
     },
-    "n_obs": 94,
-    "order": [
-      0,
-      1,
-      1
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "aic": 17.59,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 24.24,
-        "estable": true
+    "holt_winters": {
+      "mae": 0.7384,
+      "rmse": 0.9015,
+      "mape": 28.18
+    },
+    "sarimax_nino": {
+      "mae": 0.5324,
+      "rmse": 0.6729,
+      "mape": 20.53
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 1.0074,
+        "rmse": 1.2344,
+        "mape": 41.63
       },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 18.3,
-        "estable": true
+      "sarima": {
+        "mae": 0.6366,
+        "rmse": 0.7618,
+        "mape": 24.83
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 23.53,
-        "estable": true
+      "holt_winters": {
+        "mae": 1.0187,
+        "rmse": 1.1671,
+        "mape": 41.1
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 17.59,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 32.68,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 27.36,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 24.24,
-        "estable": true
+      "sarimax_nino": {
+        "mae": 0.6397,
+        "rmse": 0.7548,
+        "mape": 25.57
       }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
-  },
-  "ajo": {
-    "producto": "ajo",
-    "baseline": {
-      "mae": 1.1633,
-      "rmse": 1.4908,
-      "mape": 14.24
     },
-    "sarima": {
-      "mae": 0.2904,
-      "rmse": 0.3453,
-      "mape": 3.56
-    },
-    "n_obs": 94,
-    "order": [
-      0,
-      1,
-      1
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "aic": 86.35,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 91.9,
-        "estable": true
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
       },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 88.08,
-        "estable": true
-      },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 90.07,
-        "estable": true
-      },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 86.35,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 103.94,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 101.74,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 91.9,
-        "estable": true
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
       }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
-  },
-  "limon": {
-    "producto": "limon",
-    "baseline": {
-      "mae": 0.8783,
-      "rmse": 1.1089,
-      "mape": 13.0
     },
-    "sarima": {
-      "mae": 0.2601,
-      "rmse": 0.3195,
-      "mape": 4.05
+    "config": {
+      "order": [
+        2,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        1,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.497969
     },
-    "n_obs": 94,
-    "order": [
-      1,
-      1,
-      1
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "aic": 50.51,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 50.58,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 50.51,
-        "estable": true
-      },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 53.43,
-        "estable": true
-      },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 55.29,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 59.95,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 58.72,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 50.58,
-        "estable": true
-      }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
+    "n_obs": 147,
+    "serie_inicio": "2014-08-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
   },
   "zanahoria": {
     "producto": "zanahoria",
+    "modelo": "sarima",
     "baseline": {
-      "mae": 0.2333,
-      "rmse": 0.2801,
-      "mape": 11.77
+      "mae": 0.4476,
+      "rmse": 0.5181,
+      "mape": 44.71
     },
     "sarima": {
-      "mae": 0.2454,
-      "rmse": 0.2691,
-      "mape": 12.29
+      "mae": 0.2639,
+      "rmse": 0.3503,
+      "mape": 23.72
     },
-    "n_obs": 94,
-    "order": [
-      1,
-      1,
-      0
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "aic": -70.94,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -64.85,
-        "estable": true
+    "holt_winters": {
+      "mae": 0.2887,
+      "rmse": 0.3668,
+      "mape": 27.84
+    },
+    "sarimax_nino": {
+      "mae": 0.2653,
+      "rmse": 0.3514,
+      "mape": 23.87
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 0.3136,
+        "rmse": 0.3932,
+        "mape": 41.62
       },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -68.93,
-        "estable": true
+      "sarima": {
+        "mae": 0.2491,
+        "rmse": 0.3085,
+        "mape": 31.73
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -65.96,
-        "estable": true
+      "holt_winters": {
+        "mae": 0.3921,
+        "rmse": 0.5069,
+        "mape": 56.63
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -68.98,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -67.19,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -70.94,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -64.85,
-        "estable": true
+      "sarimax_nino": {
+        "mae": 0.2532,
+        "rmse": 0.3141,
+        "mape": 32.53
       }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        2,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        1,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.446335
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
   },
-  "arveja": {
-    "producto": "arveja",
+  "ajo": {
+    "producto": "ajo",
+    "modelo": "holt_winters",
     "baseline": {
-      "mae": 0.4158,
-      "rmse": 0.524,
-      "mape": 10.28
+      "mae": 2.9631,
+      "rmse": 4.3625,
+      "mape": 54.36
     },
     "sarima": {
-      "mae": 0.2332,
-      "rmse": 0.3001,
-      "mape": 5.78
+      "mae": 1.3356,
+      "rmse": 1.8881,
+      "mape": 24.59
     },
-    "n_obs": 94,
-    "order": [
-      0,
-      1,
-      1
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "aic": 12.14,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 22.01,
-        "estable": true
+    "holt_winters": {
+      "mae": 1.3253,
+      "rmse": 1.8037,
+      "mape": 24.36
+    },
+    "sarimax_nino": {
+      "mae": 1.3302,
+      "rmse": 1.879,
+      "mape": 24.51
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 3.2017,
+        "rmse": 4.5247,
+        "mape": 52.0
       },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 12.39,
-        "estable": true
+      "sarima": {
+        "mae": 1.9091,
+        "rmse": 2.6691,
+        "mape": 33.66
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 20.15,
-        "estable": true
+      "holt_winters": {
+        "mae": 1.7962,
+        "rmse": 2.5102,
+        "mape": 31.86
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 12.14,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 28.8,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 20.7,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 22.01,
-        "estable": true
+      "sarimax_nino": {
+        "mae": 1.9998,
+        "rmse": 2.6759,
+        "mape": 35.36
       }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
-  },
-  "frijol": {
-    "producto": "frijol",
-    "baseline": {
-      "mae": 0.3633,
-      "rmse": 0.4319,
-      "mape": 9.17
     },
-    "sarima": {
-      "mae": 0.1152,
-      "rmse": 0.1657,
-      "mape": 2.92
-    },
-    "n_obs": 94,
-    "order": [
-      1,
-      1,
-      1
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "aic": 1.92,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 7.39,
-        "estable": true
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
       },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 1.92,
-        "estable": true
-      },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 9.17,
-        "estable": true
-      },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 2.5,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 15.9,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 9.89,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 7.39,
-        "estable": true
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
       }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
-  },
-  "choclo": {
-    "producto": "choclo",
-    "baseline": {
-      "mae": 0.4108,
-      "rmse": 0.5128,
-      "mape": 11.85
     },
-    "sarima": {
-      "mae": 0.1705,
-      "rmse": 0.2296,
-      "mape": 5.22
+    "config": {
+      "order": [
+        1,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.715532
     },
-    "n_obs": 94,
-    "order": [
-      1,
-      1,
-      1
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "aic": -5.27,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 3.79,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -5.27,
-        "estable": true
-      },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 6.04,
-        "estable": true
-      },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -1.65,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 15.66,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 8.71,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 3.79,
-        "estable": true
-      }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
   },
   "yuca": {
     "producto": "yuca",
+    "modelo": "holt_winters",
     "baseline": {
-      "mae": 0.1433,
-      "rmse": 0.1725,
-      "mape": 7.51
+      "mae": 0.8286,
+      "rmse": 0.9929,
+      "mape": 34.58
     },
     "sarima": {
-      "mae": 0.0714,
-      "rmse": 0.0838,
-      "mape": 3.68
+      "mae": 0.4445,
+      "rmse": 0.5209,
+      "mape": 18.65
     },
-    "n_obs": 94,
-    "order": [
-      1,
-      1,
-      0
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "aic": -43.62,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -38.5,
-        "estable": true
+    "holt_winters": {
+      "mae": 0.4099,
+      "rmse": 0.4947,
+      "mape": 17.84
+    },
+    "sarimax_nino": {
+      "mae": 0.435,
+      "rmse": 0.5096,
+      "mape": 18.22
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 0.8076,
+        "rmse": 0.9959,
+        "mape": 74.72
       },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -40.79,
-        "estable": true
+      "sarima": {
+        "mae": 0.348,
+        "rmse": 0.4398,
+        "mape": 29.26
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -39.88,
-        "estable": true
+      "holt_winters": {
+        "mae": 0.3272,
+        "rmse": 0.4131,
+        "mape": 27.1
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -42.92,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -41.02,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -43.62,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -38.5,
-        "estable": true
+      "sarimax_nino": {
+        "mae": 0.3508,
+        "rmse": 0.4467,
+        "mape": 29.47
       }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        1,
+        1,
+        0
+      ],
+      "seasonal_order": [
+        1,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.614762
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
   },
   "camote": {
     "producto": "camote",
+    "modelo": "holt_winters",
     "baseline": {
-      "mae": 0.1583,
-      "rmse": 0.1763,
-      "mape": 9.54
+      "mae": 0.661,
+      "rmse": 0.8014,
+      "mape": 54.37
     },
     "sarima": {
-      "mae": 0.0925,
-      "rmse": 0.1073,
-      "mape": 5.67
+      "mae": 0.5648,
+      "rmse": 0.7365,
+      "mape": 48.16
     },
-    "n_obs": 94,
-    "order": [
-      1,
-      1,
-      0
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "aic": -80.25,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -67.02,
-        "estable": true
+    "holt_winters": {
+      "mae": 0.6837,
+      "rmse": 0.8541,
+      "mape": 56.65
+    },
+    "sarimax_nino": {
+      "mae": 0.5712,
+      "rmse": 0.7423,
+      "mape": 48.89
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 0.7088,
+        "rmse": 0.8667,
+        "mape": 75.65
       },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -77.46,
-        "estable": true
+      "sarima": {
+        "mae": 0.5421,
+        "rmse": 0.678,
+        "mape": 55.15
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -69.01,
-        "estable": true
+      "holt_winters": {
+        "mae": 0.5174,
+        "rmse": 0.6508,
+        "mape": 55.37
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -79.44,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -68.42,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -80.25,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -67.02,
-        "estable": true
+      "sarimax_nino": {
+        "mae": 0.5184,
+        "rmse": 0.6488,
+        "mape": 52.65
       }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        0,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.79746
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
+  },
+  "limon": {
+    "producto": "limon",
+    "modelo": "holt_winters",
+    "baseline": {
+      "mae": 0.5733,
+      "rmse": 0.7603,
+      "mape": 31.39
+    },
+    "sarima": {
+      "mae": 0.3318,
+      "rmse": 0.4833,
+      "mape": 19.58
+    },
+    "holt_winters": {
+      "mae": 0.4449,
+      "rmse": 0.7149,
+      "mape": 27.21
+    },
+    "sarimax_nino": {
+      "mae": 0.3359,
+      "rmse": 0.507,
+      "mape": 20.73
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 1.7864,
+        "rmse": 2.826,
+        "mape": 82.14
+      },
+      "sarima": {
+        "mae": 1.2077,
+        "rmse": 1.8595,
+        "mape": 50.74
+      },
+      "holt_winters": {
+        "mae": 1.0013,
+        "rmse": 1.7436,
+        "mape": 44.44
+      },
+      "sarimax_nino": {
+        "mae": 1.2204,
+        "rmse": 1.7201,
+        "mape": 58.93
+      }
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        2,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.727187
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
+  },
+  "arroz": {
+    "producto": "arroz",
+    "modelo": "holt_winters",
+    "baseline": {
+      "mae": 0.4467,
+      "rmse": 0.5114,
+      "mape": 19.34
+    },
+    "sarima": {
+      "mae": 0.2368,
+      "rmse": 0.3076,
+      "mape": 9.74
+    },
+    "holt_winters": {
+      "mae": 0.2034,
+      "rmse": 0.2655,
+      "mape": 8.32
+    },
+    "sarimax_nino": {
+      "mae": 0.2353,
+      "rmse": 0.306,
+      "mape": 9.68
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 0.2088,
+        "rmse": 0.2394,
+        "mape": 7.35
+      },
+      "sarima": {
+        "mae": 0.1056,
+        "rmse": 0.1452,
+        "mape": 3.63
+      },
+      "holt_winters": {
+        "mae": 0.1008,
+        "rmse": 0.1307,
+        "mape": 3.54
+      },
+      "sarimax_nino": {
+        "mae": 0.118,
+        "rmse": 0.1656,
+        "mape": 4.05
+      }
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        0,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.088838
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
+  },
+  "maiz": {
+    "producto": "maiz",
+    "modelo": "holt_winters",
+    "baseline": {
+      "mae": 0.1443,
+      "rmse": 0.164,
+      "mape": 9.13
+    },
+    "sarima": {
+      "mae": 0.1128,
+      "rmse": 0.1406,
+      "mape": 7.05
+    },
+    "holt_winters": {
+      "mae": 0.1041,
+      "rmse": 0.1276,
+      "mape": 6.47
+    },
+    "sarimax_nino": {
+      "mae": 0.1064,
+      "rmse": 0.1325,
+      "mape": 6.66
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 0.16,
+        "rmse": 0.2038,
+        "mape": 10.15
+      },
+      "sarima": {
+        "mae": 0.1461,
+        "rmse": 0.1938,
+        "mape": 9.3
+      },
+      "holt_winters": {
+        "mae": 0.1295,
+        "rmse": 0.1689,
+        "mape": 8.2
+      },
+      "sarimax_nino": {
+        "mae": 0.1469,
+        "rmse": 0.1904,
+        "mape": 9.35
+      }
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        0,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.120112
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
+  },
+  "frijol": {
+    "producto": "frijol",
+    "modelo": "sarimax_nino",
+    "baseline": {
+      "mae": 1.6448,
+      "rmse": 1.9474,
+      "mape": 24.0
+    },
+    "sarima": {
+      "mae": 0.7477,
+      "rmse": 0.9983,
+      "mape": 10.71
+    },
+    "holt_winters": {
+      "mae": 0.7336,
+      "rmse": 0.948,
+      "mape": 10.55
+    },
+    "sarimax_nino": {
+      "mae": 0.7431,
+      "rmse": 0.9959,
+      "mape": 10.65
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 1.7269,
+        "rmse": 1.9335,
+        "mape": 18.49
+      },
+      "sarima": {
+        "mae": 0.7355,
+        "rmse": 0.8903,
+        "mape": 7.95
+      },
+      "holt_winters": {
+        "mae": 0.7424,
+        "rmse": 0.9175,
+        "mape": 7.96
+      },
+      "sarimax_nino": {
+        "mae": 0.7003,
+        "rmse": 0.8607,
+        "mape": 7.58
+      }
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        0,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.234066
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
+  },
+  "garbanzo": {
+    "producto": "garbanzo",
+    "modelo": "holt_winters",
+    "baseline": {
+      "mae": 0.4771,
+      "rmse": 0.5271,
+      "mape": 7.58
+    },
+    "sarima": {
+      "mae": 0.1773,
+      "rmse": 0.2451,
+      "mape": 2.79
+    },
+    "holt_winters": {
+      "mae": 0.1593,
+      "rmse": 0.2226,
+      "mape": 2.51
+    },
+    "sarimax_nino": {
+      "mae": 0.1775,
+      "rmse": 0.2452,
+      "mape": 2.79
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 0.2426,
+        "rmse": 0.2971,
+        "mape": 3.35
+      },
+      "sarima": {
+        "mae": 0.2112,
+        "rmse": 0.2678,
+        "mape": 2.92
+      },
+      "holt_winters": {
+        "mae": 0.2062,
+        "rmse": 0.2736,
+        "mape": 2.84
+      },
+      "sarimax_nino": {
+        "mae": 0.2102,
+        "rmse": 0.266,
+        "mape": 2.9
+      }
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        1,
+        1,
+        0
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.042022
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
+  },
+  "lenteja": {
+    "producto": "lenteja",
+    "modelo": "holt_winters",
+    "baseline": {
+      "mae": 0.4312,
+      "rmse": 0.4998,
+      "mape": 6.99
+    },
+    "sarima": {
+      "mae": 0.3329,
+      "rmse": 0.4333,
+      "mape": 5.39
+    },
+    "holt_winters": {
+      "mae": 0.2999,
+      "rmse": 0.3912,
+      "mape": 4.85
+    },
+    "sarimax_nino": {
+      "mae": 0.3493,
+      "rmse": 0.4234,
+      "mape": 5.65
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 1.6412,
+        "rmse": 1.8062,
+        "mape": 20.63
+      },
+      "sarima": {
+        "mae": 0.7041,
+        "rmse": 1.0322,
+        "mape": 9.24
+      },
+      "holt_winters": {
+        "mae": 0.5739,
+        "rmse": 0.8857,
+        "mape": 7.44
+      },
+      "sarimax_nino": {
+        "mae": 0.976,
+        "rmse": 1.5005,
+        "mape": 12.74
+      }
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        1,
+        1,
+        0
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.214061
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
+  },
+  "palta": {
+    "producto": "palta",
+    "modelo": "sarima",
+    "baseline": {
+      "mae": 1.389,
+      "rmse": 1.7094,
+      "mape": 30.09
+    },
+    "sarima": {
+      "mae": 0.3573,
+      "rmse": 0.472,
+      "mape": 7.78
+    },
+    "holt_winters": {
+      "mae": 0.4884,
+      "rmse": 0.6079,
+      "mape": 9.74
+    },
+    "sarimax_nino": {
+      "mae": 0.3597,
+      "rmse": 0.4734,
+      "mape": 7.82
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 1.3488,
+        "rmse": 1.7837,
+        "mape": 27.68
+      },
+      "sarima": {
+        "mae": 0.5889,
+        "rmse": 0.7671,
+        "mape": 11.85
+      },
+      "holt_winters": {
+        "mae": 0.6897,
+        "rmse": 0.8484,
+        "mape": 13.66
+      },
+      "sarimax_nino": {
+        "mae": 0.5901,
+        "rmse": 0.8072,
+        "mape": 12.29
+      }
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        1,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.326902
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
+  },
+  "mango": {
+    "producto": "mango",
+    "modelo": "sarimax_nino",
+    "baseline": {
+      "mae": 1.9443,
+      "rmse": 2.3569,
+      "mape": 62.91
+    },
+    "sarima": {
+      "mae": 0.4088,
+      "rmse": 0.4954,
+      "mape": 12.95
+    },
+    "holt_winters": {
+      "mae": 0.5879,
+      "rmse": 0.776,
+      "mape": 16.05
+    },
+    "sarimax_nino": {
+      "mae": 0.3717,
+      "rmse": 0.451,
+      "mape": 11.66
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 1.701,
+        "rmse": 2.0906,
+        "mape": 44.92
+      },
+      "sarima": {
+        "mae": 0.8516,
+        "rmse": 1.0926,
+        "mape": 20.58
+      },
+      "holt_winters": {
+        "mae": 0.9443,
+        "rmse": 1.3683,
+        "mape": 24.78
+      },
+      "sarimax_nino": {
+        "mae": 0.6802,
+        "rmse": 0.8841,
+        "mape": 16.42
+      }
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        2,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.632196
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
   },
   "manzana": {
     "producto": "manzana",
+    "modelo": "sarima",
     "baseline": {
-      "mae": 0.5258,
-      "rmse": 0.6996,
-      "mape": 13.31
+      "mae": 0.3279,
+      "rmse": 0.3943,
+      "mape": 11.56
     },
     "sarima": {
-      "mae": 0.2114,
-      "rmse": 0.2591,
-      "mape": 5.45
+      "mae": 0.2377,
+      "rmse": 0.3205,
+      "mape": 8.6
     },
-    "n_obs": 94,
-    "order": [
-      0,
-      1,
-      1
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "aic": 1.15,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 8.59,
-        "estable": true
+    "holt_winters": {
+      "mae": 0.2924,
+      "rmse": 0.3549,
+      "mape": 10.17
+    },
+    "sarimax_nino": {
+      "mae": 0.2367,
+      "rmse": 0.3196,
+      "mape": 8.56
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 0.3045,
+        "rmse": 0.3794,
+        "mape": 10.89
       },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 2.41,
-        "estable": true
+      "sarima": {
+        "mae": 0.2311,
+        "rmse": 0.2862,
+        "mape": 8.22
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 8.58,
-        "estable": true
+      "holt_winters": {
+        "mae": 0.2503,
+        "rmse": 0.3049,
+        "mape": 8.99
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 1.15,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 18.55,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": 10.04,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": 8.59,
-        "estable": true
+      "sarimax_nino": {
+        "mae": 0.2385,
+        "rmse": 0.2907,
+        "mape": 8.59
       }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        2,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.148194
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
   },
   "naranja": {
     "producto": "naranja",
+    "modelo": "sarima",
     "baseline": {
-      "mae": 0.2058,
-      "rmse": 0.2522,
-      "mape": 9.73
+      "mae": 0.385,
+      "rmse": 0.5053,
+      "mape": 32.16
     },
     "sarima": {
-      "mae": 0.0898,
-      "rmse": 0.1124,
-      "mape": 4.45
+      "mae": 0.151,
+      "rmse": 0.2467,
+      "mape": 10.65
     },
-    "n_obs": 94,
-    "order": [
-      0,
-      1,
-      1
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "aic": -46.22,
-    "ordenes_probadas": [
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -41.67,
-        "estable": true
+    "holt_winters": {
+      "mae": 0.1659,
+      "rmse": 0.2352,
+      "mape": 12.9
+    },
+    "sarimax_nino": {
+      "mae": 0.1548,
+      "rmse": 0.2534,
+      "mape": 10.91
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 0.1705,
+        "rmse": 0.2072,
+        "mape": 18.48
       },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -44.76,
-        "estable": true
+      "sarima": {
+        "mae": 0.071,
+        "rmse": 0.0906,
+        "mape": 7.72
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -42.72,
-        "estable": true
+      "holt_winters": {
+        "mae": 0.1036,
+        "rmse": 0.129,
+        "mape": 11.37
       },
-      {
-        "order": [
-          0,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -46.22,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -36.78,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          0
-        ],
-        "seasonal_order": [
-          0,
-          1,
-          1,
-          12
-        ],
-        "aic": -40.4,
-        "estable": true
-      },
-      {
-        "order": [
-          1,
-          1,
-          1
-        ],
-        "seasonal_order": [
-          1,
-          1,
-          1,
-          12
-        ],
-        "aic": -41.67,
-        "estable": true
+      "sarimax_nino": {
+        "mae": 0.0759,
+        "rmse": 0.1,
+        "mape": 8.06
       }
-    ],
-    "fuente": "sintético ampliado estructura MIDAGRI GMML-Santa Anita, 15 productos 2019-2024, para pipeline real ver docs/informe-tecnico.md §4",
-    "train_fin": "2025-10-01",
-    "test_inicio": "2025-11-01"
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        1,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.23859
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
+  },
+  "papaya": {
+    "producto": "papaya",
+    "modelo": "holt_winters",
+    "baseline": {
+      "mae": 0.4907,
+      "rmse": 0.5763,
+      "mape": 23.43
+    },
+    "sarima": {
+      "mae": 0.3705,
+      "rmse": 0.4601,
+      "mape": 17.29
+    },
+    "holt_winters": {
+      "mae": 0.3608,
+      "rmse": 0.4561,
+      "mape": 16.71
+    },
+    "sarimax_nino": {
+      "mae": 0.3621,
+      "rmse": 0.4546,
+      "mape": 16.78
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 0.4155,
+        "rmse": 0.4686,
+        "mape": 26.99
+      },
+      "sarima": {
+        "mae": 0.2958,
+        "rmse": 0.3711,
+        "mape": 18.52
+      },
+      "holt_winters": {
+        "mae": 0.2855,
+        "rmse": 0.3504,
+        "mape": 17.92
+      },
+      "sarimax_nino": {
+        "mae": 0.2926,
+        "rmse": 0.352,
+        "mape": 18.59
+      }
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        2,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.277786
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
+  },
+  "platano": {
+    "producto": "platano",
+    "modelo": "sarimax_nino",
+    "baseline": {
+      "mae": 0.2621,
+      "rmse": 0.3063,
+      "mape": 13.05
+    },
+    "sarima": {
+      "mae": 0.2305,
+      "rmse": 0.2802,
+      "mape": 11.34
+    },
+    "holt_winters": {
+      "mae": 0.216,
+      "rmse": 0.2673,
+      "mape": 10.63
+    },
+    "sarimax_nino": {
+      "mae": 0.2342,
+      "rmse": 0.2858,
+      "mape": 11.56
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 0.3255,
+        "rmse": 0.3725,
+        "mape": 19.06
+      },
+      "sarima": {
+        "mae": 0.2237,
+        "rmse": 0.285,
+        "mape": 13.49
+      },
+      "holt_winters": {
+        "mae": 0.224,
+        "rmse": 0.2811,
+        "mape": 13.35
+      },
+      "sarimax_nino": {
+        "mae": 0.2202,
+        "rmse": 0.2791,
+        "mape": 13.29
+      }
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        0,
+        1,
+        0
+      ],
+      "seasonal_order": [
+        1,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.225496
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
+  },
+  "sandia": {
+    "producto": "sandia",
+    "modelo": "sarima",
+    "baseline": {
+      "mae": 0.1769,
+      "rmse": 0.2188,
+      "mape": 18.82
+    },
+    "sarima": {
+      "mae": 0.0699,
+      "rmse": 0.0951,
+      "mape": 7.11
+    },
+    "holt_winters": {
+      "mae": 0.0656,
+      "rmse": 0.103,
+      "mape": 7.33
+    },
+    "sarimax_nino": {
+      "mae": 0.0662,
+      "rmse": 0.0911,
+      "mape": 6.69
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 0.3188,
+        "rmse": 0.4363,
+        "mape": 29.95
+      },
+      "sarima": {
+        "mae": 0.1414,
+        "rmse": 0.227,
+        "mape": 11.92
+      },
+      "holt_winters": {
+        "mae": 0.2453,
+        "rmse": 0.3341,
+        "mape": 22.56
+      },
+      "sarimax_nino": {
+        "mae": 0.1621,
+        "rmse": 0.2374,
+        "mape": 14.56
+      }
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        2,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        1,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.366898
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
+  },
+  "melon": {
+    "producto": "melon",
+    "modelo": "sarimax_nino",
+    "baseline": {
+      "mae": 0.3429,
+      "rmse": 0.4398,
+      "mape": 24.14
+    },
+    "sarima": {
+      "mae": 0.1715,
+      "rmse": 0.2164,
+      "mape": 12.58
+    },
+    "holt_winters": {
+      "mae": 0.2389,
+      "rmse": 0.2861,
+      "mape": 18.68
+    },
+    "sarimax_nino": {
+      "mae": 0.1732,
+      "rmse": 0.2178,
+      "mape": 12.73
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 0.4971,
+        "rmse": 0.6285,
+        "mape": 39.45
+      },
+      "sarima": {
+        "mae": 0.362,
+        "rmse": 0.4557,
+        "mape": 25.9
+      },
+      "holt_winters": {
+        "mae": 0.3798,
+        "rmse": 0.5121,
+        "mape": 27.99
+      },
+      "sarimax_nino": {
+        "mae": 0.3568,
+        "rmse": 0.453,
+        "mape": 25.34
+      }
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        1,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.42424
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
+  },
+  "uva": {
+    "producto": "uva",
+    "modelo": "sarima",
+    "baseline": {
+      "mae": 0.879,
+      "rmse": 1.0415,
+      "mape": 28.33
+    },
+    "sarima": {
+      "mae": 0.3775,
+      "rmse": 0.4671,
+      "mape": 12.2
+    },
+    "holt_winters": {
+      "mae": 0.4947,
+      "rmse": 0.6299,
+      "mape": 14.57
+    },
+    "sarimax_nino": {
+      "mae": 0.3866,
+      "rmse": 0.4824,
+      "mape": 12.29
+    },
+    "seleccion": {
+      "baseline": {
+        "mae": 0.6388,
+        "rmse": 0.7966,
+        "mape": 21.62
+      },
+      "sarima": {
+        "mae": 0.5175,
+        "rmse": 0.6906,
+        "mape": 16.69
+      },
+      "holt_winters": {
+        "mae": 0.7659,
+        "rmse": 0.9708,
+        "mape": 25.0
+      },
+      "sarimax_nino": {
+        "mae": 0.5269,
+        "rmse": 0.7107,
+        "mape": 17.13
+      }
+    },
+    "evaluacion": {
+      "tipo": "walk-forward",
+      "horizonte": 6,
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01",
+      "seleccion": {
+        "origenes": 7,
+        "desde": "2022-11-01",
+        "hasta": "2024-10-01"
+      },
+      "reporte": {
+        "origenes": 7,
+        "desde": "2024-11-01",
+        "hasta": "2026-10-01"
+      }
+    },
+    "config": {
+      "order": [
+        2,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        1,
+        1,
+        1,
+        12
+      ],
+      "rmse_log_baseline": 0.299099
+    },
+    "n_obs": 202,
+    "serie_inicio": "2010-01-01",
+    "train_fin": "2022-10-01",
+    "test_inicio": "2024-11-01"
   }
 }

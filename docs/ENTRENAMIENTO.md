@@ -1,5 +1,10 @@
 # Auditoría de entrenamiento — AgroIA Perú
 
+> **Registro histórico (rama `main` anterior a la unificación).** Describe los
+> modelos `.pkl` de esa línea. En `final/v1.0` el cultivo usa datos de la ENA
+> (INEI) con `models/cultivo_peru.json` y las hojas usan MobileNetV2 ONNX con
+> `models/hojas.json`; ver `docs/informe-tecnico.md` y `scripts/verificar_coherencia.py`.
+
 Documento de inspección: qué se entrenó, con qué datos, cómo se eligió, cuánto
 demoró y dónde falla. Nada de “épocas” donde no hay red neuronal.
 

@@ -1,0 +1,81 @@
+{
+  "producto": "cebolla",
+  "modelo": "holt_winters",
+  "baseline": {
+    "mae": 0.4576,
+    "rmse": 0.5875,
+    "mape": 29.86
+  },
+  "sarima": {
+    "mae": 0.3992,
+    "rmse": 0.5028,
+    "mape": 26.94
+  },
+  "holt_winters": {
+    "mae": 0.4016,
+    "rmse": 0.4872,
+    "mape": 27.64
+  },
+  "sarimax_nino": {
+    "mae": 0.4057,
+    "rmse": 0.5079,
+    "mape": 27.14
+  },
+  "seleccion": {
+    "baseline": {
+      "mae": 1.2607,
+      "rmse": 1.7976,
+      "mape": 60.44
+    },
+    "sarima": {
+      "mae": 1.1293,
+      "rmse": 1.5234,
+      "mape": 68.77
+    },
+    "holt_winters": {
+      "mae": 1.0753,
+      "rmse": 1.4573,
+      "mape": 62.98
+    },
+    "sarimax_nino": {
+      "mae": 1.1504,
+      "rmse": 1.5584,
+      "mape": 69.28
+    }
+  },
+  "evaluacion": {
+    "tipo": "walk-forward",
+    "horizonte": 6,
+    "origenes": 7,
+    "desde": "2024-11-01",
+    "hasta": "2026-10-01",
+    "seleccion": {
+      "origenes": 7,
+      "desde": "2022-11-01",
+      "hasta": "2024-10-01"
+    },
+    "reporte": {
+      "origenes": 7,
+      "desde": "2024-11-01",
+      "hasta": "2026-10-01"
+    }
+  },
+  "config": {
+    "order": [
+      1,
+      1,
+      0
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "rmse_log_baseline": 0.779966
+  },
+  "n_obs": 202,
+  "serie_inicio": "2010-01-01",
+  "train_fin": "2022-10-01",
+  "test_inicio": "2024-11-01"
+}

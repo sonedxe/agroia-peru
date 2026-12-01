@@ -1,0 +1,42 @@
+{
+  "metodo": "textrank_mmr",
+  "seleccion": {
+    "primeras": {
+      "rouge1_f1": 0.1582,
+      "rouge2_f1": 0.0428,
+      "rougeL_f1": 0.0919
+    },
+    "textrank": {
+      "rouge1_f1": 0.304,
+      "rouge2_f1": 0.1268,
+      "rougeL_f1": 0.191
+    },
+    "textrank_mmr": {
+      "rouge1_f1": 0.3202,
+      "rouge2_f1": 0.1323,
+      "rougeL_f1": 0.189
+    }
+  },
+  "reporte": {
+    "primeras": {
+      "rouge1_f1": 0.1767,
+      "rouge2_f1": 0.0554,
+      "rougeL_f1": 0.1045
+    },
+    "textrank": {
+      "rouge1_f1": 0.3142,
+      "rouge2_f1": 0.1292,
+      "rougeL_f1": 0.19
+    },
+    "textrank_mmr": {
+      "rouge1_f1": 0.3294,
+      "rouge2_f1": 0.1363,
+      "rougeL_f1": 0.1936
+    }
+  },
+  "n_documentos": 90,
+  "n_seleccion": 49,
+  "n_reporte": 41,
+  "longitud": "tantas frases como el resumen de los autores (3 a 8)",
+  "fuente": "3 revistas de SciELO Perú (Scientia Agropecuaria, Ecología Aplicada, Rev. Investigaciones Altoandinas; CC BY y CC BY-NC); referencia = resumen de los autores"
+}

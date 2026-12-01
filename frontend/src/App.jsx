@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Sprout, ChartLine, FileText, Layers, Leaf, Wheat } from "lucide-react";
 import { api } from "./lib/api";
-import { useFlujo, BotonLimpiarCultivo } from "./flujo";
+import { useFlujo } from "./flujoContexto";
 import { VLink, VNavLink } from "./lib/Nav";
 import Estado from "./lib/Estado";
 
@@ -14,7 +14,8 @@ const PASOS = [
   ["/resumen", "Resumen", FileText],
 ];
 
-function Pasos({ actual }) {
+// A step shows a check only if the user visited it in this session.
+function Pasos({ actual, visitados }) {
   const idx = PASOS.findIndex(([to]) => to === actual);
   return (
     <nav aria-label="Recorrido">
@@ -22,12 +23,13 @@ function Pasos({ actual }) {
         {PASOS.map(([to, label], i) => (
           <li key={to}>
             <VNavLink
-              to={to}
+              to={to.slice(1)}
+              className={i !== idx && visitados.has(to) ? "hecho" : ""}
               {...(i === idx ? { "aria-current": "step" } : {})}
               aria-label={`Paso ${i + 1}: ${label}`}
             >
-              <span className="num" aria-hidden="true">{i + 1}</span>
-              {label}
+              <span className="num" aria-hidden="true">{i !== idx && visitados.has(to) ? "✓" : i + 1}</span>
+              <span className="etq">{label}</span>
             </VNavLink>
           </li>
         ))}
@@ -40,14 +42,11 @@ export default function App() {
   const { cultivo } = useFlujo();
   const loc = useLocation();
   const [backend, setBackend] = useState("cargando");
-
-  const revisarBackend = () => {
-    setBackend("cargando");
-    api.salud().then(() => setBackend("ok")).catch(() => setBackend("caido"));
-  };
+  const [visitados, setVisitados] = useState(() => new Set([loc.pathname]));
+  if (!visitados.has(loc.pathname)) setVisitados(new Set(visitados).add(loc.pathname));
 
   useEffect(() => {
-    revisarBackend();
+    api.salud().then(() => setBackend("ok")).catch(() => setBackend("caido"));
   }, [loc.pathname]);
 
   return (
@@ -58,18 +57,15 @@ export default function App() {
             <span className="logo"><Sprout aria-hidden="true" size={20} /></span>
             <b>AgroIA Perú</b>
           </VLink>
-          <Pasos actual={loc.pathname} />
+          <Pasos actual={loc.pathname} visitados={visitados} />
           {cultivo ? (
-            <>
-              <VLink to="/precios" className="chip-cultivo" title="Ver el precio de este cultivo">
-                <Wheat aria-hidden="true" size={14} />
-                {cultivo.cultivo_es || cultivo.cultivo} · {Math.round(cultivo.confianza * 100)}%
-              </VLink>
-              <BotonLimpiarCultivo className="chip-cultivo" />
-            </>
+            <VLink to="/precios" className="chip-cultivo" title="Ver el precio de este cultivo">
+              <Wheat aria-hidden="true" size={14} />
+              {cultivo.nombre || cultivo.cultivo} · {Math.round(cultivo.confianza * 100)}%
+            </VLink>
           ) : (
             <span className="chip-cultivo" style={{ background: "transparent", borderColor: "var(--linea-fuerte)", color: "var(--tinta-3)", fontWeight: 500 }}>
-              Aún sin cultivo
+              Sin cultivo elegido
             </span>
           )}
         </div>
@@ -77,20 +73,15 @@ export default function App() {
       <main>
         {backend === "caido" && (
           <Estado tipo="fallo" titulo="No hay conexión con el servidor">
-            No hay conexión con el servidor. Revisa que el backend esté encendido y pulsa Reintentar.
-            <div style={{ marginTop: "0.6rem" }}>
-              <button type="button" className="btn sec" onClick={revisarBackend}>
-                Reintentar
-              </button>
-            </div>
+            Ejecuta <span className="mono">uvicorn backend.main:app --port 8000</span> en la raíz del proyecto y recarga.
           </Estado>
         )}
         <Outlet />
         <footer className="pie">
-          AgroIA Perú · Software Inteligente, Trabajo Final · Datos: cultivo real
-          Kaggle, hojas reales PlantVillage y precios de referencia con estructura
-          MIDAGRI, declarados en el informe · Los resultados orientan la decisión;
-          no sustituyen a un técnico. ·{" "}
+          AgroIA Perú · Software Inteligente, trabajo final · Datos reales: precios de MIDAGRI (SISAP),
+          cultivos de la Encuesta Nacional Agropecuaria (INEI) y clima de WorldClim, El Niño de NOAA,
+          fotos de PlantVillage y PlantDoc, artículos de SciELO Perú; fuentes en el informe ·
+          Los resultados orientan la decisión; no sustituyen a un técnico. ·{" "}
           <VLink to="/historial">Registro de actividad</VLink>
         </footer>
       </main>

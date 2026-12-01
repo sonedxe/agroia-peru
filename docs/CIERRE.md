@@ -1,5 +1,13 @@
 # Cierre de entrega — AgroIA Perú
 
+> **Registro histórico (rama `main` anterior a la unificación).** Describe el
+> estado de la línea que usaba precios simulados y modelos `.pkl`. En la rama
+> final `final/v1.0` rigen los datos reales (MIDAGRI SISAP, ENA/INEI, PlantDoc,
+> SciELO Perú) y los artefactos JSON/ONNX; las cifras vigentes están en
+> `docs/informe-tecnico.md`,
+> `docs/evidencia_smoke.json` y `scripts/verificar_coherencia.py`
+> (25 PASS / 0 FAIL, smoke 14/14).
+
 Fecha: 2026-11-30. Estado verificado en este repositorio.
 
 ## Qué se corrigió
