@@ -119,6 +119,40 @@ a { color: var(--verde-700); }
 }
 .enlace-registro:hover { color: var(--verde-900); background: var(--verde-050); }
 
+/* ============ Registro de actividad ============ */
+.reg-acciones { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.reg-total { color: var(--tinta-3); font-size: 0.86rem; margin-left: auto; }
+.reg-lista { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 0.9rem; }
+.reg-tarjeta {
+  border: 1px solid var(--linea); border-radius: 12px; padding: 0.9rem 1.1rem;
+  background: var(--papel);
+}
+.reg-cab { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.6rem; }
+.reg-cab time { margin-left: auto; color: var(--tinta-3); font-size: 0.8rem; white-space: nowrap; }
+.reg-modulo {
+  font-size: 0.75rem; font-weight: 700; padding: 0.22rem 0.7rem; border-radius: 999px;
+  border: 1px solid var(--linea-fuerte); white-space: nowrap;
+}
+.reg-cultivo { background: #e7f2e4; border-color: #a8cbb4; color: #1d3a2a; }
+.reg-precios { background: #e8eef7; border-color: #a9bede; color: #1e3a5f; }
+.reg-grupos { background: #f5eddc; border-color: #d9c48f; color: #6b4e12; }
+.reg-hojas { background: #e6f3ec; border-color: #9cc8ad; color: #14532d; }
+.reg-resumen { background: #f0e9f5; border-color: #c3abd6; color: #4a2b6b; }
+.reg-cuerpo { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.reg-cuerpo h2 {
+  font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--tinta-3); margin: 0 0 0.35rem;
+}
+.reg-valor { margin: 0; font-size: 0.88rem; }
+.reg-pares { margin: 0; display: grid; gap: 0.3rem; }
+.reg-pares > div { display: grid; grid-template-columns: minmax(7rem, auto) 1fr; gap: 0.5rem; font-size: 0.88rem; }
+.reg-pares dt { color: var(--tinta-3); }
+.reg-pares dd { margin: 0; overflow-wrap: break-word; }
+@media (max-width: 700px) {
+  .reg-cuerpo { grid-template-columns: 1fr; }
+  .reg-pares > div { grid-template-columns: 1fr; gap: 0; }
+}
+
 /* ============ Estructura ============ */
 main { max-width: 1120px; margin: 0 auto; padding: 2.2rem 1.5rem 4rem; }
 .pagina { max-width: 1040px; }

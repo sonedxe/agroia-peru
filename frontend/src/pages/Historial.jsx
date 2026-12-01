@@ -10,24 +10,59 @@ const MODULO = {
   resumen: "Resumen de boletín",
 };
 
-function fecha(iso) {
+function fechaCorta(iso) {
   try {
     const d = new Date(iso);
-    return d.toLocaleString("es-PE", { dateStyle: "short", timeStyle: "short" });
+    const dia = d.toLocaleDateString("es-PE", { day: "numeric", month: "short" });
+    const hora = d.toLocaleTimeString("es-PE", { hour: "numeric", minute: "2-digit" });
+    return `${dia} · ${hora}`;
   } catch {
     return iso;
   }
 }
 
-function resumir(obj) {
-  if (obj == null) return "—";
-  if (typeof obj !== "object") return String(obj);
-  const keys = Object.keys(obj).slice(0, 4);
-  return keys.map((k) => {
-    const v = obj[k];
-    const s = typeof v === "object" ? JSON.stringify(v).slice(0, 60) : String(v);
-    return `${k}: ${s}`;
-  }).join(" · ").slice(0, 160);
+function numero(v) {
+  if (Number.isInteger(v)) return String(v);
+  return String(Math.round(v * 100) / 100);
+}
+
+function valorCorto(v) {
+  if (v == null) return "—";
+  if (typeof v === "number") return numero(v);
+  if (typeof v === "boolean") return v ? "sí" : "no";
+  if (Array.isArray(v)) {
+    if (v.length === 0) return "—";
+    const shown = v.slice(0, 4).map((x) =>
+      x != null && typeof x === "object" ? "…" : typeof x === "number" ? numero(x) : String(x)
+    ).join(", ");
+    return v.length > 4 ? `${shown} (+${v.length - 4} más)` : shown;
+  }
+  if (typeof v === "object") {
+    const ks = Object.keys(v);
+    if (ks.length === 0) return "—";
+    return ks.slice(0, 3).map((k) => k.replaceAll("_", " ")).join(" · ") +
+      (ks.length > 3 ? ` (+${ks.length - 3} más)` : "");
+  }
+  const s = String(v);
+  return s.length > 90 ? s.slice(0, 90) + "…" : s;
+}
+
+function Pares({ obj }) {
+  if (obj == null || typeof obj !== "object" || Array.isArray(obj)) {
+    return <p className="reg-valor">{valorCorto(obj)}</p>;
+  }
+  const entradas = Object.entries(obj).slice(0, 5);
+  if (entradas.length === 0) return <p className="reg-valor">—</p>;
+  return (
+    <dl className="reg-pares">
+      {entradas.map(([k, v]) => (
+        <div key={k}>
+          <dt>{k.replaceAll("_", " ")}</dt>
+          <dd>{valorCorto(v)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 export default function Historial() {
@@ -52,42 +87,46 @@ export default function Historial() {
   };
 
   return (
-    <section>
-      <h1>Registro de actividad</h1>
-      <p className="ayuda">
-        Lo que se consultó en esta instalación, en lenguaje simple. Sirve para trazabilidad; no se envía a ningún servidor externo.
-      </p>
-      <p>
+    <section className="pagina">
+      <div className="cabeza">
+        <h1>Registro de actividad</h1>
+        <p className="proposito">
+          Lo que se consultó en esta instalación, en lenguaje simple. Sirve para trazabilidad; no se envía a ningún servidor externo.
+        </p>
+      </div>
+      <p className="reg-acciones">
         <button type="button" onClick={cargar}>Recargar</button>{" "}
         <button type="button" onClick={borrar}>Borrar historial</button>
+        {datos && (
+          <span className="reg-total">Total en servidor: <b>{datos.total}</b> (mostrando {datos.consultas.length})</span>
+        )}
       </p>
       {error && <Estado tipo="fallo" titulo="No se pudo cargar">{error}</Estado>}
-      {datos && (
-        <p>Total en servidor: <b>{datos.total}</b> (mostrando {datos.consultas.length})</p>
-      )}
       {datos && datos.consultas.length > 0 && (
-        <div style={{ overflowX: "auto" }}>
-        <table className="datos" style={{ fontSize: "0.82rem", tableLayout: "fixed", width: "100%" }}>
-          <colgroup><col style={{ width: "19%" }} /><col style={{ width: "10%" }} /><col style={{ width: "35%" }} /><col style={{ width: "36%" }} /></colgroup>
-          <thead>
-            <tr><th>Cuándo</th><th>Qué hiciste</th><th>Datos que ingresaste</th><th>Resultado</th></tr>
-          </thead>
-          <tbody>
-            {datos.consultas.map((c) => (
-              <tr key={c.id}>
-                <td style={{ overflowWrap: "anywhere" }}>{fecha(c.created_at)}</td>
-                <td>{MODULO[c.modulo] || c.modulo}</td>
-                <td style={{ overflowWrap: "anywhere" }}>{resumir(c.entrada)}</td>
-                <td style={{ overflowWrap: "anywhere" }}>{resumir(c.salida)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </div>
+        <ol className="reg-lista">
+          {datos.consultas.map((c) => (
+            <li key={c.id} className="reg-tarjeta">
+              <div className="reg-cab">
+                <span className={`reg-modulo reg-${c.modulo}`}>{MODULO[c.modulo] || c.modulo}</span>
+                <time>{fechaCorta(c.created_at)}</time>
+              </div>
+              <div className="reg-cuerpo">
+                <div>
+                  <h2>Datos que ingresaste</h2>
+                  <Pares obj={c.entrada} />
+                </div>
+                <div>
+                  <h2>Resultado</h2>
+                  <Pares obj={c.salida} />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
       )}
       {datos && datos.consultas.length === 0 && (
         <Estado tipo="aviso" titulo="Sin consultas todavía">
-          Usa los módulos (Cultivo, Precios, Hojas, Resumen) y aparecerán aquí.
+          Usa los módulos (Cultivo, Precios, Grupos, Hojas, Resumen) y aparecerán aquí.
         </Estado>
       )}
     </section>
