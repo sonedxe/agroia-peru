@@ -1,0 +1,4 @@
+# Datos de los que se declara SHA-256: forzar LF para que el hash sea
+# reproducible también en Windows (core.autocrlf=true convertiría a CRLF).
+data/enso_nino12.csv text eol=lf
+data/precios_midagri.csv text eol=lf

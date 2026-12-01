@@ -70,15 +70,20 @@ export default function Historial() {
   const [error, setError] = useState("");
 
   const cargar = () => {
-    setError("");
     api.historial(50).then(setDatos).catch((e) => setError(e.message));
   };
 
   useEffect(cargar, []);
 
+  const recargar = () => {
+    setError("");
+    cargar();
+  };
+
   const borrar = async () => {
     if (!window.confirm("¿Borrar todo el historial de consultas?")) return;
     try {
+      setError("");
       await api.borrarHistorial();
       cargar();
     } catch (e) {
@@ -95,7 +100,7 @@ export default function Historial() {
         </p>
       </div>
       <p className="reg-acciones">
-        <button type="button" className="btn" onClick={cargar}>Recargar</button>
+        <button type="button" className="btn" onClick={recargar}>Recargar</button>
         <button type="button" className="btn sec" onClick={borrar}>Borrar historial</button>
         {datos && (
           <span className="reg-total">Total en servidor: <b>{datos.total}</b> (mostrando {datos.consultas.length})</span>

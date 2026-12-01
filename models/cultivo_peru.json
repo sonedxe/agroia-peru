@@ -169,5 +169,5 @@
       5221.0
     ]
   },
-  "fuente": "INEI ENA 2019 + WorldClim 2.1 + ubigeo-peru-aumentado (ver data/cultivo_peru_fuente.json)"
+  "fuente": "INEI ENA 2019, 2022 y 2024 + WorldClim 2.1 + ubigeo-peru-aumentado (ver data/cultivo_peru_fuente.json)"
 }
