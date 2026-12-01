@@ -37,7 +37,8 @@ Arias Chumpitaz, Giovanni"""
 CSS_BASE = """
 @page { size: A4; margin: 2.2cm 2cm 2.2cm 2cm; }
 body { font-family: sans-serif; font-size: 10.5pt; line-height: 1.5; color: #222; }
-.portada { text-align: center; padding-top: 4.5cm; }
+.portada { text-align: center; padding-top: 3cm; }
+.portada .escudo svg { width: 3.6cm; height: auto; margin-bottom: 0.6cm; }
 .portada .fac { font-size: 12pt; }
 .portada .titulo-doc { font-size: 16pt; font-weight: bold; margin-top: 1.2cm; }
 .portada .proyecto { font-size: 14pt; margin-top: 0.4cm; }
@@ -81,8 +82,16 @@ def md_a_html(md: str) -> str:
     return r.stdout
 
 
+def escudo_inline() -> str:
+    """Escudo UNMSM en línea (un <img> file:// no siempre lo pinta al imprimir)."""
+    svg = (DOCS / "img" / "escudo-unmsm.svg").read_text(encoding="utf-8")
+    svg = svg[svg.find("<svg"):]
+    return f'<div class="escudo">{svg}</div>'
+
+
 def portada_html(subtitulo: str) -> str:
     return f"""<div class="portada">
+{escudo_inline()}
 <div class="fac">Facultad de Ingeniería de Sistemas e Informática<br>
 Escuela Profesional de Ingeniería de Software</div>
 <div class="titulo-doc">Software Inteligente - {subtitulo}</div>

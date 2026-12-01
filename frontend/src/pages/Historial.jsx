@@ -95,8 +95,8 @@ export default function Historial() {
         </p>
       </div>
       <p className="reg-acciones">
-        <button type="button" onClick={cargar}>Recargar</button>{" "}
-        <button type="button" onClick={borrar}>Borrar historial</button>
+        <button type="button" className="btn" onClick={cargar}>Recargar</button>
+        <button type="button" className="btn sec" onClick={borrar}>Borrar historial</button>
         {datos && (
           <span className="reg-total">Total en servidor: <b>{datos.total}</b> (mostrando {datos.consultas.length})</span>
         )}
