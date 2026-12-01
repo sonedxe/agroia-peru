@@ -38,9 +38,10 @@ genera con `scripts/smoke.py` → `docs/evidencia_smoke.json` (14/14 en verde) y
 - El recomendador **no usa composición de suelo**: no hay análisis público de N,
   P, K por parcela y SoilGrids falló al descargar. Cada distrito trae altitud,
   clima, riego, región natural y lo que realmente se cosecha (ENA), pero **no**
-  lleva N/P/K/pH asignados por detrás. El objetivo "suelo y clima" del enunciado
-  queda documentado como limitación (DT-26 y informe §3.4.1); el ingreso manual
-  de suelo de la rama anterior se descartó porque venía de un dataset indio.
+  lleva N/P/K/pH asignados por detrás. El enunciado oficial no exige suelo
+  (pide "predicción de un problema real"); se documenta como limitación y
+  trabajo futuro (DT-26, informe §3.4.1 y §8). El ingreso manual de suelo de la
+  rama anterior se descartó porque venía de un dataset indio.
 - Precios: reales (MIDAGRI SISAP). El modelo se elige por producto con walk-forward; la UI muestra los tres errores.
 - Conexión Cultivo→Precios directa solo para cultivos con serie (arroz entre los
   22); el resto recibe mensaje explícito. Plan S15 en informe §8.
