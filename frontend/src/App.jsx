@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { Sprout, ChartLine, FileText, Layers, Leaf, Wheat } from "lucide-react";
+import { Sprout, ChartLine, FileText, History, Layers, Leaf, Wheat } from "lucide-react";
 import { api } from "./lib/api";
 import { useFlujo } from "./flujoContexto";
 import { VLink, VNavLink } from "./lib/Nav";
@@ -58,6 +58,10 @@ export default function App() {
             <b>AgroIA Perú</b>
           </VLink>
           <Pasos actual={loc.pathname} visitados={visitados} />
+          <VLink to="/historial" className="enlace-registro" title="Ver lo consultado en esta instalación">
+            <History aria-hidden="true" size={14} />
+            Registro
+          </VLink>
           {cultivo ? (
             <VLink to="/precios" className="chip-cultivo" title="Ver el precio de este cultivo">
               <Wheat aria-hidden="true" size={14} />

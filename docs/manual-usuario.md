@@ -10,7 +10,7 @@ Para abrir la app, sigue el *Manual de instalación* y entra a **http://localhos
 
 ![Barra superior](img/manual-usuario/04-barra-cultivo.jpg)
 
-- La **barra superior** tiene los cinco pasos. Puedes ir a cualquiera haciendo clic; los que ya
+- La **barra superior** tiene los cinco pasos más el enlace **Registro**. Puedes ir a cualquiera haciendo clic; los pasos que ya
   visitaste aparecen marcados.
 - A la derecha aparece **el cultivo que elegiste** (aquí, *papa · 99%*). Ese cultivo viaja solo a
   Precios y Grupos, así no tienes que elegirlo otra vez.
@@ -119,7 +119,17 @@ con el resumen de los autores** muestra cuánto se parece al resumen que escribi
 
 Al terminar, **Empezar de nuevo** borra el cultivo elegido y vuelve al Paso 1.
 
-## 7. Preguntas frecuentes
+## 7. Registro de actividad
+
+En la cabecera (enlace **Registro**) y en el pie de cada pantalla está el **Registro de actividad**:
+lo que se consultó en esta instalación, en lenguaje simple. Sirve para trazabilidad; no se envía a
+ningún servidor externo.
+
+- **Recargar** vuelve a leer el registro del servidor.
+- **Borrar historial** elimina todas las consultas guardadas en este equipo.
+- Cada fila muestra cuándo se consultó, qué módulo se usó, los datos ingresados y el resultado.
+
+## 8. Preguntas frecuentes
 
 | Pregunta | Respuesta |
 |---|---|

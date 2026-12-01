@@ -28,6 +28,7 @@ y evaluado sin trampas (los datos de prueba nunca se usan para elegir ni entrena
 | F4 | **Grupos** | Mide el riesgo comercial del producto | Hereda el cultivo de F2 | Grupo de riesgo (bajo, medio o alto) y mapa de productos parecidos | Clustering |
 | F5 | **Hojas** | Detecta enfermedades de la hoja | Foto JPG, PNG o WEBP | Enfermedad o "sana", confianza, qué hacer, o "no estoy seguro" | Clasificación de imágenes |
 | F6 | **Resumen** | Resume un informe largo | Texto, PDF o artículo de ejemplo | Frases clave en orden y su parecido con el resumen de los autores | Resumen de texto |
+| F7 | **Registro** | Muestra lo consultado en esta instalación | — (se registra solo al usar los módulos) | Tabla con fecha, módulo, datos ingresados y resultado; botón para borrar | Persistencia SQLite |
 
 **Hilo conductor.** El cultivo recomendado en F2 viaja solo a las demás pantallas: F3 preselecciona
 su precio (9 de los 18 cultivos tienen precio mayorista en Lima; para los demás, como quinua o café,
@@ -62,11 +63,15 @@ Aplicación web en **React 19** con **Vite**, en español y adaptada a celular.
 
 ### 3.2 Capa de servicio (`backend/main.py`)
 
-API REST en **FastAPI** con **17 endpoints** bajo `/api/` (uno por acción: predecir, pronosticar,
-agrupar, clasificar, resumir, métricas y estado). Valida cada entrada con Pydantic (por ejemplo, un
+API REST en **FastAPI** con **19 endpoints** bajo `/api/` (uno por acción: predecir, pronosticar,
+agrupar, clasificar, resumir, métricas, estado e historial). Valida cada entrada con Pydantic (por ejemplo, un
 ubigeo de 6 dígitos o un rango de meses), limita el tamaño de los archivos subidos (8 MB por foto,
 15 MB por PDF), procesa las imágenes en un hilo aparte para no bloquear al resto, y devuelve errores
 en lenguaje claro, sin detalles técnicos internos. La documentación interactiva queda en `/docs`.
+El **registro de actividad** persiste cada consulta en SQLite local (`backend/db.py`, tabla `consultas`
+en `data/agroia.db`, ignorada por git): `GET /api/historial` lista las últimas consultas y
+`DELETE /api/historial` las borra; `/api/salud` expone `db_ok` y `total_consultas`. La página
+**Registro** (cabecera y pie de la app) lo muestra en lenguaje simple, sin enviar nada fuera del equipo.
 
 ### 3.3 Capa de datos y modelos (`data/`, `models/`, `scripts/`)
 
@@ -406,7 +411,9 @@ prototipo académico que requiere instalación.
 ## 7. Verificación
 
 - **113 pruebas unitarias** de los cinco módulos, la API y los scripts de datos (`tests/`).
-- **Prueba de humo** de la API: 14 de 14 endpoints en verde (`scripts/smoke.py`, evidencia en
+- **Coherencia dato → modelo → métricas**: 25 comprobaciones sobre fuentes, modelos y cifras
+  publicadas (`scripts/verificar_coherencia.py`: 25 PASS / 0 FAIL).
+- **Prueba de humo** de la API: 14 de 14 comprobaciones en verde (`scripts/smoke.py`, evidencia en
   `docs/evidencia_smoke.json`).
 - **Prueba de punta a punta**: 51 comprobaciones con la app levantada y un navegador automatizado,
   incluidos celular, errores esperados y que no haya pedidos a internet (`tests/e2e/`).
@@ -435,7 +442,8 @@ python scripts/train_precios.py        # tabla de §3.4.2
 python scripts/train_grupos.py         # Ward, k=3, silhouette 0.4283 (§3.4.4)
 python scripts/train_hojas.py          # laboratorio F1 0.92, campo 49% (§3.4.3)
 python scripts/evaluar_resumen.py      # ROUGE de los tres métodos (§3.4.5)
-python scripts/smoke.py                # 14/14 endpoints en verde
+python scripts/verificar_coherencia.py # 25 PASS: fuentes, modelos y cifras (§7)
+python scripts/smoke.py                # 14/14 comprobaciones en verde
 ```
 
 Cada métrica queda en `models/*.json`. El mapa entre la rúbrica y la evidencia está en

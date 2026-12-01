@@ -22,7 +22,7 @@ No hace falta GPU. Ocupa unos 2 GB en disco con las dependencias.
 ```bash
 git clone https://github.com/sonedxe/agroia-peru.git
 cd agroia-peru
-git checkout feat/datos-reales   # versión con datos reales (mientras no esté en main)
+git checkout final/v1.0   # versión final unificada (rama del trabajo final)
 ```
 
 ## 3. Instalar y arrancar en Linux o macOS

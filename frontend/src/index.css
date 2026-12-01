@@ -112,6 +112,13 @@ a { color: var(--verde-700); }
   font-size: 0.8rem; font-weight: 600; text-decoration: none; white-space: nowrap;
 }
 
+.enlace-registro {
+  flex-shrink: 0; display: flex; align-items: center; gap: 0.35rem;
+  color: var(--tinta-3); font-size: 0.82rem; font-weight: 500;
+  text-decoration: none; white-space: nowrap; padding: 0.3rem 0.5rem; border-radius: 8px;
+}
+.enlace-registro:hover { color: var(--verde-900); background: var(--verde-050); }
+
 /* ============ Estructura ============ */
 main { max-width: 1120px; margin: 0 auto; padding: 2.2rem 1.5rem 4rem; }
 .pagina { max-width: 1040px; }

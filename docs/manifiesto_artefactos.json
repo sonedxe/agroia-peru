@@ -64,16 +64,16 @@
     "bytes": 1661
   },
   "docs/pdf/AgroIA_Informe_Tecnico.pdf": {
-    "md5": "856341079ecae467ce4ccf41ffa4b731",
-    "bytes": 732417
+    "md5": "9aa3c7662914395f7580d8e1e5b67134",
+    "bytes": 429944
   },
   "docs/pdf/AgroIA_Manual_Instalacion.pdf": {
-    "md5": "7352632680a1f8b083ca4d85cf2cf288",
-    "bytes": 459276
+    "md5": "70a42608b6e98588cf1371bd05391fc0",
+    "bytes": 147166
   },
   "docs/pdf/AgroIA_Manual_Usuario.pdf": {
-    "md5": "4d359348cf162e435a36a8d2671ea1be",
-    "bytes": 1597174
+    "md5": "d8402b068d737bc501b99859bd83f668",
+    "bytes": 1074959
   },
   "models/cultivo_peru.json": {
     "md5": "cfbb25aa55253b1c58a5baae0098057b",
